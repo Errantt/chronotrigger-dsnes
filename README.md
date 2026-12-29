@@ -26,6 +26,7 @@ The SNES script is the version I grew up with and the one I reach to for most pl
 - **The names.** Every item, tech and enemy has its full official name, on every screen.
 - **Everything else you read.** Places, descriptions, battle messages, chapter titles and most of the menus.
 - **The menu font.** More on that below.
+- **CRT Output.** An option for playing on a real CRT. More on that below too.
 
 The SNES version is the north star. I tried to stick to two rules. All words should come from an official release, and everything else should look like the SNES game unless there was no way around it.
 
@@ -36,6 +37,18 @@ have defeated the point a bit and gone against the rule about everything coming 
 
 Wherever an original letter still fit, it's the original letter, dot for dot. That covers most of the capitals. The other 34 characters,
 mostly lowercase letters and numbers, were redrawn by hand to match the originals as closely as possible: the same stroke width, and the same black and grey shadow. The hope is that you don't notice. If you do, the secondary goal is that it blends into the vanilla game well enough not to bother you.
+
+### CRT Output
+
+This is for playing on a real CRT TV or monitor, from a computer set to **256x224**, the resolution of the SNES picture. Every line of the game gets
+its own line on the screen, so nothing is unevenly scaled. It's in the pause screen and it's off by default.
+
+- **Leave it off on a normal flat screen.** The picture fills the whole width, so it comes out stretched on a widescreen display.
+- If you want a flat screen to look like a CRT, that's the original project's "Cathode Ray" option, under Filter.
+- 256x240 works just as well, with a few black lines above and below. So should 512, 1280 or 2560 wide at 240 or 480 lines. At other widths, like 320
+  or 640, the shape is right but some columns come out wider than others.
+
+I've tried it at 256x224 on a Sony KV-27V42 from a Batocera PC. Other setups are untested.
 
 ## Compromises
 
@@ -68,7 +81,6 @@ If you run into an issue or something looks odd, feel free to open an issue with
 - Polish based on my own play and feedback from others. Some choices had to be made here, and they were made quickly and broadly. There may be better solutions.
 - The DS version also added new areas and an extra ending. I'd love to see those running with the SNES game someday. I've looked into it
   and it seems possible, but nothing is built yet, so no promises.
-- There's some odd scaling on CRT displays at close to SNES-native resolutions that I'd like to fix.
 
 ## What you need
 
