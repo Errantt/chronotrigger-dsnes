@@ -19,10 +19,11 @@
 
 #include "movie/movie.h"
 
-enum { LEVELS = 3, WINDOW = 8, ROUND = 2, FAR = 8 };    /* a cell of 4 has 2 dots more on each side; 8 dots of a quarter */
+enum { LEVELS = 3, WINDOW = 8, HALF = WINDOW / 2, ROUND = 2, FAR = 8 };    /* a cell of 4 has 2 dots more on each side; 8 dots of a quarter */
 enum { ACROSS = MOVIE_WIDTH / MOVIE_CELL, DOWN = (PICTURE_HEIGHT + MOVIE_CELL - 1) / MOVIE_CELL };
 static const float still_part = 1.12f, still_more = 0.35f;     /* how much better than standing still a place has to be */
 static const float apart = 0.10f;                       /* what a dot of difference from the cells beside it costs */
+static const float never = 1e9f;
 static const float differs_most = 13.0f;                /* of 255 on the average, or the cell is nowhere */
 
 typedef float Four __attribute__((vector_size(16), aligned(4), may_alias));     /* four numbers worked on together */
@@ -76,8 +77,9 @@ static inline float all_four(Four value)
     return value[0] + value[1] + value[2] + value[3];
 }
 
-/* How much the window at x, y differs from the other picture's at that place; most, if it is not all there. */
-static float differs(const Level *now, const Level *other, int x, int y, int to_x, int to_y)
+/* How much the window at x, y differs from the other picture's at that place; most, if it is not all there. A sum only grows:
+   where half of it is `enough` already, that is what comes back. */
+static inline float differs(const Level *now, const Level *other, int x, int y, int to_x, int to_y, float enough)
 {
     Four sum = { 0.0f };
 
@@ -89,6 +91,9 @@ static float differs(const Level *now, const Level *other, int x, int y, int to_
         const float *b = other->dots + (y + to_y + row) * now->width + x + to_x;
 
         sum += size_of(four_at(a) - four_at(b)) + size_of(four_at(a + 4) - four_at(b + 4));
+        if (row == HALF - 1 && enough < never && all_four(sum) / (WINDOW * WINDOW) >= enough) {
+            return enough;
+        }
     }
     return all_four(sum) / (WINDOW * WINDOW);
 }
@@ -104,30 +109,36 @@ static float differs_between(const Level *now, const Level *other, int x, int y,
     if (left < 0 || top < 0 || at_x + WINDOW >= now->width || at_y + WINDOW >= now->height) {
         return 1e6f;
     }
-    for (int row = 0; row < WINDOW; row++) {
-        const float *a = now->dots + (y + row) * now->width + x;
-        const float *b = other->dots + (at_y + row) * now->width + at_x, *c = b + now->width;
+    const float *a = now->dots + y * now->width + x, *b = other->dots + at_y * now->width + at_x;
+    Four left_upper = four_at(b) + part_x * (four_at(b + 1) - four_at(b));
+    Four right_upper = four_at(b + HALF) + part_x * (four_at(b + HALF + 1) - four_at(b + HALF));
 
-        for (int n = 0; n < WINDOW; n += 4) {
-            Four upper = four_at(b + n) + part_x * (four_at(b + n + 1) - four_at(b + n));
-            Four lower = four_at(c + n) + part_x * (four_at(c + n + 1) - four_at(c + n));
+    for (int row = 0; row < WINDOW; row++, a += now->width) {
+        b += now->width;
 
-            sum += size_of(four_at(a + n) - upper - part_y * (lower - upper));
-        }
+        Four left_lower = four_at(b) + part_x * (four_at(b + 1) - four_at(b));
+        Four right_lower = four_at(b + HALF) + part_x * (four_at(b + HALF + 1) - four_at(b + HALF));
+
+        sum += size_of(four_at(a) - left_upper - part_y * (left_lower - left_upper));
+        sum += size_of(four_at(a + HALF) - right_upper - part_y * (right_lower - right_upper));
+        left_upper = left_lower;
+        right_upper = right_lower;
     }
     return all_four(sum) / (WINDOW * WINDOW);
 }
 
-static void take(Place *best, const Level *now, const Level *other, int x, int y, int to_x, int to_y, Place near, bool fine)
+/* A place as good as the best is passed over, and one that is too far off for it whatever it has. `all`: of every place there
+   is, so most are far worse. */
+static inline void take(Place *best, const Level *now, const Level *other, int x, int y, int to_x, int to_y, Place near, bool fine,
+                        bool all)
 {
-    float cost;
+    float cost, off = (fine ? 0.25f : 1.0f) * apart * (float)(abs(to_x - near.x) + abs(to_y - near.y));
 
-    if (to_x == best->x && to_y == best->y) {
+    if ((to_x == best->x && to_y == best->y) || off >= best->cost) {
         return;
     }
-    cost = fine ? differs_between(now, other, x, y, to_x, to_y) : differs(now, other, x, y, to_x, to_y);
-
-    cost += (fine ? 0.25f : 1.0f) * apart * (float)(abs(to_x - near.x) + abs(to_y - near.y));
+    cost = fine ? differs_between(now, other, x, y, to_x, to_y) : differs(now, other, x, y, to_x, to_y, all ? best->cost : never);
+    cost += off;
     if (cost < best->cost) {
         *best = (Place){ to_x, to_y, cost };
     }
@@ -143,13 +154,13 @@ static void search(const Level *now, const Level *other, const Place *before, in
         for (int column = 0; column < across; column++) {
             int x = within(column * MOVIE_CELL - ROUND, now->width - WINDOW);
             int y = within(row * MOVIE_CELL - ROUND, now->height - WINDOW);
-            float still = differs(now, other, x, y, 0, 0);
+            float still = differs(now, other, x, y, 0, 0, never);
             Place best = { 0, 0, still }, near = none;
 
             if (before == NULL) {
                 for (int to_y = -FAR; to_y <= FAR; to_y++) {
                     for (int to_x = -FAR; to_x <= FAR; to_x++) {
-                        take(&best, now, other, x, y, to_x, to_y, none, false);
+                        take(&best, now, other, x, y, to_x, to_y, none, false, true);
                     }
                 }
             } else {
@@ -163,19 +174,19 @@ static void search(const Level *now, const Level *other, const Place *before, in
                         Place there = before[within(row / 2 + j, before_down - 1) * before_across
                                              + within(column / 2 + i, before_across - 1)];
 
-                        take(&best, now, other, x, y, 2 * there.x, 2 * there.y, near, false);
+                        take(&best, now, other, x, y, 2 * there.x, 2 * there.y, near, false, false);
                     }
                 }
                 if (column > 0) {
-                    take(&best, now, other, x, y, found[-1].x, found[-1].y, near, false);
+                    take(&best, now, other, x, y, found[-1].x, found[-1].y, near, false, false);
                 }
                 if (row > 0) {
-                    take(&best, now, other, x, y, found[-across].x, found[-across].y, near, false);
+                    take(&best, now, other, x, y, found[-across].x, found[-across].y, near, false, false);
                 }
                 start = best;
                 for (int j = -1; j <= 1; j++) {
                     for (int i = -1; i <= 1; i++) {
-                        take(&best, now, other, x, y, start.x + i, start.y + j, near, false);
+                        take(&best, now, other, x, y, start.x + i, start.y + j, near, false, false);
                     }
                 }
             }
@@ -195,7 +206,7 @@ static void refine(const Level *now, const Level *other, Place *cells, int acros
             Place *cell = &cells[row * across + column], best, near;
             int x = within(column * MOVIE_CELL - ROUND, now->width - WINDOW);
             int y = within(row * MOVIE_CELL - ROUND, now->height - WINDOW);
-            float still = differs(now, other, x, y, 0, 0);
+            float still = differs(now, other, x, y, 0, 0, never);
 
             /* A hold is a hold: a slow drift shows as a difference that the search below can lessen by enough. */
             if (cell->x == 0 && cell->y == 0 && still < 1.0f) {
@@ -207,7 +218,7 @@ static void refine(const Level *now, const Level *other, Place *cells, int acros
 
                 for (int j = -step; j <= step; j += step) {
                     for (int i = -step; i <= step; i += step) {
-                        take(&best, now, other, x, y, start.x + i, start.y + j, near, true);
+                        take(&best, now, other, x, y, start.x + i, start.y + j, near, true, false);
                     }
                 }
             }
@@ -279,6 +290,19 @@ void movie_lay_over(const MovieDot *now, const MovieDot *other, const MovieWay *
             }
             if (((left | top) & 3) == 0) {
                 memcpy(to, &other[within(at_y, height - 1) * width + within(at_x, width - 1)], sizeof sum);
+                continue;
+            }
+            if (at_x >= 1 && at_x + 2 < width) {
+                Four whole = { 0.0f };
+
+                for (int j = 0; j < 4; j++) {
+                    const float *line = other[within(at_y + j - 1, height - 1) * width + at_x - 1].part;
+
+                    for (int i = 0; i < 4; i++) {
+                        whole += down_by[j] * across_by[i] * four_at(line + i * MOVIE_DOT_PARTS);
+                    }
+                }
+                *(Four *)to = whole;
                 continue;
             }
             for (int j = 0; j < 4; j++) {

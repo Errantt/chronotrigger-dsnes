@@ -207,8 +207,18 @@ void movie_enlarge_row(const float *first, const float *second, float part, unsi
     for (unsigned x = 0; x < width; x++) {
         row[x + 1] = first[x] + part * (second[x] - first[x]);
     }
+    if (width == 0) {
+        return;
+    }
     row[0] = row[1];
     row[width + 1] = row[width];
+    if (times == 2) {               /* what the sum below comes to for two, all in one go */
+        for (unsigned x = 0; x < width; x++) {
+            to[2 * x] = row[x] + 0.75f * (row[x + 1] - row[x]);
+            to[2 * x + 1] = row[x + 1] + 0.25f * (row[x + 2] - row[x + 1]);
+        }
+        return;
+    }
     for (unsigned n = 0; n < times; n++) {
         float from_middle = ((float)n + 0.5f) / (float)times - 0.5f;
         const float *left = from_middle < 0.0f ? row : row + 1;

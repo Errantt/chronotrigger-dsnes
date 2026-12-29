@@ -78,8 +78,9 @@ is like a piece of this one, as behind a figure that moved on or after a cut, th
 cuts need no table. A seek, another movie or another quality starts afresh. The two frames ahead come from what the stream
 has read already, so sound and picture stay together.
 
-A wide net runs through Metal Performance Shaders Graph on Apple devices, and through `compute/movie.hlsl` on Vulkan and
-Direct3D. When the GPU fails to draw a frame, that frame is shown as the disc has it.
+On Apple devices a wide net runs on the Neural Engine (`movie_neural.m`, from iOS 16 and macOS 13), so the GPU is left to draw
+the picture. Without one, or when it is too slow, it runs through Metal Performance Shaders Graph. On Vulkan and Direct3D it
+runs through `compute/movie.hlsl`. When the GPU fails to draw a frame, that frame is shown as the disc has it.
 
 **From the drawn picture to the window.** `shaders/movie.shade` makes it as large as the window along its edges, after the
 first pass of AMD's FidelityFX Super Resolution 1.0, and sharpens it by 0.32. In a window narrower than 1280 dots it takes
