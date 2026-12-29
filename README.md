@@ -4,6 +4,7 @@ The SNES version of Chrono Trigger, running natively on PC, with the newer Engli
 
 This is a work in progress unofficial variant of [jeff-strutb/chronotrigger](https://github.com/jeff-strutb/chronotrigger). It isn't affiliated with or endorsed
 by that project or by Square Enix, and it contains no game files. You need your own copies of the games.
+It's based on version 1.3 of the original.
 
 ## Thank you
 
@@ -22,7 +23,7 @@ The SNES script is the version I grew up with and the one I reach to for most pl
 
 ## What's changed
 
-- **The dialogue.** All of it is the newer script, re-wrapped to fit the SNES text box.
+- **The dialogue.** All of it is the newer script, re-wrapped to fit the SNES text box. Pickups, chests and other notices are centered, like on the DS.
 - **The names.** Every item, tech and enemy has its full official name, on every screen.
 - **Everything else you read.** Places, descriptions, battle messages, chapter titles and most of the menus.
 - **The menu font.** More on that below.
@@ -123,6 +124,9 @@ DXC="<path to dxc.exe>" python ../nativeshvc/tools/nshvc-shaders native/ct/shade
 cp official.dat build/windows/game.dat
 cp native/ct/assets/*.str build/windows/          # the cutscenes, if you have the PlayStation disc
 ```
+
+On Linux the engine's part is the same, with `linux` and `vulkan` in place of `windows` and `d3d12`, and Clang as the compiler
+([docs/ct/native/BUILD.md](docs/ct/native/BUILD.md)). I play it on Batocera 43.
 
 Leave the DS ROM out of `references/`: the port would make its own restored script of it as well, and start in that.
 Then start `build/windows/ct.exe`. How the script is converted, and what is not official in it, is in
