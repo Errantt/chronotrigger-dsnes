@@ -2,7 +2,7 @@
 
 The SNES version of Chrono Trigger, running natively on PC, with the newer English translation from the DS.
 
-This is an unofficial variant of [jeff-strutb/chronotrigger](https://github.com/jeff-strutb/chronotrigger). It isn't affiliated with or endorsed
+This is a work in progress unofficial variant of [jeff-strutb/chronotrigger](https://github.com/jeff-strutb/chronotrigger). It isn't affiliated with or endorsed
 by that project or by Square Enix, and it contains no game files. You need your own copies of the games.
 
 ## Thank you
