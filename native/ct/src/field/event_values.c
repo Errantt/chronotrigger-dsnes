@@ -128,8 +128,8 @@ EventNext EventSetSpriteTime(u16 at)
  */
 EventNext EventReadByte(u16 at)
 {
-    u8 value = EventMemoryGet((EventMemory)EventByte((u16)(at + 1)), EventWord((u16)(at + 2)));
+    EventAddress from = EventAddressAt((u16)(at + 1));
 
-    event_low_byte(EventVariableAt((u16)(at + 4)), value);
-    return event_go_on((u16)(at + 5));
+    event_low_byte(EventVariableAt(from.next), EventMemoryGet(from.what, from.which));
+    return event_go_on((u16)(from.next + 1));
 }

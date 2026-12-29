@@ -11,7 +11,7 @@
  * WHAT IT DOES: Gives the object at work its type, the number of who it is, and the looks that go with that.
  * HOW: ObjectPosesRun sees it when an object has got another figure, and makes its pose anew.
  */
-static void become(ObjectType type, u8 kind, const FigureLook *look)
+static void become(ObjectType type, u16 kind, const FigureLook *look)
 {
     enum { IN_FRONT = 2 };
     FieldObject *object = OBJECT_NOW;
@@ -213,14 +213,15 @@ EventNext EventLoadEnemy(u16 at)
 {
     enum { STAYS = 0x80, BATTLE_PLACES = 8 };
     FieldObject *object = OBJECT_NOW;
-    u8 enemy = EventByte((u16)(at + 1)), what = EventByte((u16)(at + 2));
+    u16 enemy = EventNumber((u16)(at + 1));
+    u8 what = EventByte((u16)(at + 2 + EventWideMore()));
     int place = (what & (STAYS - 1)) - PARTY;
 
-    become(what & STAYS ? OBJECT_ENEMY_STAYS : OBJECT_ENEMY, enemy, &enemy_looks[enemy]);
+    become(what & STAYS ? OBJECT_ENEMY_STAYS : OBJECT_ENEMY, enemy, &enemy_looks[enemy % ENEMY_LOOKS]);
     object->battle_place = place >= 0 && place < BATTLE_PLACES ? (u8)place : NO_OBJECT;
     if (object->look.size == LOOK_HUGE) {
         field_party.large_object = current_object;
         ObjectPoseMake(object);
     }
-    return event_go_on((u16)(at + 3));
+    return event_go_on((u16)(at + 3 + EventWideMore()));
 }

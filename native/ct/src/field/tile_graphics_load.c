@@ -15,12 +15,13 @@ static void write_sheet(TileSet *set, u32 first, Bytes sheet, u32 room)
 /*
  * @routine C0:0960 FieldLoadTileGraphics, C0:6D2F MapLoadTiles
  * WHAT IT DOES: Loads the tiles that the first two layers are drawn with: up to six sheets, one after the other. A
- *   place without a set keeps those that are there.
+ *   place without a set keeps those that are there. The DS version's places have one more, the last of their
+ *   set.
  */
 void FieldLoadTileGraphics(void)
 {
-    enum { SHEETS = 6, FIRST = 0x100, SHEET_TILES = 0x80, LAST_SHEET_TILES = 0x7C };
-    unsigned set = place_record->tile_set;
+    enum { SHEETS = 6, FIRST = 0x100, SHEET_TILES = 0x80, LAST_SHEET_TILES = 0x7C, LAST_SHEET = 7 };
+    unsigned set = place_record->sheet_set;
 
     if (set == PLACE_HAS_NONE) {
         return;
@@ -32,6 +33,21 @@ void FieldLoadTileGraphics(void)
             write_sheet(&field_ground_tiles, FIRST + n * SHEET_TILES, block(&ground_sheets, sheet),
                         n == SHEETS - 1 ? LAST_SHEET_TILES : SHEET_TILES);
         }
+    }
+    if (game.arrival.place < SNES_PLACES) {
+        return;
+    }
+    if (ground_sheet_sets[set][SHEETS - 1] != PLACE_HAS_NONE) {
+        Bytes sheet = block(&ground_sheets, ground_sheet_sets[set][SHEETS - 1]);
+
+        if (sheet.size >= SHEET_TILES * sizeof(Tile)) {
+            tiles_write(&field_ground_tiles, FIELD_MORE_TILES, (const Tile *)(const void *)sheet.at + LAST_SHEET_TILES,
+                        SHEET_TILES - LAST_SHEET_TILES);
+        }
+    }
+    if (ground_sheet_sets[set][LAST_SHEET] != PLACE_HAS_NONE) {
+        write_sheet(&field_ground_tiles, FIELD_MORE_TILES + SHEET_TILES - LAST_SHEET_TILES,
+                    block(&ground_sheets, ground_sheet_sets[set][LAST_SHEET]), SHEET_TILES);
     }
 }
 

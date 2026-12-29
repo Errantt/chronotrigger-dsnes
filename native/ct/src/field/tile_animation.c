@@ -9,11 +9,11 @@
 
 static bool latter_half;                /* which half of the slots has its turn */
 
-static unsigned tile_set(void)
+static unsigned moving_set(void)
 {
     enum { SETS = 64 };
 
-    return place_record->tile_set % SETS;
+    return place_record->moving_set % SETS;
 }
 
 /*
@@ -23,7 +23,7 @@ static unsigned tile_set(void)
  */
 void FieldLoadTileAnimations(void)
 {
-    const MovingTile *own = place_moving_tiles[tile_set()];
+    const MovingTile *own = place_moving_tiles[moving_set()];
 
     for (unsigned slot = 0; slot < MOVING_TILES; slot++) {
         moving_tiles[slot].clock = 0;
@@ -39,8 +39,8 @@ void FieldLoadTileAnimations(void)
 void FieldMoveTiles(void)
 {
     enum { HALF = MOVING_TILES / 2, STEP_SHIFT = 9 };
-    const Tile *sheet = (const Tile *)(const void *)block(&moving_tile_sheets, tile_set()).at;
-    const MovingTile *own = place_moving_tiles[tile_set()];
+    const Tile *sheet = (const Tile *)(const void *)block(&moving_tile_sheets, moving_set()).at;
+    const MovingTile *own = place_moving_tiles[moving_set()];
     unsigned first;
 
     latter_half = !latter_half;
@@ -50,7 +50,7 @@ void FieldMoveTiles(void)
         unsigned step = state->clock >> STEP_SHIFT & (MOVING_TILE_STEPS - 1);
         const Tile *shown;
 
-        if (own[slot].tile == NO_MOVING_TILE) {
+        if (own[slot].tile == NO_MOVING_TILE || place_record->moving_set == PLACE_HAS_NONE) {
             continue;
         }
         shown = sheet + own[slot].pictures[step];

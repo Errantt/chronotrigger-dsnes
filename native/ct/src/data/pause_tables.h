@@ -60,7 +60,7 @@ extern const u16 (*pause_face_colours)[PAUSE_FACE_COLOURS];
 /* ---- a saved game ---- */
 
 /* Names in the present language's large letters, by their numbers, with PAUSE_NO_LETTER behind the shorter ones. */
-enum { PAUSE_CHAPTERS = 26, PAUSE_ERAS = 8, PAUSE_PLACES = 512, PAUSE_STORY_NAME = 24, PAUSE_NO_LETTER = 0xFFFF };
+enum { PAUSE_CHAPTERS = 26, PAUSE_ERAS = 8, PAUSE_PLACES = 669, PAUSE_STORY_NAME = 24, PAUSE_NO_LETTER = 0xFFFF };
 extern const u16 (*pause_chapters)[PAUSE_STORY_NAME];
 extern const u8 *pause_chapter_starts;  /* how far the story has come (STORY_PROGRESS) when each begins */
 extern const u16 (*pause_eras)[PAUSE_STORY_NAME];

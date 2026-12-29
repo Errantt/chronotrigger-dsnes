@@ -10,6 +10,8 @@ enum { LEVEL_TALK = 1, LEVEL_IDLE = EVENT_LEVELS - 1 };
    `sending` and `gathering`, by which the rest of the game goes, and are kept the same for every command. */
 enum { VARIABLE_SENDING = 0xFE, VARIABLE_GATHERING = 0xFF };
 
+unsigned event_commands_left;           /* in the turn of the object at work */
+
 /* Runs one command of the object at work. */
 static EventNext run_command(u16 at)
 {
@@ -129,7 +131,8 @@ static void run_object(u8 number)
     EventNext next = event_go_on(object->script_at);
 
     current_object = number;
-    for (unsigned left = EVENT_COMMANDS_A_TURN; next.more && left != 0; left--) {
+    event_commands_left = EVENT_COMMANDS_A_TURN;
+    for (; next.more && event_commands_left != 0; event_commands_left--) {
         if (EventMovieBefore(next.at)) {
             break;
         }

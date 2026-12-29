@@ -7,13 +7,18 @@
 #include "field/field_frame.h"
 #include "field/field_map.h"
 
-enum { FULL_BRIGHTNESS = 15, DESTINATION_BYTES = 5 };   /* with the command's own byte */
+enum { FULL_BRIGHTNESS = 15, DESTINATION_BYTES = 5 };   /* with the command's own byte; one more in a wide script */
 
 static Arrival destination(u16 at)
 {
     enum { PLACE = 0x01FF, FACING = 0x0F, FACING_MARK = 0x80 };
     u16 where = EventWord((u16)(at + 1));
 
+    if (script_wide) {                  /* the facing has a byte of its own */
+        return (Arrival){
+            .place = where, .facing = EventByte((u16)(at + 3)), .x = EventByte((u16)(at + 4)), .y = EventByte((u16)(at + 5))
+        };
+    }
     return (Arrival){
         .place = where & PLACE, .x = EventByte((u16)(at + 3)), .y = EventByte((u16)(at + 4)),
         .facing = (u8)(((where >> 9) & FACING) | ((where >> 8) & FACING_MARK))
@@ -83,7 +88,7 @@ EventNext EventGoToPlaceByVariables(u16 at)
 EventNext EventSetPlaceAfter(u16 at)
 {
     game.entered = destination(at);
-    return event_go_on((u16)(at + DESTINATION_BYTES));
+    return event_go_on((u16)(at + DESTINATION_BYTES + EventWideMore()));
 }
 
 /*
@@ -93,7 +98,7 @@ EventNext EventSetPlaceAfter(u16 at)
 EventNext EventSetPlace(u16 at)
 {
     game.arrival = destination(at);
-    return event_go_on((u16)(at + DESTINATION_BYTES));
+    return event_go_on((u16)(at + DESTINATION_BYTES + EventWideMore()));
 }
 
 /*

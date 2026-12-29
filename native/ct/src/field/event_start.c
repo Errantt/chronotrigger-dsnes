@@ -9,6 +9,7 @@
 
 static u16 script_place;                /* the place whose script lies in script_data, */
 static u32 script_size;                 /* and how long it is */
+bool script_wide;
 
 static Bytes place_script(void)
 {
@@ -30,6 +31,7 @@ static void write_place_script(Bytes script)
         object_count = script.at[0] < FIELD_OBJECTS ? script.at[0] : FIELD_OBJECTS;
     }
     script_place = game.arrival.place;
+    script_wide = place_record->script >= FIRST_WIDE_SCRIPT;
     script_size = script.size;
 }
 

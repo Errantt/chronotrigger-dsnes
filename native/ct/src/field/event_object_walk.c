@@ -269,6 +269,12 @@ EventNext EventWalkToObject(u16 at)
     return go_after(at, &field_objects[EventObjectAt((u16)(at + 1))], true);
 }
 
+/* Command $93 of the DS version: the same, with the object's operand in a variable. */
+EventNext EventWalkToObjectByVariable(u16 at)
+{
+    return go_after(at, &field_objects[(u8)*EventVariableAt((u16)(at + 1)) / 2 % FIELD_OBJECTS], true);
+}
+
 /*
  * @routine C0:5410 EventWalkToMember
  * WHAT IT DOES: Command $95: the object walks to a member of the party.

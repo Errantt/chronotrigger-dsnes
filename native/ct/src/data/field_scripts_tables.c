@@ -5,6 +5,7 @@ BlockSet place_scripts;
 const u8 *own_scripts;
 BlockSet dialogue_texts[DIALOGUE_LISTS];
 BlockSet chest_texts;
+const EventColours *event_colours;
 
 void data_bind_field_scripts(void)
 {
@@ -17,5 +18,6 @@ void data_bind_field_scripts(void)
         name[sizeof(name) - 2] = (char)('0' + list % 10);
         dialogue_texts[list] = data_blocks(name, 0);
     }
+    DATA_BIND(event_colours, "event_colours", EVENT_COLOURS);
     chest_texts = data_blocks("chest_texts", 3);
 }

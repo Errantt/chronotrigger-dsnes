@@ -88,7 +88,7 @@ static void look_at_story(void)
 
     things_taken_away = (marks & THINGS_TAKEN) != 0;
     bag_hidden = things_taken_away && (marks & BAG_SHOWN_ANYWAY) == 0;
-    not_on_world_map = game.arrival.place < FIRST_WORLD;
+    not_on_world_map = !is_world(game.arrival.place);
     no_shelter_here = not_on_world_map && (story_word(STORY_PLACE_MARKS) & REST_ALLOWED) == 0;
     active_members_only = true;
 }

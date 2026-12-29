@@ -82,16 +82,12 @@ EventNext EventScrollLayers(u16 at)
     return event_go_on((u16)(at + 5));
 }
 
-/*
- * @routine C0:3E30 EventScrollTo
- * WHAT IT DOES: Command $E7: scrolls the view until a tile of the map is at its corner, and waits until it is there.
- */
-EventNext EventScrollTo(u16 at)
+EventNext EventScrollToTile(u16 at, u8 column, u8 row)
 {
     switch (field_map.goal_state) {
     case SCROLL_NO_GOAL:
-        field_map.goal_left = (u8)(EventByte((u16)(at + 1)) * 2);
-        field_map.goal_top = (u8)(EventByte((u16)(at + 2)) * 2);
+        field_map.goal_left = (u8)(column * 2);
+        field_map.goal_top = (u8)(row * 2);
         field_map.goal_state = SCROLL_UNDER_WAY;
         field_party.player_control = false;
         return event_stop(at);
@@ -101,6 +97,15 @@ EventNext EventScrollTo(u16 at)
         field_map.goal_state = SCROLL_NO_GOAL;
         return event_go_on((u16)(at + 3));
     }
+}
+
+/*
+ * @routine C0:3E30 EventScrollTo
+ * WHAT IT DOES: Command $E7: scrolls the view until a tile of the map is at its corner, and waits until it is there.
+ */
+EventNext EventScrollTo(u16 at)
+{
+    return EventScrollToTile(at, EventByte((u16)(at + 1)), EventByte((u16)(at + 2)));
 }
 
 /* ---- the staff's names ---- */

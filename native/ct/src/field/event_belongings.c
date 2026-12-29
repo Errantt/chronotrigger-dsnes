@@ -34,7 +34,7 @@ EventNext EventOpenMenu(u16 at)
  */
 EventNext EventIfItem(u16 at)
 {
-    return event_if(BattleHasItem(EventByte((u16)(at + 1))), (u16)(at + 2));
+    return event_if(BattleHasItem(EventNumber((u16)(at + 1))), (u16)(at + 2 + EventWideMore()));
 }
 
 /*
@@ -43,8 +43,8 @@ EventNext EventIfItem(u16 at)
  */
 EventNext EventAddItem(u16 at)
 {
-    (void)BattleAddItem(EventByte((u16)(at + 1)));
-    return event_go_on((u16)(at + 2));
+    (void)BattleAddItem(EventNumber((u16)(at + 1)));
+    return event_go_on((u16)(at + 2 + EventWideMore()));
 }
 
 /*
@@ -53,7 +53,7 @@ EventNext EventAddItem(u16 at)
  */
 EventNext EventAddItemByVariable(u16 at)
 {
-    (void)BattleAddItem((u8)*EventVariableAt((u16)(at + 1)));
+    (void)BattleAddItem(script_wide ? *EventVariableAt((u16)(at + 1)) : (u8)*EventVariableAt((u16)(at + 1)));
     return event_go_on((u16)(at + 2));
 }
 
@@ -63,8 +63,8 @@ EventNext EventAddItemByVariable(u16 at)
  */
 EventNext EventRemoveItem(u16 at)
 {
-    (void)BattleTakeItem(EventByte((u16)(at + 1)));
-    return event_go_on((u16)(at + 2));
+    (void)BattleTakeItem(EventNumber((u16)(at + 1)));
+    return event_go_on((u16)(at + 2 + EventWideMore()));
 }
 
 /*
@@ -73,8 +73,8 @@ EventNext EventRemoveItem(u16 at)
  */
 EventNext EventCountItem(u16 at)
 {
-    event_low_byte(EventVariableAt((u16)(at + 2)), MenuCountItem(EventByte((u16)(at + 1))));
-    return event_go_on((u16)(at + 3));
+    event_low_byte(EventVariableAt((u16)(at + 2 + EventWideMore())), MenuCountItem(EventNumber((u16)(at + 1))));
+    return event_go_on((u16)(at + 3 + EventWideMore()));
 }
 
 /* ---- money ---- */

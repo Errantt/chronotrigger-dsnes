@@ -9,22 +9,25 @@
 #include "data/data.h"
 #include "video/picture.h"
 
-enum { PLACES = 512, PLACE_HAS_NONE = 0xFF };
+enum { PLACES = 669, SNES_PLACES = 512, PLACE_HAS_NONE = 0xFF };
 
 typedef struct ScrollLimits { u8 left, right, top, bottom; } ScrollLimits;  /* first and last tile that may be seen */
 
 /* A place's record. A set can be PLACE_HAS_NONE. */
 typedef struct PlaceRecord {
     u8 song;                            /* 0xFF: the one that plays goes on; else bit 7: only if it is another (field_sound.c) */
-    u8 tile_set;                        /* of place_tile_sets, ground_sheet_sets and place_moving_tiles */
+    u8 sheet_set;                       /* of ground_sheet_sets */
     u8 over_set;                        /* layer 3's: of place_over_sets and over_sheets */
-    u8 colours;                         /* of place_colours and place_moving_colours */
+    u8 colours;                         /* of place_colours */
     u16 layout;                         /* place_layouts */
     u16 script;                         /* place_scripts */
     ScrollLimits limits;
     bool no_limits;                     /* the whole of layer 1 may be seen */
+    u8 moving_colours;                  /* of place_moving_colours */
+    u16 tile_set;                       /* of place_tile_sets */
+    u8 moving_set;                      /* of place_moving_tiles and moving_tile_sheets */
 } PlaceRecord;
-_Static_assert(sizeof(PlaceRecord) == 14, "as the converter writes it");
+_Static_assert(sizeof(PlaceRecord) == 18, "as the converter writes it");
 
 /* ---- the ground: what a tile is to walk on ---- */
 
@@ -99,7 +102,7 @@ _Static_assert(sizeof(PlaceExit) == 10 && sizeof(PlaceChest) == 8, "as the conve
 /* ---- the tables ---- */
 
 enum {
-    PLACE_LAYOUTS = 201, PLACE_TILE_SETS = 64, PLACE_OVER_SETS = 32, PLACE_SHEETS = 224,
+    PLACE_LAYOUTS = 338, PLACE_OVER_SETS = 32, PLACE_SHEETS = 224,
     SHEETS_A_SET = 8,                   /* six for the ground, then two of pictures of moving tiles */
     SET_TILES = 512, OVER_SET_TILES = 256,
     PLACE_PALETTES = 7, PLACE_PALETTE_COLOURS = 15

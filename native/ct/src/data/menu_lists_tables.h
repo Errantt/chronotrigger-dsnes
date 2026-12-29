@@ -41,7 +41,7 @@ extern const TechniqueHeal *menu_technique_heals;
 enum { LEVELS = 100 };                          /* 0 to 99 */
 extern const u16 *menu_bare_hand_attack;        /* by level */
 extern const u8 *menu_chapter_starts;           /* how far the story has come where each chapter begins */
-enum { PLACES_WITH_ERA = 512 };
+enum { PLACES_WITH_ERA = 669 };
 extern const u8 *menu_place_eras;               /* by place */
 enum { EXCHANGE_WAVES = 64 };
 extern const s16 *menu_exchange_waves;          /* a wave, for the picture behind the exchange of members */

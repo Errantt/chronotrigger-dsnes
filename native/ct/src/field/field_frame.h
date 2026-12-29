@@ -108,7 +108,7 @@ typedef enum ChestText { CHEST_TEXT_ITEM, CHEST_TEXT_MONEY, CHEST_TEXT_EMPTY } C
 typedef struct Dialogue {
     u8 step;                            /* DialogueStep: $7E0129 */
     u8 list;                            /* of dialogue_texts, set by command $B8; NO_DIALOGUE_LIST: $7E0130 */
-    u8 text;                            /* the number in it: $7E012E */
+    u16 text;                           /* the number in it: $7E012E */
     bool own_text;                      /* $7E0154 bit 5: a chest's, of chest_texts; the window goes when the chest
                                            does */
     u8 place_wanted;                    /* DialoguePlace: $7E0135 */
@@ -132,7 +132,7 @@ static inline bool dialogue_is_open(void) { return dialogue.place != 0; }
 /* dialogue_window.c */
 void FieldRunTextWindow(void);
 void FieldMoveChoice(void);             /* the hand of a choice; or the button that lets a text go on */
-void FieldDialogueStart(u8 text, bool own_text, DialoguePlace place);   /* for current_object */
+void FieldDialogueStart(u16 text, bool own_text, DialoguePlace place);   /* for current_object */
 void FieldDialogueClose(void);          /* at once: a battle begins */
 void FieldDialogueAgain(void);          /* it is still wanted, from its beginning: after a menu, in another language */
 /* window_tile_map.c */

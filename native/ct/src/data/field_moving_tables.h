@@ -36,7 +36,7 @@ typedef struct PlaceColourMove {
 } PlaceColourMove;
 _Static_assert(sizeof(PlaceColourMove) == 10, "as the converter writes it");
 
-enum { PLACE_COLOUR_MOVES = 6, PLACE_COLOUR_MOVE_SETS = 89 };
+enum { PLACE_COLOUR_MOVES = 6, PLACE_COLOUR_MOVE_SETS = 126 };
 
 extern BlockSet moving_tile_sheets;                             /* Tiles, by the place's tile set */
 extern const MovingTile (*place_moving_tiles)[MOVING_TILES];    /* by the lower six bits of the tile set */

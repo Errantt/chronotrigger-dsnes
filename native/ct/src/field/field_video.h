@@ -52,7 +52,9 @@ enum {
 
     FIELD_SIDE_TILES = 1024,            /* of 16 colours, for layers 1 and 2: in front of these those of the place, by the
                                            original's numbers; from here on the scenery at its sides (map_sides.c) */
-    FIELD_GROUND_TILES = FIELD_SIDE_TILES + 8192,
+    FIELD_MORE_TILES = FIELD_SIDE_TILES + 8192,     /* the DS version's places have seven sheets of tiles, not six; what is
+                                           beyond the original's numbers begins here (tile_graphics_load.c) */
+    FIELD_GROUND_TILES = FIELD_MORE_TILES + 4 + 128,
     FIELD_FRAME_TILES = 0x0F0,          /* the first of the 16 of the window's frame; and four more */
     FIELD_FRAME_TILES_MORE = 0x3FC,
     FIELD_OVER_BATTLE_TILES = FIELD_SIDE_TILES + 8192,      /* of 4 colours, for layer 3: its scenery at the sides from there on

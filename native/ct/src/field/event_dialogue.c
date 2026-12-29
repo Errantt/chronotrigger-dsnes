@@ -17,7 +17,7 @@
 EventNext EventSetText(u16 at)
 {
     dialogue.list = EventByte((u16)(at + 1));
-    return event_go_on((u16)(at + 4));
+    return event_go_on((u16)(at + (script_wide ? 2 : 4)));
 }
 
 /* A text can be shown, or the one that was shown has been read. */
@@ -35,10 +35,10 @@ static EventNext show_text(u16 at, DialoguePlace place)
     }
     if (object->text_shown) {
         object->text_shown = false;
-        return event_go_on((u16)(at + 2));
+        return event_go_on((u16)(at + 2 + EventWideMore()));
     }
     object->text_shown = true;
-    FieldDialogueStart(EventByte((u16)(at + 1)), false, place);
+    FieldDialogueStart(EventNumber((u16)(at + 1)), false, place);
     return event_stop(at);
 }
 
@@ -79,7 +79,7 @@ EventNext EventShowTextBottom(u16 at)
 static EventNext ask(u16 at, DialoguePlace place)
 {
     FieldObject *object = OBJECT_NOW;
-    u8 lines = EventByte((u16)(at + 2));
+    u8 lines = EventByte((u16)(at + 2 + EventWideMore()));
 
     if (!window_is_free()) {
         return event_stop(at);
@@ -88,13 +88,13 @@ static EventNext ask(u16 at, DialoguePlace place)
         object->text_shown = false;
         event_low_byte(&object->result, dialogue.answer);
         dialogue.choice = CHOICE_NONE;
-        return event_go_on((u16)(at + 3));
+        return event_go_on((u16)(at + 3 + EventWideMore()));
     }
     object->text_shown = true;
     dialogue.last_line = lines & 3;
     dialogue.first_line = (lines >> 2) & 3;
     dialogue.choice = CHOICE_WANTED;
-    FieldDialogueStart(EventByte((u16)(at + 1)), false, place);
+    FieldDialogueStart(EventNumber((u16)(at + 1)), false, place);
     return event_stop(at);
 }
 

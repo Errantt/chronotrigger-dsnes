@@ -303,7 +303,7 @@ void FieldRunTextWindow(void)
 /* ---- for others ---- */
 
 /* A text for the object whose turn it is; the leader speaks what the game itself says of a chest. */
-void FieldDialogueStart(u8 text, bool own_text, DialoguePlace place)
+void FieldDialogueStart(u16 text, bool own_text, DialoguePlace place)
 {
     dialogue.text = text;
     dialogue.own_text = own_text;

@@ -20,6 +20,7 @@ enum {
     NOBODY = 0x80,                      /* in the marching order: bit 7 */
     TECH_GROUPS = 37,                   /* sets of techniques: one a character, then the pairs and the threes */
     STORY_BYTES = 512,
+    EXTRA_BYTES = 256,                  /* what the DS version's own places keep */
     MOST_MONEY = 9999999
 };
 
@@ -77,6 +78,7 @@ typedef struct PlayTime {
 /* A place that is entered or was left: its number and where in it ($7E0100). Numbers from FIRST_WORLD up are the world
    maps. */
 enum { FIRST_WORLD = 0x1F0, WORLDS_END = 0x1FF };
+static inline bool is_world(unsigned place) { return place >= FIRST_WORLD && place <= WORLDS_END; }  /* places go on behind them */
 typedef struct Arrival {
     u16 place;
     u8 x, y;                            /* map tiles */
@@ -138,6 +140,7 @@ typedef struct Game {
     /* Not the original's. */
     _Alignas(u32) bool names_japanese;  /* which language's glyphs `names` has */
     u8 other_names[NAMES][NAME_LETTERS];    /* theirs in the other one; all 0: none yet */
+    u8 extra[EXTRA_BYTES];              /* the DS version's own story bytes, for its own places */
 } Game;
 extern Game game;
 
@@ -191,7 +194,7 @@ enum { BATTLE_ENEMIES = 8 };
 typedef struct BattleEnemyPlace {
     BattlePlace place;
     bool there;                         /* +5 and +6: else 0xFFFF in the record */
-    u8 kind;                            /* +5: the enemy; enemy_looks (data/field_figures_tables.h) has it too */
+    u16 kind;                           /* +5: the enemy; enemy_looks (data/field_figures_tables.h) has it too */
     u8 flags;                           /* +6: always 0 */
     u8 size;                            /* +7 bits 0 and 1: LookSize (data/field_figures_tables.h) */
     bool stays;                         /* +7 bit 6: an enemy of the field's second kind: beaten, it is not dissolved */

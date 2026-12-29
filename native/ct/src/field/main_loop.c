@@ -202,11 +202,11 @@ Flow GameMain(void)
             step->at = NEXT;
             // fall through
         case NEXT:
-            if (game.arrival.place >= WORLDS_END) {
+            if (game.arrival.place == WORLDS_END || game.arrival.place >= PLACES) {
                 system_restart();       /* no way leads there: the original had its error screen for it */
                 return flow_wait();
             }
-            step->at = game.arrival.place >= FIRST_WORLD ? ON_WORLD : IN_PLACE;
+            step->at = is_world(game.arrival.place) ? ON_WORLD : IN_PLACE;
             break;
         case IN_PLACE:
             if (FieldRunPlace() == FLOW_WAITS) {

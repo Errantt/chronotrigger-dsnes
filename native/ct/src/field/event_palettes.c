@@ -63,6 +63,15 @@ static void begin_fade(MovingColours *slot, u8 kind, u8 first, u8 count, u8 stre
     FieldColourMoveStart(slot);
 }
 
+/* In a wide script they are a row of event_colours instead, whose number is at `at`. */
+static EventNext set_colours_by_number(u16 at, u8 first, u8 object)
+{
+    const EventColours *row = &event_colours[EventByte(at) % EVENT_COLOURS];
+
+    FieldColoursPut(first, row->colours, row->count, object);
+    return event_go_on((u16)(at + 1));
+}
+
 /* Colours that stand in the script itself. The word at `at` is the length of what is left of the command, itself
    counted in. */
 static EventNext set_colours(u16 at, u8 first, u8 object)
@@ -71,6 +80,9 @@ static EventNext set_colours(u16 at, u8 first, u8 object)
     u16 length = EventWord(at);
     unsigned count = length < 2 ? 0 : (length - 2u) / 2;
 
+    if (script_wide) {
+        return set_colours_by_number(at, first, object);
+    }
     count = count < 256 ? count : 256;
     for (unsigned n = 0; n < count; n++) {
         colours[n] = EventWord((u16)(at + 2 + n * 2));

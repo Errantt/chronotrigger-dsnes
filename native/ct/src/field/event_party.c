@@ -187,6 +187,6 @@ EventNext EventDropFromParty(u16 at)
  */
 EventNext EventEquip(u16 at)
 {
-    MenuEquipForField(EventByte((u16)(at + 2)), EventByte((u16)(at + 1)));
-    return event_stop((u16)(at + 3));
+    MenuEquipForField(EventNumber((u16)(at + 2)), EventByte((u16)(at + 1)));
+    return event_stop((u16)(at + 3 + EventWideMore()));
 }

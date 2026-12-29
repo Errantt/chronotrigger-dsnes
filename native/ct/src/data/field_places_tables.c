@@ -22,10 +22,10 @@ void data_bind_field_places(void)
     DATA_BIND(layout_tiles, "layout_tiles", 0);
     DATA_BIND(layout_ground, "layout_ground", 0);
     DATA_BIND(ground_kinds, "ground_kinds", 0);
-    place_tile_sets = data_blocks("place_tile_sets", PLACE_TILE_SETS);
+    place_tile_sets = data_blocks("place_tile_sets", 0);
     place_over_sets = data_blocks("place_over_sets", PLACE_OVER_SETS);
-    DATA_BIND(ground_sheet_sets, "ground_sheet_sets", PLACE_TILE_SETS);
-    ground_sheets = data_blocks("ground_sheets", PLACE_SHEETS);
+    DATA_BIND(ground_sheet_sets, "ground_sheet_sets", 0);
+    ground_sheets = data_blocks("ground_sheets", 0);
     over_sheets = data_blocks("over_sheets", PLACE_SHEETS);
     DATA_BIND(place_colours, "place_colours", 0);
     place_exits = data_blocks("place_exits", PLACES);

@@ -66,7 +66,7 @@ typedef struct FieldObject {
     /* ---- who it is ---- */
     u8 type;                            /* ObjectType */
     bool out_of_play;                   /* bit 7 of the type: gone, or a character who is not with the party */
-    u8 kind;                            /* the character, person or enemy: $7E1101 */
+    u16 kind;                           /* the character, person or enemy: $7E1101 */
     FigureLook look;                    /* its figure, poses, animations, colours and size; $7E1200 to $7E15FF */
     u16 colours;                        /* row of figure_colours; a script can give it another than the look's */
 

@@ -8,13 +8,22 @@
  *
  *   command $B8            a number in dialogue_texts, then two bytes of 0
  *   commands $48 to $4E    an EventMemory, then a word: which of them
+ *
+ * Those from FIRST_WIDE_SCRIPT on are of the DS version's own places and in its form, where some numbers are words that are
+ * bytes in the others (field/field_events.h: script_wide), $B8 has the number alone, and an address is one word: six bits
+ * for the EventMemory and ten for which of them (official-script/tools/extra/scripts.py).
  */
 #ifndef CT_FIELD_SCRIPTS_TABLES_H
 #define CT_FIELD_SCRIPTS_TABLES_H
 
 #include "data/data.h"
 
-enum { PLACE_SCRIPTS = 513, DIALOGUE_LISTS = 26 };
+enum { PLACE_SCRIPTS = 669, FIRST_WIDE_SCRIPT = 513, DIALOGUE_LISTS = 31 };
+
+/* Colours that a wide script puts on an object by a number (AtelObjPalette in the DS version). */
+typedef struct EventColours { u16 count, colours[16]; } EventColours;
+enum { EVENT_COLOURS = 12 };
+extern const EventColours *event_colours;
 
 /* What the scripts read and write of the game's memory. `which` counts bytes from the address the original had it at, and a
    word is two of them. The order is the converter's (MEMORY_PLACES). */

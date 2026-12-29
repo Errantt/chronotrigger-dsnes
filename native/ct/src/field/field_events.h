@@ -46,7 +46,13 @@ extern u8 script_data[SCRIPT_BYTES];    /* $7F2001 */
 extern u16 event_variables[EVENT_VARIABLES];
 
 static inline u8 EventByte(u16 at) { return at < SCRIPT_BYTES ? script_data[at] : 0; }
+/* The script is of the DS version's own places, whose texts, items, enemies and places are words. */
+extern bool script_wide;
+extern unsigned event_commands_left;    /* before the turn is over; command $FC gives more */
 static inline u16 EventWord(u16 at) { return (u16)(EventByte(at) | EventByte((u16)(at + 1)) << 8); }
+/* A number that is a word in a wide script. What comes behind it lies EventWideMore() further on there. */
+static inline u16 EventNumber(u16 at) { return script_wide ? EventWord(at) : EventByte(at); }
+static inline u16 EventWideMore(void) { return script_wide ? 1 : 0; }
 static inline u8 EventObjectAt(u16 at) { return (EventByte(at) >> 1) & (FIELD_OBJECTS - 1); }
 static inline FieldObject *EventMemberAt(u16 at) { return party_object((EventByte(at) >> 1) % PARTY); }   /* NULL:
                                                                                                              nobody */
@@ -114,6 +120,20 @@ void EventMoviesForget(void);           /* a place is entered */
 
 /* ---- event_memory.c: the scripts' way to the game's memory ---- */
 
+typedef struct EventAddress {
+    EventMemory what;
+    u16 which;
+    u16 next;                           /* where the command goes on behind it */
+} EventAddress;
+static inline EventAddress EventAddressAt(u16 at)
+{
+    u16 word = EventWord(at);
+
+    if (script_wide) {
+        return (EventAddress){ (EventMemory)(word >> 10), word & 0x3FF, (u16)(at + 2) };
+    }
+    return (EventAddress){ (EventMemory)EventByte(at), EventWord((u16)(at + 1)), (u16)(at + 3) };
+}
 u8 EventMemoryGet(EventMemory what, u16 which);
 void EventMemorySet(EventMemory what, u16 which, u8 value);
 
@@ -131,6 +151,12 @@ bool EventCompareWords(u8 way, u16 value, u16 other);
 extern EventCommand *const event_commands[256];
 extern EventCommand *const event_special_commands[16];  /* $FF $90 to $FF $9F */
 
+EventNext EventScrollToTile(u16 at, u8 column, u8 row);         /* a command of three bytes: event_layers.c */
+/* event_extra.c: those that the DS version has more */
+EventCommand EventSetExtra, EventPutExtra, EventGetExtra, EventSetExtraBit, EventClearExtraBit, EventIfExtra, EventGetMember,
+             EventGetExtraWord, EventPutExtraWord, EventIfInside, EventPlaceView, EventSetLayerColours, EventWalkToObjectByVariable,
+             EventScrollToVariables, EventSkip1, EventSkip2, EventSkip3, EventSkip7, EventSkip8, EventIfTextOpen,
+             EventEndOther, EventMoreCommands;
 /* event_functions.c */
 EventCommand EventReturn, EventCall, EventCallWaitStart, EventCallWaitEnd, EventCallMember, EventCallMemberWaitStart,
              EventCallMemberWaitEnd;

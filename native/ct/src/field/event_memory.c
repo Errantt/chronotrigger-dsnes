@@ -348,17 +348,14 @@ u8 FieldSongVolume(void)
 
 /* ---- the commands ---- */
 
-/* What a command means: the byte and the word behind its own. */
-typedef struct Meant { EventMemory what; u16 which; } Meant;
-
-static Meant meant_at(u16 at)
+static EventAddress meant_at(u16 at)
 {
-    return (Meant){ (EventMemory)EventByte((u16)(at + 1)), EventWord((u16)(at + 2)) };
+    return EventAddressAt((u16)(at + 1));
 }
 
 /* Writes a number of one or two bytes. Those that a text puts in lie one behind the other, each as long as the text's
    code for it reads: four bytes for four small numbers, three words for three large ones. */
-static void write_number(Meant to, u16 value, unsigned bytes)
+static void write_number(EventAddress to, u16 value, unsigned bytes)
 {
     if (to.what == MEMORY_TEXT_NUMBERS) {
         dialogue.writer.inserts[to.which / bytes % TEXT_INSERTS] = value;
@@ -376,11 +373,11 @@ static void write_number(Meant to, u16 value, unsigned bytes)
  */
 EventNext EventReadWord(u16 at)
 {
-    Meant from = meant_at(at);
+    EventAddress from = meant_at(at);
     u8 low = EventMemoryGet(from.what, from.which), high = EventMemoryGet(from.what, (u16)(from.which + 1));
 
-    *EventVariableAt((u16)(at + 4)) = (u16)(low | high << 8);
-    return event_go_on((u16)(at + 5));
+    *EventVariableAt(from.next) = (u16)(low | high << 8);
+    return event_go_on((u16)(from.next + 1));
 }
 
 /*
@@ -389,8 +386,10 @@ EventNext EventReadWord(u16 at)
  */
 EventNext EventWriteByte(u16 at)
 {
-    write_number(meant_at(at), EventByte((u16)(at + 4)), 1);
-    return event_go_on((u16)(at + 5));
+    EventAddress to = meant_at(at);
+
+    write_number(to, EventByte(to.next), 1);
+    return event_go_on((u16)(to.next + 1));
 }
 
 /*
@@ -399,8 +398,10 @@ EventNext EventWriteByte(u16 at)
  */
 EventNext EventWriteWord(u16 at)
 {
-    write_number(meant_at(at), EventWord((u16)(at + 4)), 2);
-    return event_go_on((u16)(at + 6));
+    EventAddress to = meant_at(at);
+
+    write_number(to, EventWord(to.next), 2);
+    return event_go_on((u16)(to.next + 2));
 }
 
 /*
@@ -410,8 +411,10 @@ EventNext EventWriteWord(u16 at)
  */
 EventNext EventWriteVariableByte(u16 at)
 {
-    write_number(meant_at(at), (u8)*EventVariableAt((u16)(at + 4)), 1);
-    return event_go_on((u16)(at + 5));
+    EventAddress to = meant_at(at);
+
+    write_number(to, (u8)*EventVariableAt(to.next), 1);
+    return event_go_on((u16)(to.next + 1));
 }
 
 /*
@@ -420,8 +423,10 @@ EventNext EventWriteVariableByte(u16 at)
  */
 EventNext EventWriteVariableWord(u16 at)
 {
-    write_number(meant_at(at), *EventVariableAt((u16)(at + 4)), 2);
-    return event_go_on((u16)(at + 5));
+    EventAddress to = meant_at(at);
+
+    write_number(to, *EventVariableAt(to.next), 2);
+    return event_go_on((u16)(to.next + 1));
 }
 
 /*
@@ -433,16 +438,15 @@ EventNext EventWriteVariableWord(u16 at)
  */
 EventNext EventCopyBlock(u16 at)
 {
-    enum { HEAD = 4 };
-    Meant to = meant_at(at);
-    u16 length = EventWord((u16)(at + HEAD));
+    EventAddress to = meant_at(at);
+    u16 length = EventWord(to.next);
 
     if (to.what == MEMORY_NAMES) {
         language_names_begin(&game);
     } else {
         for (unsigned n = 2; n < length; n++) {
-            EventMemorySet(to.what, (u16)(to.which + n - 2), EventByte((u16)(at + HEAD + n)));
+            EventMemorySet(to.what, (u16)(to.which + n - 2), EventByte((u16)(to.next + n)));
         }
     }
-    return event_go_on((u16)(at + HEAD + length));
+    return event_go_on((u16)(to.next + length));
 }

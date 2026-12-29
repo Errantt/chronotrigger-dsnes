@@ -28,7 +28,7 @@ void FieldClearMovingColours(void)
  */
 void FieldLoadPaletteAnimations(void)
 {
-    const PlaceColourMove *own = place_moving_colours[place_record->colours];
+    const PlaceColourMove *own = place_moving_colours[place_record->moving_colours];
 
     for (unsigned slot = 0; slot < MOVING_COLOURS; slot++) {
         moving_colours[slot] = (MovingColours){ .kind = COLOURS_REST, .object = NO_OBJECT };
