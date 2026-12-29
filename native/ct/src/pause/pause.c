@@ -194,6 +194,9 @@ static void choose(PauseItem item)
     case ITEM_LANGUAGE:
         language_choose_next();
         break;
+    case ITEM_CRT:
+        settings_switch_crt_output();
+        break;
     case ITEM_FILTER:
         settings_switch_cathode_ray();
         break;

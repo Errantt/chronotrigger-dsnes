@@ -11,6 +11,7 @@
  */
 #include "movie/movie.h"
 #include "nshvc/nshvc.h"
+#include "video/view.h"
 
 enum { TWICE_WIDTH = 2 * MOVIE_WIDTH };  /* up to this the window has neither net nor grain */
 /* The net rests when so many more frames were waited for too long than were not. Then it is tried on a frame now and
@@ -262,7 +263,8 @@ static void grain_places(float places[4])
     }
 }
 
-/* Without a window the picture has the movie's own size. */
+/* Without a window the picture has the movie's own size. With CRT output each of its rows has as many whole lines as the
+   game's have, and it is as wide as the signal, as the disc's console showed it; nothing is drawn larger then. */
 void movie_draw(void)
 {
     static nshvc_draw_list list;
@@ -285,6 +287,10 @@ void movie_draw(void)
         wide = height * MOVIE_WIDTH / PICTURE_HEIGHT;
         high = height;
     }
+    if (view.crt_lines > 0) {
+        wide = width;
+        high = view.crt_lines * PICTURE_HEIGHT;
+    }
     place.x0 = (float)((width - wide) / 2);
     place.y0 = (float)((height - high) / 2);
     place.x1 = place.x0 + (float)wide;
@@ -296,7 +302,8 @@ void movie_draw(void)
         shown.inputs[SHARPER] = sharper;
         shown.inputs[GRAIN] = grain;
     }
-    bool enhance = movie_quality() > 0 || (movie_quality() == MOVIE_CPU && wide > TWICE_WIDTH);
+    bool larger = view.crt_lines == 0;
+    bool enhance = larger && (movie_quality() > 0 || (movie_quality() == MOVIE_CPU && wide > TWICE_WIDTH));
     image = image_now(enhance, &is_large);
     if (enhance && movie_quality() > 0) {
         /* The GPU model already restores detail. Use the picture directly so
@@ -312,7 +319,7 @@ void movie_draw(void)
     }
     nshvc_screen_set(&screen);
     nshvc_draw_list_clear(list, (u32)width, (u32)height);
-    bool edges = movie_quality() == MOVIE_CPU && wide > MOVIE_WIDTH;
+    bool edges = larger && movie_quality() == MOVIE_CPU && wide > MOVIE_WIDTH;
     nshvc_draw_image(list, image, &place, enhance ? &shown : edges ? &along_edges : NULL);
     nshvc_picture_lists(&list, 1, (u32)movie_shown.faded * 255 / FADE_UPDATES << 24);      /* black over it */
 }

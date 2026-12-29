@@ -18,6 +18,7 @@
 #include "system/language.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
+#include "video/view.h"
 
 /* ---- the texts ---- */
 
@@ -51,6 +52,7 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_LOAD] = { { "Quick Load", "クイックロード" }, { "Go on from the quick save", "クイックセーブからつづけます" } },
     [ITEM_WINDOW] = { { "Screen", "がめん" }, { "Screen", "がめん" } },
     [ITEM_LANGUAGE] = { { "Language", "ことば" }, { "Language", "ことば" } },
+    [ITEM_CRT] = { { "CRT Output", "ブラウンかんよう" }, { "For a real CRT at 256x224", "ブラウンかんよう 256x224" } },
     [ITEM_FILTER] = { { "Filter", "フィルター" }, { "Filter", "フィルター" } },
     [ITEM_CINEMATIC] = { { "Cinematics", "ムービー" }, { "Cinematic Quality", "ムービーのがしつ" } },
     [ITEM_FILES] = { { "Add Files", "ついか" }, { "Movies, or Restored", "ムービーなどをくわえます" } },
@@ -82,6 +84,8 @@ static const char *setting_stands(PauseItem item)
         return settings_full_screen() ? VER("Fullscreen", "ぜんがめん") : VER("Windowed", "ウィンドウ");
     case ITEM_LANGUAGE:
         return language_names[language_wanted()];
+    case ITEM_CRT:
+        return settings_crt_output() ? VER("On", "オン") : VER("Off", "オフ");
     case ITEM_FILTER:
         return settings_cathode_ray() ? VER("Cathode Ray", "ブラウンかん") : VER("Off", "オフ");
     case ITEM_CINEMATIC:
@@ -101,7 +105,7 @@ static const ArtBox list_box = { 8, 8, 13, 22 }, rows_box = { 112, 8, 17, 22 }, 
 enum {
     LIST_X = 24, FIRST_Y = 18, LIST_DOWN = 15, LIST_WIDE = 10 * LETTER_DOTS,
     GROUP_APART = 14,                   /* more between the game's items, the settings and the two that leave */
-    LIST_LINES = 9,                     /* so many have this room; with one more all are a little closer */
+    LIST_LINES = 9,                     /* so many have this room; with each one more all are a little closer */
     ROWS_X = 120, ROW_DOWN = 12, KEY_X = 184, KEY_LETTERS = 7, ROW_WIDE = KEY_X + KEY_LETTERS * LETTER_DOTS - ROWS_X,
     DEFAULTS_APART = 4,                 /* more between the last row and the defaults */
     FOOT_X = 24, FOOT_Y = 196
@@ -133,7 +137,7 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item == ITEM_FILES) {
         return own_files_can_be_added();
     }
-    if (item == ITEM_WINDOW || item == ITEM_QUIT) {
+    if (item == ITEM_WINDOW || item == ITEM_CRT || item == ITEM_QUIT) {
         return settings_has_window();
     }
     /* at the title there is no game to save or to leave */
@@ -163,7 +167,7 @@ typedef struct Place { int x, y, wide, above, high; } Place;
 
 static Place item_place(PauseItem item)
 {
-    int groups = (item >= ITEM_WINDOW) + (item >= ITEM_TITLE), closer;
+    int groups = (item >= ITEM_WINDOW) + (item >= ITEM_TITLE), lines, closer;
 
     if (item == ITEM_YES || item == ITEM_NO) {
         return (Place){
@@ -181,7 +185,8 @@ static Place item_place(PauseItem item)
 
         return (Place){ ROWS_X, FIRST_Y + (int)item * ROW_DOWN + apart, ROW_WIDE, 2, ROW_DOWN };
     }
-    closer = line_of(ITEM_QUIT + 1) > LIST_LINES;
+    lines = line_of(ITEM_QUIT + 1);
+    closer = lines > LIST_LINES ? lines - LIST_LINES : 0;
     return (Place){
         LIST_X, FIRST_Y + line_of(item) * (LIST_DOWN - closer) + groups * (GROUP_APART - 2 * closer), LIST_WIDE, 2,
         LIST_DOWN - closer
@@ -246,7 +251,10 @@ static Screen find_screen(void)
     float wide = (float)window.width, high = (float)window.height;
     Screen screen;
 
-    if (wide >= high * middle) {
+    if (view.crt_lines > 0) {
+        screen.dot_high = (float)view.crt_lines;
+        screen.dot_wide = wide / SCREEN_WIDTH;
+    } else if (wide >= high * middle) {
         screen.dot_high = high / SCREEN_LINES;
         screen.dot_wide = screen.dot_high * dot_shape;
     } else {
@@ -254,7 +262,7 @@ static Screen find_screen(void)
         screen.dot_high = screen.dot_wide / dot_shape;
     }
     screen.left = roundf((wide - screen.dot_wide * SCREEN_WIDTH) / 2);
-    screen.top = roundf((high - screen.dot_high * SCREEN_LINES) / 2);
+    screen.top = view.crt_lines > 0 ? (float)view.top : roundf((high - screen.dot_high * SCREEN_LINES) / 2);
     return screen;
 }
 

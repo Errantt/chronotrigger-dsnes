@@ -37,7 +37,7 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | in three groups: Resume, Quick Save, Quick Load; Screen, Language, Filter, Cinematics, Add Files; To Title, Quit Game |
+| Left | in three groups: Resume, Quick Save, Quick Load; Screen, Language, CRT Output, Filter, Cinematics, Add Files; To Title, Quit Game |
 | Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last; below them Defaults, which puts all of them back |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, or what the setting is set to |
 
@@ -46,6 +46,10 @@ picture. Nothing is blurred and the picture is not darkened.
 - **Screen** is Fullscreen or Windowed.
 - **Language** cycles through Restored, English and Japanese. Restored
   is passed over when the game's data has none of it ([RESTORED.md](RESTORED.md)).
+- **CRT Output** is Off or On: the picture for a real television or monitor with a tube, line for line
+  ([WIDE_VIEW.md](WIDE_VIEW.md#on-a-real-tube)). It is meant for 256 by 224, which the foot says, and is
+  not for a flat screen; **Filter** is what makes one look like a tube. It is Off until the player chooses otherwise, and is saved for later
+  launches. A phone or tablet does not have the item.
 - **Filter** is Off or Cathode Ray: the picture as a television with a tube shows it, by the engine's CRT filter. It is
   Off until the player chooses otherwise, and is saved for later launches. An engine without the filter leaves the item out.
 - **Cinematics** cycles Cinematic Quality through Original, Medium and High on all GPU renderers with the movies

@@ -16,6 +16,11 @@
  * narrower than that it stands in the middle, with black above and below it. The
  * game is not made to be held upright: phones and tablets show it on their side.
  *
+ * With CRT output (system/settings.h) the window is the signal of a television with a tube, and none of that holds: its
+ * pixels are as wide as the mode makes them, and the tube is 4:3 whatever their number. The picture is then the
+ * console's, 256 by 224 and no more. Its rows take one whole line of the signal each, or as many whole lines as there is
+ * room for, and its columns the whole width. What lines are left are black, above and below it.
+ *
  * The window may change its shape between any two updates, and the next picture
  * has the new one. So nobody keeps what they have worked out from the view for
  * longer than a frame.
@@ -33,6 +38,7 @@ typedef struct View {
     s16 margin_rows;                    /* rows above the middle, and as many below it */
     float shape;                        /* the picture's, width over height; 0: as its dots are */
     s32 top, high;                      /* where the picture is in the window, in pixels; it is as wide as that */
+    s32 crt_lines;                      /* with CRT output, the lines that each row takes; 0 without */
 } View;
 extern View view;
 
