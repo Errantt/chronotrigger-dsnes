@@ -16,7 +16,7 @@ If you want the game as it was in 1995, go play [the original project](https://g
 
 Put simply: I wanted to play the game this way. Above all else, this is a **personal project for my own use** shared in case it's useful to anyone else.
 
-The original project now has a Restored script, which is a fuller take on the 1995 translation. This one uses the official DS translation instead.
+The original project now has a Restored script, which is a fuller take on the 1995 translation. This one uses the full, official DS translation instead.
 
 The SNES script is the version I grew up with and the one I reach to for most playthroughs. The official modern translation is a take on the game I also enjoy. I've always wanted a way to play it with the SNES graphics and menus and the PlayStation cutscenes, and I'd been researching ways to make that happen for a little while. When I saw Jeff's project, I had to jump on it. It's not perfect, but as far as I know, this is the only way to play Chrono Trigger in this very specific way.
 
