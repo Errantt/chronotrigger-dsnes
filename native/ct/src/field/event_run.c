@@ -136,6 +136,7 @@ static void run_object(u8 number)
         if (EventMovieBefore(next.at)) {
             break;
         }
+        EndingStandsBefore(next.at);
         next = run_command(next.at);
         if (field_leaves.way != WAY_NONE) {
             break;

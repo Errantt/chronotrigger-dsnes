@@ -93,6 +93,8 @@ void FlightViewOff(void);               /* nothing is left of a part's ground, l
 void FlightLampsShow(const SceneEye *eye, const SceneGround *ground);
 float FlightAcross(float x);            /* places on the console's screen, on the window's */
 float FlightDown(float y);
+bool RollStands(void);                  /* the roll over the stars is through, and its last words stand */
+bool RollStands(void);                  /* the roll over the stars is through, and its last words stand */
 bool FlightIsOver(void);                /* its script has come to its last command */
 
 /* staff_roll.c */

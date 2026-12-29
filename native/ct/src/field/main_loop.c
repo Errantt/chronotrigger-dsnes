@@ -79,7 +79,7 @@ static void set_up(void)
  */
 Flow FieldRunPlace(void)
 {
-    enum { ENTER, SHOW, TURN, MENUS, REQUESTS, EFFECT, LEAVE, MOVIE_PLAYS, SCENE_RUNS };
+    enum { ENTER, SHOW, TURN, MENUS, REQUESTS, EFFECT, LEAVE, MOVIE_PLAYS, SCENE_RUNS, ENDING_DARKENS };
     FlowStep *step = FLOW_ENTER_PLAIN();
 
     for (;;) {
@@ -97,6 +97,10 @@ Flow FieldRunPlace(void)
             step->at = field_leaves.way != WAY_NONE ? LEAVE : TURN;
             break;
         case TURN:
+            if (EndingLeavesPlace()) {
+                step->at = ENDING_DARKENS;
+                break;
+            }
             script_pad_pressed |= pad_pressed;
             script_action_pressed |= buttons.pressed;
             step->at = MENUS;
@@ -153,6 +157,12 @@ Flow FieldRunPlace(void)
                 return flow_done();
             }
             break;
+        case ENDING_DARKENS:
+            if (field_screen.brightness != 0) {
+                field_screen.brightness--;
+                return FieldStandStillFrame();
+            }
+            return flow_done();
         case MOVIE_PLAYS:
             if (MoviePlay((Movie)field_leaves.number) == FLOW_WAITS) {
                 return FLOW_WAITS;
@@ -191,8 +201,9 @@ static void start_game(void)
  */
 Flow GameMain(void)
 {
-    enum { START, NEXT, IN_PLACE, ON_WORLD };
+    enum { START, NEXT, IN_PLACE, ON_WORLD, AFTER_ENDING };
     FlowStep *step = FLOW_ENTER_PLAIN();
+    bool world;
 
     for (;;) {
         switch (step->at) {
@@ -202,6 +213,10 @@ Flow GameMain(void)
             step->at = NEXT;
             // fall through
         case NEXT:
+            if (EndingIsOver()) {
+                step->at = AFTER_ENDING;
+                break;
+            }
             if (game.arrival.place == WORLDS_END || game.arrival.place >= PLACES) {
                 system_restart();       /* no way leads there: the original had its error screen for it */
                 return flow_wait();
@@ -213,6 +228,12 @@ Flow GameMain(void)
                 return FLOW_WAITS;
             }
             step->at = NEXT;
+            break;
+        case AFTER_ENDING:
+            if (EndingGoesOn(&world) == FLOW_WAITS) {
+                return FLOW_WAITS;
+            }
+            step->at = world ? ON_WORLD : NEXT;
             break;
         default:
             if (WorldRun() == FLOW_WAITS) {

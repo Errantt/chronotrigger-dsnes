@@ -14,6 +14,8 @@
 #include "system/game.h"
 
 Flow GameMain(void);                    /* for system/main.c */
+void EndingSceneOver(void);             /* a scene was an ending's last picture, and a button leads on (game_end.c).
+                                           Or the scene of the vortexes is over */
 
 /* ---- for a battle, which goes on with the field's picture ---- */
 

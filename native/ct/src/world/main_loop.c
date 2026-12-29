@@ -1,5 +1,6 @@
 /* main_loop.c: a world map from the party's arrival until it leaves. */
 #include "data/world_figures_tables.h"
+#include "field/field.h"
 #include "menu/menu.h"
 #include "sound/sound.h"
 #include "system/quick_save.h"
@@ -283,9 +284,6 @@ static Flow do_state(WorldMainState state, bool *leaves)
         return open_era_map();
     case WORLD_OPENS_DIAL:
         return open_dial();
-    case WORLD_ENDS_GAME:
-        system_restart();
-        return flow_wait();
     default:
         return FLOW_DONE;               /* the party walks, or a script leads: the frame work does it all */
     }
@@ -311,7 +309,10 @@ Flow WorldRun(void)
         step->at = GOES_ROUND;
         return flow_wait();
     case GOES_ROUND:
-        if (world_map.main_state == WORLD_LEAVES) {
+        if (world_map.main_state == WORLD_LEAVES || world_map.main_state == WORLD_ENDS_GAME) {
+            if (world_map.main_state == WORLD_ENDS_GAME) {
+                EndingSceneOver();
+            }
             SoundRequest(SOUND_EFFECT_VOLUME, 0, SOUND_FULL, 0);
             SoundRequest(SOUND_EFFECT_LOWER_VOLUME, 0, SOUND_FULL, 0);
             WorldLinesOff();

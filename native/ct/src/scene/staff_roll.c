@@ -133,6 +133,13 @@ void SceneRollWaitForEnd(void)
     }
 }
 
+bool RollStands(void)
+{
+    u16 at = scene_objects[VIEW_OBJECT].at;
+
+    return roll.over && !roll.in_flight && scene_scripts[at].does == SCRIPT_GO_ON_NEXT_FRAME && scene_scripts[at].to == at;
+}
+
 /* ---- over the stars ---- */
 
 /* The last words, for after the roll. */

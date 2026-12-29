@@ -35,7 +35,7 @@ typedef enum WorldMainState {           /* $7E027C */
     WORLD_SCENE,                        /* a script leads */
     WORLD_OPENS_DIAL,
     WORLD_OPENS_EXCHANGE,
-    WORLD_ENDS_GAME                     /* the DS version's scene of the vortexes is over: back to the title */
+    WORLD_ENDS_GAME                     /* the DS version's scene of the vortexes is over (field/game_end.c) */
 } WorldMainState;
 
 /* Whose screen it is. */

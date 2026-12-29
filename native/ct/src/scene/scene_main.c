@@ -2,6 +2,7 @@
    the work of a frame. */
 #include <string.h>
 
+#include "field/field.h"
 #include "movie/movie.h"
 #include "scene/scene.h"
 #include "scene/scene_own.h"
@@ -196,6 +197,16 @@ void SceneFrameWork(void)
     change_music();
 }
 
+/* A button that is pressed anew while an ending's last picture stands. */
+static bool leads_on(void)
+{
+    static Buttons before;
+    Buttons pressed = scene_buttons & (Buttons)~before;
+
+    before = scene_buttons;
+    return (pressed & (BUTTON_A | BUTTON_B | BUTTON_X | BUTTON_Y | BUTTON_START)) != 0;
+}
+
 /* The scene from its beginning. */
 static void begin(void)
 {
@@ -222,7 +233,7 @@ static void begin(void)
 Flow SceneRun(void)
 {
     static const FrameWork frame_work = { SceneFrameWork, 1 };
-    enum { START, RUNS, MOVIE, MOVIE_AFTER, STANDS };
+    enum { START, RUNS, MOVIE, MOVIE_AFTER, STANDS, LAST_DARKENS };
     FlowStep *step = FLOW_ENTER_PLAIN();
 
     switch (step->at) {
@@ -245,6 +256,16 @@ Flow SceneRun(void)
         }
         step->at = STANDS;
         // fall through
+    case LAST_DARKENS:
+        if (step->at == LAST_DARKENS) {
+            if (scene_light != 0) {
+                scene_light--;
+                return flow_wait();
+            }
+            scene_over = true;
+            break;
+        }
+        // fall through
     case STANDS:
     case RUNS:
         if (scene_title_shows && language_may_change()) {
@@ -252,9 +273,14 @@ Flow SceneRun(void)
             begin();
         }
         if (!scene_over) {
+            bool pressed = leads_on();
+
             if (step->at == RUNS && (flight.scene == SCENE_FLIGHT || flight.scene == SCENE_FLIGHT_SECOND)
                 && FlightIsOver()) {
                 step->at = MOVIE;
+            } else if ((step->at == STANDS || RollStands()) && pressed) {
+                EndingSceneOver();
+                step->at = LAST_DARKENS;
             }
             return flow_wait();
         }

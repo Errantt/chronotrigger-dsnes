@@ -19,6 +19,9 @@ typedef enum MenuAnswer {
 /* A menu, until it is closed; `argument` is the shop, or the character to be named. The caller sets the screen up
    again. */
 Flow MenuOpen(MenuCode code, u8 argument, MenuAnswer *answer);
+/* From one to the other MENU_SAVE notes in a saved game that it was finished. False: there is no saved game. */
+bool MenuCompletionBegin(bool dream);
+void MenuCompletionEnd(void);
 
 /* The small jobs on the party and the bag for the field (MenuFieldJob's thirteen, by their own names): */
 bool MenuIsInParty(u8 character);

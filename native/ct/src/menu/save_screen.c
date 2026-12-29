@@ -173,7 +173,7 @@ static void MenuSaveDo(void)
 {
     enum { SOUND_SAVED = 0x8A };
 
-    if (!MenuSaveWrite(save_place)) {
+    if (!(MenuCompletionOpen() ? MenuCompletionWrite(save_place) : MenuSaveWrite(save_place))) {
         MenuSoundOne();
         if (!menu_question_open) {
             MenuSaveQuestionOpen();
@@ -200,6 +200,10 @@ static void MenuSaveChosen(void)
 {
     MenuSaveShow();
     if (!save_places_used[save_place]) {
+        if (MenuCompletionOpen()) {     /* there is nothing to note it in */
+            MenuSoundOne();
+            return;
+        }
         MenuSaveDo();
         return;
     }
@@ -310,6 +314,9 @@ Flow MenuSaveAloneStep(void)
     enum { CHOOSING, LEAVING };
     FlowStep *step = FLOW_ENTER_PLAIN();
 
+    if (step->at == CHOOSING && MenuCompletionOpen() && MenuCompletionDone()) {
+        step->at = LEAVING;             /* it goes on by itself then */
+    }
     if (step->at == CHOOSING) {
         MenuReadButtons();
         if ((menu_buttons & MENU_CONFIRM) != 0) {

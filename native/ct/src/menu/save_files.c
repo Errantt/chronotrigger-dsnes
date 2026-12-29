@@ -177,6 +177,52 @@ bool MenuSaveWrite(unsigned place)
 }
 
 /*
+ * WHAT IT DOES: Notes in a saved game that it was played to its end, as the DS version does: the vortexes are open in it
+ *   from now on, and behind the Dream Devourer there is the Dreamseeker, unless it is there already.
+ */
+static bool completed;                  /* the save screen is open for that */
+static bool with_dream;
+static bool written;
+
+bool MenuCompletionBegin(bool dream)
+{
+    read_files();
+    for (unsigned place = 0; place < SAVED_PLACES; place++) {
+        completed = completed || states[place] == SAVED_GOOD;
+    }
+    with_dream = dream;
+    written = false;
+    return completed;
+}
+
+void MenuCompletionEnd(void) { completed = false; }
+bool MenuCompletionOpen(void) { return completed; }
+bool MenuCompletionDone(void) { return written; }
+
+static bool has_item(u16 item)
+{
+    for (unsigned n = 0; n < CHARACTERS; n++) {
+        if (game.characters[n].weapon == item) {
+            return true;
+        }
+    }
+    return MenuCountItem(item) != 0;
+}
+
+bool MenuCompletionWrite(unsigned place)
+{
+    enum { STORY_VORTEXES = 0x1FB, VORTEXES = 0x01 | 0x04 | 0x40, DREAMSEEKER = 262 };
+
+    MenuSaveRead(place);
+    game.story[STORY_VORTEXES] |= VORTEXES;
+    if (with_dream && !has_item(DREAMSEEKER)) {
+        MenuBagAdd(DREAMSEEKER, 1);
+    }
+    written = MenuSaveWrite(place);
+    return written;
+}
+
+/*
  * @routine FF:FAA3 MenuSaveRead
  * WHAT IT DOES: Loads the saved game of a place. Its names are in the present language afterwards.
  */

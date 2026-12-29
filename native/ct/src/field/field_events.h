@@ -115,6 +115,12 @@ void EventBeginFunction(u8 object, u8 level, u16 at);
 /* ---- event_movies.c ---- */
 
 /* Whether a movie comes before the command at `at`: then it has asked for it, and the turn is over at that command. */
+/* game_end.c: what comes after an ending. */
+void EndingStandsBefore(u16 at);        /* a script comes to the command there */
+bool EndingLeavesPlace(void);           /* once a frame: the ending's last picture is to go */
+bool EndingIsOver(void);
+Flow EndingGoesOn(bool *world);
+
 bool EventMovieBefore(u16 at);
 void EventMoviesForget(void);           /* a place is entered */
 
