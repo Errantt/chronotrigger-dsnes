@@ -4,7 +4,7 @@
 #include "data/battle_enemies_tables.h"
 
 /* What the target has on him, the better thing or the other, if it is still there; 0 for nothing. */
-static u16 take_from(u8 enemy, u8 kind, bool better)
+static u16 take_from(u8 enemy, u16 kind, bool better)
 {
     if (better && robbed_item_left[enemy]) {
         robbed_item_left[enemy] = false;

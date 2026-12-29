@@ -79,7 +79,7 @@ static void mark_loot(void)
     unsigned enemy;
 
     for (enemy = 0; enemy < ENEMIES; enemy++) {
-        u8 kind = who_stands[FIRST_ENEMY + enemy];
+        u16 kind = who_stands[FIRST_ENEMY + enemy];
 
         robbed_item_left[enemy] = kind != WHO_NONE && enemy_loot[kind].robbed_item != 0;
         dropped_item_left[enemy] = kind != WHO_NONE && enemy_loot[kind].dropped_item != 0;

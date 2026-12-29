@@ -24,7 +24,7 @@ void BattleGfxLoadEffectTiles(unsigned number)
  * WHAT IT DOES: Loads sets of 32 sprite tiles, one behind the other, into some of the six places that an action has.
  *   They are behind the tiles that all battles have.
  */
-static void BattleGfxLoadSpriteSets(u8 set, unsigned place, unsigned end)
+static void BattleGfxLoadSpriteSets(u16 set, unsigned place, unsigned end)
 {
     for (; place < end; place++, set++) {
         tiles_write(&battle_sprite_tiles, EFFECT_TILES + OWN_EFFECT_TILES + place * EFFECT_SET_TILES, effect_sprite_tiles[set],
@@ -38,7 +38,7 @@ enum { FIRST_PLACES = 4, SPRITE_PLACES = 6 };
  * @routine CD:1323 BattleGfxLoadFourSpriteSets
  * WHAT IT DOES: Loads four sets of sprite tiles into the first four places.
  */
-void BattleGfxLoadFourSpriteSets(u8 set)
+void BattleGfxLoadFourSpriteSets(u16 set)
 {
     BattleGfxLoadSpriteSets(set, 0, FIRST_PLACES);
 }
@@ -47,7 +47,7 @@ void BattleGfxLoadFourSpriteSets(u8 set)
  * @routine CD:1314 BattleGfxLoadTwoSpriteSets
  * WHAT IT DOES: Loads two sets of sprite tiles into the last two places.
  */
-void BattleGfxLoadTwoSpriteSets(u8 set)
+void BattleGfxLoadTwoSpriteSets(u16 set)
 {
     BattleGfxLoadSpriteSets(set, FIRST_PLACES, SPRITE_PLACES);
 }

@@ -8,9 +8,9 @@
 enum { GIVEN_NAME_LETTERS = NAME_LETTERS - 1 };
 
 /* The next of the numbers that whoever started the text left for it. */
-static u8 next_insert(TextWriter *writer)
+static u16 next_insert(TextWriter *writer)
 {
-    return (u8)writer->inserts[writer->inserts_used++ % TEXT_INSERTS];
+    return (u16)writer->inserts[writer->inserts_used++ % TEXT_INSERTS];
 }
 
 /* A name in full, with blanks behind it up to the length that the cartridge's have if `filled`. */
@@ -31,7 +31,7 @@ static void say_full_name(TextWriter *writer, NameOf of, u16 number, bool filled
  */
 static void say_technique(TextWriter *writer)
 {
-    u8 technique = next_insert(writer);
+    u16 technique = next_insert(writer);
     const u8 *name;
 
     if (technique >= TECHNIQUE_NAMES) {
@@ -55,7 +55,7 @@ static void say_technique(TextWriter *writer)
  */
 static void say_enemy(TextWriter *writer)
 {
-    u8 enemy = next_insert(writer);
+    u16 enemy = next_insert(writer);
 
     if (enemy < ENEMY_NAMES && FullNamesThere()) {
         say_full_name(writer, NAME_OF_ENEMY, enemy, true);

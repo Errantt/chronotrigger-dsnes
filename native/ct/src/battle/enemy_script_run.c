@@ -3,7 +3,7 @@
 
 /* The script of a kind, or one of the two that everybody goes by in the state they are for. Confusion counts only when
    he has no guard against it. */
-static const EnemyScript *script_of(u8 enemy, u8 kind)
+static const EnemyScript *script_of(u8 enemy, u16 kind)
 {
     const Fighter *fighter = &fighters[FIRST_ENEMY + enemy];
 
@@ -13,7 +13,7 @@ static const EnemyScript *script_of(u8 enemy, u8 kind)
     if (fighter->states[ROW_AILMENTS] & ~fighter->guards[ROW_AILMENTS] & STATE_CONFUSED) {
         return &enemy_scripts[SCRIPT_CONFUSED];
     }
-    return &enemy_scripts[kind];
+    return &enemy_scripts[kind == WHO_NONE ? SCRIPT_KEPT_BACK : kind];
 }
 
 /*

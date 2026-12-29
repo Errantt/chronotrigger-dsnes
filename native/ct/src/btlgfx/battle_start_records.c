@@ -5,6 +5,7 @@
 #include "btlgfx/btlgfx_figures.h"
 #include "btlgfx/btlgfx_menus.h"
 #include "btlgfx/btlgfx_screen.h"
+#include "data/items_tables.h"
 #include "data/btlgfx_actions_tables.h"
 #include "data/btlgfx_figures_tables.h"
 #include "data/btlgfx_windows_tables.h"
@@ -30,7 +31,8 @@ static void set_up_menu(void)
     memset(battle_targets.found, FIGHTER_NONE, sizeof battle_targets.found);
     memset(battle_targets.shown, FIGHTER_NONE, sizeof battle_targets.shown);
     battle_targets.named = battle_targets.framed = FIGHTER_NONE;
-    message_band.speech_line = message_band.subject = HELP_NONE;
+    message_band.speech_line = SPEECH_NONE;
+    message_band.subject = HELP_NONE;
 }
 
 /*
@@ -115,7 +117,7 @@ static void take_members(void)
 {
     for (unsigned member = 0; member < MEMBERS; member++) {
         if (!member_there(member)) {
-            member_figures[member].character = WHO_NONE;
+            member_figures[member].character = CHARACTER_NONE;
             continue;
         }
         figures[member].present = true;
@@ -383,9 +385,9 @@ static void find_special_enemies(void)
 /* The kinds of enemies that the panel names, and how many there are of each. One that is kept back is not told. */
 static void count_kinds(void)
 {
-    memset(listed_kinds, WHO_NONE, sizeof listed_kinds);
+    memset(listed_kinds, 0xFF, sizeof listed_kinds);
     for (unsigned enemy = 0; enemy < ENEMIES; enemy++) {
-        u8 kind = (u8)enemy_figures[enemy].kind;
+        u16 kind = enemy_figures[enemy].kind;
 
         if (!enemy_figure(enemy)->present || enemy_figure(enemy)->hiding == FIGURE_KEPT_BACK) {
             continue;

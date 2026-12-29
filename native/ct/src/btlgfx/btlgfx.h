@@ -26,7 +26,7 @@ void BattleGfxFindGroup(void);          /* 7: who stands in search_area, into ar
 Flow BattleGfxWon(void);                /* 8: the party's poses after it is won (BattleGfxPartyVictoryPose) */
 Flow BattleGfxLost(void);               /* 9: and when it ends otherwise (BattleGfxPartyEscapePose) */
 Flow BattleGfxMessage(u8 number);       /* a BattleMessage in the band, to its end (BattleGfxMessageEntry) */
-Flow BattleGfxEnemySpeech(u8 number);   /* a line of an enemy's, which stays for a while (BattleGfxEnemySpeechEntry) */
+Flow BattleGfxEnemySpeech(u16 number);   /* a line of an enemy's, which stays for a while (BattleGfxEnemySpeechEntry) */
 /* The rules are done: everybody's place and the hands' are handed back. The picture goes when BattleMain has returned
    (BattleGfxLeaveEntry). */
 void BattleGfxLeave(void);

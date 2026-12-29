@@ -17,8 +17,8 @@ void BattleListFighters(void)
     memset(fighters, 0, sizeof fighters);
     memset(gauge_wait_shown, 0xFF, sizeof gauge_wait_shown);
     memset(gauge_length_shown, 0xFF, sizeof gauge_length_shown);
-    memset(who_stands, WHO_NONE, sizeof who_stands);
-    memset(who_takes_part, WHO_NONE, sizeof who_takes_part);
+    memset(who_stands, 0xFF, sizeof who_stands);
+    memset(who_takes_part, 0xFF, sizeof who_takes_part);
     memset(member_place_of, FIGHTER_NONE, sizeof member_place_of);
     party_all_down = false;
 
@@ -50,7 +50,7 @@ void BattleListFighters(void)
  */
 void BattleMakeEnemyRecord(u8 enemy)
 {
-    u8 kind = who_takes_part[FIRST_ENEMY + enemy];
+    u16 kind = who_takes_part[FIRST_ENEMY + enemy];
     const EnemyRecord *from = &enemy_records[kind];
     Fighter *fighter = &fighters[FIRST_ENEMY + enemy];
 

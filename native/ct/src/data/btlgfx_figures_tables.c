@@ -1,5 +1,6 @@
 /* btlgfx_figures_tables.c: numbers that the figures of a battle go by, bound to their sections. */
 #include "data/btlgfx_figures_tables.h"
+#include "data/text_tables.h"
 
 const StateLook *state_looks;
 const MarkSprite (*state_marks)[4];
@@ -55,5 +56,5 @@ void data_bind_btlgfx_figures(void)
     DATA_BIND(flash_times, "flash_times", 8);
     DATA_BIND(flash_steps, "flash_steps", 8);
     DATA_BIND(special_enemies, "special_enemies", SPECIAL_ENEMIES);
-    DATA_BIND(enemy_names_hidden, "enemy_names_hidden", 251);
+    DATA_BIND(enemy_names_hidden, "enemy_names_hidden", ENEMY_NAMES);
 }

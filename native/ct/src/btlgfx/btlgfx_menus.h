@@ -89,7 +89,7 @@ typedef struct NameRows { u8 letters[NAME_LETTERS_MOST], marks[NAME_LETTERS_MOST
 NameRows BattleGfxSplitMarks(const u8 *name, unsigned count);
 extern NameRows member_name_rows[MEMBERS];          /* $7E9412 */
 extern NameRows kind_name_rows[LISTED_KINDS];       /* $7EACBC */
-extern u8 listed_kinds[LISTED_KINDS];               /* the enemies the panel names, WHO_NONE: $7E98FF */
+extern u16 listed_kinds[LISTED_KINDS];               /* the enemies the panel names, WHO_NONE: $7E98FF */
 extern u8 listed_kind_counts[LISTED_KINDS];         /* $7E98CC */
 
 /* The letters of a number, thousands first, with its zeros; and with those at the front blank (battle_numbers.c). */
@@ -104,7 +104,7 @@ typedef enum MenuLevel { LEVEL_COMMANDS, LEVEL_TECHNIQUES, LEVEL_ITEMS } MenuLev
 typedef enum MenuCommand { COMMAND_ATTACK, COMMAND_TECHNIQUE, COMMAND_ITEM, MENU_COMMANDS } MenuCommand;
 /* How the gauges look, by the player's setting. */
 typedef enum GaugeStyle { GAUGES_NONE, GAUGES_WITH_NAMES, GAUGES_AT_THE_END } GaugeStyle;
-enum { WINDOW_NONE = 0xFF, WINDOW_DRAW_AGAIN = 0xFE, HELP_NONE = 0xFF };
+enum { WINDOW_NONE = 0xFF, WINDOW_DRAW_AGAIN = 0xFE, HELP_NONE = 0xFF, SPEECH_NONE = 0xFFFF };
 
 typedef struct ListPlace { u8 row, top; } ListPlace;    /* the hand's row in the window, and the line at its top */
 
@@ -215,7 +215,7 @@ extern u8 menu_sprite_count;
 
 typedef struct BattleMessages {
     bool speech_shown;                  /* an enemy speaks: explanations stay away. $7ECD1D */
-    u8 speech_line;                     /* the line that is shown, HELP_NONE: $7ECE17 */
+    u16 speech_line;                    /* the line that is shown, SPEECH_NONE: $7ECE17 */
     u8 subject;                         /* what is explained, HELP_NONE: $7ECD06 */
     bool timed;                         /* the band closes by itself: $7ECCED */
     u8 countdown;                       /* $7ECCEB */

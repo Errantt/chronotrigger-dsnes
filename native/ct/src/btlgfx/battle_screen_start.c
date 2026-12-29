@@ -62,7 +62,8 @@ void BattleGfxStartScreen(void)
     close_shapes();
     BattleGfxNotePaletteStates();
     memcpy(kept_effect_colours, &screen_colours[EFFECT_COLOURS_FIRST], sizeof kept_effect_colours);
-    message_band.speech_line = message_band.subject = HELP_NONE;
+    message_band.speech_line = SPEECH_NONE;
+    message_band.subject = HELP_NONE;
     BattleGfxClearMessage();
     FieldBattleMusic();
 }

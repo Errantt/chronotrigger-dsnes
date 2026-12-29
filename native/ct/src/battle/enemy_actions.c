@@ -4,7 +4,7 @@
 
 /* The one step of it, on all of turn_targets. The number of an attack is not noted: the scripts ask only for that of a
    technique. */
-static void carry_out(const EnemyAttack *what, u8 kind, u8 number)
+static void carry_out(const EnemyAttack *what, u8 kind, u16 number)
 {
     Attack attack = {
         .actor = turn_actor,

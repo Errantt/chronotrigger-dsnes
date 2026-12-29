@@ -4,8 +4,8 @@
 #include "data/items_tables.h"
 
 Fighter fighters[FIGHTERS];
-u8 who_takes_part[FIGHTERS];
-u8 who_stands[FIGHTERS];
+u16 who_takes_part[FIGHTERS];
+u16 who_stands[FIGHTERS];
 u8 member_place_of[CHARACTERS];
 bool member_sits_out[MEMBERS];
 

@@ -15,17 +15,17 @@ typedef struct ActionArt {
     u16 layouts;                        /* the set of effect_layouts */
     u16 colours;                        /* the first step of its list in action_colours */
     u16 frames;                         /* action_frame_sets */
-    u8 pictures, pictures_2;            /* the first of the four and of the two sets of sprite tiles
+    u16 pictures, pictures_2;           /* the first of the four and of the two sets of sprite tiles
                                            (effect_sprite_tiles) */
     u8 layer_effect;                    /* the screen's (effect_records), or NO_LAYER_EFFECT */
 } ActionArt;
-_Static_assert(sizeof(ActionArt) == 12, "as the converter writes it");
+_Static_assert(sizeof(ActionArt) == 14, "as the converter writes it");
 
 /* The three looks of a blow with a weapon, and the characters' three scripts for them. */
 typedef enum BlowLook { BLOW_FROM_AFAR, BLOW_NEAR, BLOW_CRITICAL, BLOW_LOOKS } BlowLook;
 enum { OLD_WEAPON_LOOKS = 95, WEAPON_LOOKS = OLD_WEAPON_LOOKS + 11, PARTY_TECHNIQUE_LOOKS = 128, OLD_ITEM_LOOKS = 32,
        ITEM_LOOKS = OLD_ITEM_LOOKS + 13, FIRST_ITEM_LOOK = 0xBC, FIRST_NEW_LOOK = 256, FIRST_NEW_ITEM_LOOK = 287,
-       ENEMY_ATTACK_LOOKS = 256, ENEMY_TECHNIQUE_LOOKS = 256 };
+       ENEMY_ATTACK_LOOKS = 305, ENEMY_TECHNIQUE_LOOKS = 266 };
 /* The looks of the DS version's own weapons and items stand behind the others. */
 static inline u16 weapon_look(u16 weapon)
 {

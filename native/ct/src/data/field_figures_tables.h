@@ -20,14 +20,14 @@ static inline unsigned look_sprites(unsigned size)
 enum { LOOK_SPRITES_MOST = 24 };
 
 typedef struct FigureLook {
-    u8 figure;                          /* whose tiles: figure_tiles */
-    u8 colours;                         /* a row of figure_colours */
+    u16 figure;                         /* whose tiles: figure_tiles */
+    u16 colours;                        /* a row of figure_colours */
     u16 poses;                          /* figure_poses */
     u8 animation;                       /* the first of its animations: figure_animations */
     u8 size;                            /* LookSize */
     u8 marks;                           /* of an enemy, for the battle: ENEMY_LOOK_ */
 } FigureLook;
-_Static_assert(sizeof(FigureLook) == 8, "as the converter writes it");
+_Static_assert(sizeof(FigureLook) == 10, "as the converter writes it");
 
 /* A sprite of a pose: where its upper left corner is from the spot the figure stands on, and its tiles: upper left, upper
    right, lower left, lower right. */
@@ -47,8 +47,8 @@ enum { ANIMATION_STEPS = 4, ANIMATION_POSE_END = 0xFF };
 /* For the battle: the middle of an enemy's body from the spot it stands on, the box it takes up, and its own walk. */
 typedef struct EnemyBody { s8 x, y; u8 half_width, box_height, speed, delay; } EnemyBody;
 
-enum { CHARACTER_LOOKS = 7, PERSON_LOOKS = 256, ENEMY_LOOKS = 256, FIGURES = 248, FIGURE_ANIMATIONS = 192,
-       FIGURE_COLOUR_ROWS = 253, FIGURE_COLOURS = 12 };
+enum { CHARACTER_LOOKS = 7, PERSON_LOOKS = 256, ENEMY_LOOKS = 305, FIGURES = 257, FIGURE_ANIMATIONS = 201,
+       FIGURE_COLOUR_ROWS = 313, FIGURE_COLOURS = 12 };
 
 extern BlockSet figure_tiles;           /* Tiles */
 extern BlockSet figure_poses;           /* PoseSprites, look_sprites(size) to a pose. The first 231 by the cartridge's numbers;

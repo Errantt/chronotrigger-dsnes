@@ -200,7 +200,7 @@ typedef struct BattleEnemyPlace {
     bool stays;                         /* +7 bit 6: an enemy of the field's second kind: beaten, it is not dissolved */
     bool kept_back;                     /* +7 bit 7: hidden as the battle begins */
     u8 palette;                         /* +8: line of sprite colours, 1 to 3 in screen_colours */
-    u8 picture_set;                     /* +9: whose tiles it is drawn with: a figure (figure_tiles) */
+    u16 picture_set;                    /* +9: whose tiles it is drawn with: a figure (figure_tiles) */
     u16 colours;                        /* its own row of figure_colours, whoever has the palette */
     bool seen;                          /* the battle's answer: it was in the picture as the battle ended */
     bool remains;                       /* and: it is on the map afterwards (in the original, any bit left of +7) */

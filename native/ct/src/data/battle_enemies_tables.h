@@ -7,7 +7,7 @@
 
 #include "data/items_tables.h"
 
-enum { ENEMY_KINDS = 256 };
+enum { ENEMY_KINDS = 305 };             /* from 256 on, and 252 to 254, the DS version's own */
 
 /* What Fighter is made from. */
 typedef struct EnemyRecord {
@@ -105,15 +105,16 @@ enum { SCRIPT_CHANGES = 5 };
 typedef struct ScriptAction {
     u8 kind;                            /* ScriptActionKind */
     u8 who;                             /* TargetChoice */
-    u8 number;                          /* a technique: enemy_techniques; its picture has the same number */
+    u16 number;                         /* a technique: enemy_techniques; its picture has the same number */
     u8 move;                            /* WantedMove (battle/fighters.h) */
     u8 partners[2];                     /* TargetChoice; TARGET_NOBODY */
-    u8 line;                            /* what he says: BattleGfxEnemySpeech; 0 nothing */
-    u8 called;                          /* the kind of enemy */
     u8 comes_with;                      /* ComesWith */
+    u16 line;                           /* what he says: BattleGfxEnemySpeech; 0 nothing */
+    u16 called;                         /* the kind of enemy */
     u8 change_count;                    /* figures of his own that he changes first, whatever comes of the action */
     ScriptChange changes[SCRIPT_CHANGES];
 } ScriptAction;
+_Static_assert(sizeof(ScriptAction) == 28, "as the converter writes it");
 
 typedef struct ScriptPart {
     u16 first_condition, first_action;  /* in script_conditions, script_actions */
@@ -123,7 +124,7 @@ typedef struct EnemyScript {
     u16 first_part;                     /* in script_parts: those of his turn, and right behind them his answers */
     u8 turn_parts, answer_parts;
 } EnemyScript;
-enum { SCRIPT_BERSERK = ENEMY_KINDS, SCRIPT_CONFUSED, ENEMY_SCRIPTS };  /* what everybody does in those states */
+enum { SCRIPT_KEPT_BACK = 255, SCRIPT_BERSERK = ENEMY_KINDS, SCRIPT_CONFUSED, ENEMY_SCRIPTS };  /* what everybody does in those states */
 extern const EnemyScript *enemy_scripts;        /* by the kind of enemy */
 extern const ScriptPart *script_parts;
 extern const ScriptCondition *script_conditions;

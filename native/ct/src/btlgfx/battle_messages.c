@@ -50,7 +50,7 @@ void BattleGfxClearMessage(void)
  * @routine CD:025E BattleGfxPrepareMessage
  * WHAT IT DOES: Writes a text into the band's tiles, the whole of it. The band is as high as its lines are.
  */
-static void BattleGfxPrepareMessage(const BlockSet *texts, u8 number, const u32 inserts[TEXT_INSERTS], u16 item)
+static void BattleGfxPrepareMessage(const BlockSet *texts, u16 number, const u32 inserts[TEXT_INSERTS], u16 item)
 {
     enum { WHOLE_LINE = 64 };
 
@@ -100,7 +100,7 @@ static void begin_message(u8 number)
     if (sound != SOUND_NO_EFFECT) {
         BattleGfxPlaySound(sound, SOUND_MIDDLE);
     }
-    message_band = (BattleMessages){ .speech_line = HELP_NONE, .subject = HELP_NONE, .message_shown = true };
+    message_band = (BattleMessages){ .speech_line = SPEECH_NONE, .subject = HELP_NONE, .message_shown = true };
     BattleGfxPrepareMessage(&battle_messages, number, inserts, message_values.item);
 }
 
@@ -170,7 +170,7 @@ static void show_for_a_time(void)
  * WHAT IT DOES: Shows a line that an enemy says and goes on; explanations stay away meanwhile. The line that is there
  *   already stays as it is.
  */
-Flow BattleGfxEnemySpeech(u8 number)
+Flow BattleGfxEnemySpeech(u16 number)
 {
     enum { TEXT, SECOND_FRAME, BAND, REST, MENUS };
     enum { REST_FRAMES = 8 };
@@ -295,7 +295,7 @@ void BattleGfxMessageTimeStep(void)
         return;
     }
     if (message_band.speech_shown) {
-        message_band.speech_line = HELP_NONE;
+        message_band.speech_line = SPEECH_NONE;
     }
     message_band.speech_shown = message_band.timed = false;
     battle_screen.band_shown = false;

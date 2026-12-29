@@ -74,7 +74,7 @@ typedef struct EnemyAttack {
     u8 area;                            /* number in strike_areas, 0 none */
     bool special;                       /* the enemies' scripts tell it apart from other techniques */
 } EnemyAttack;
-enum { ENEMY_TECHNIQUES = 255, ENEMY_BLOWS = 22 };
+enum { ENEMY_TECHNIQUES = 266, ENEMY_BLOWS = 22 };
 extern const EnemyAttack *enemy_techniques;
 extern const EnemyAttack *enemy_blows;
 

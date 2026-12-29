@@ -56,10 +56,10 @@ static TechniqueEntry entry_of(u8 number)
  */
 void BattleListSingleTechs(u8 member)
 {
-    u8 character = who_stands[member];
+    u8 character = (u8)who_stands[member];
     unsigned own;
 
-    if (character == WHO_NONE) {
+    if (who_stands[member] == WHO_NONE) {
         return;
     }
     for (own = 0; own < OWN_TECHNIQUES; own++) {

@@ -17,7 +17,7 @@ enum {
     FIRST_ENEMY = MEMBERS,
     FIGHTERS = MEMBERS + ENEMIES,
     FIGHTER_NONE = 0xFF,                /* no fighter, in any list or field that names one */
-    WHO_NONE = 0xFF                     /* nobody at a place, in lists of characters and kinds of enemies */
+    WHO_NONE = 0xFFFF                   /* nobody at a place, in lists of characters and kinds of enemies */
 };
 static inline bool is_member(u8 fighter) { return fighter < MEMBERS; }
 static inline bool is_enemy(u8 fighter) { return fighter >= FIRST_ENEMY && fighter < FIGHTERS; }
@@ -80,7 +80,7 @@ typedef struct FighterGear {
 
 /* $7E5E2D + 128 n. A member's is his Character with what the battle adds. */
 typedef struct Fighter {
-    u8 number;                          /* +0: the character, or the kind of enemy */
+    u16 number;                         /* +0: the character, or the kind of enemy */
     u8 marks;                           /* +2 */
     u16 hp, hp_most;                    /* +3, +5 */
     u16 mp, mp_most;                    /* +7, +9 */
@@ -115,8 +115,8 @@ static inline u8 states_of(const Fighter *fighter, StateRow row)
 u8 *fighter_field(Fighter *fighter, u8 field);
 
 /* Who is there, by fighter: the character or the kind of enemy; WHO_NONE. */
-extern u8 who_takes_part[FIGHTERS];     /* $7EAF0A: in the battle, standing or not */
-extern u8 who_stands[FIGHTERS];         /* $7EAEFF */
+extern u16 who_takes_part[FIGHTERS];    /* $7EAF0A: in the battle, standing or not */
+extern u16 who_stands[FIGHTERS];         /* $7EAEFF */
 extern u8 member_place_of[CHARACTERS];  /* $7EB1BE: the place of a character in the party; FIGHTER_NONE */
 extern bool member_sits_out[MEMBERS];   /* $7EA09B: the field gave him a mark that keeps him out of all of it; the
                                            display sets it */

@@ -78,7 +78,7 @@ typedef struct TargetList { u8 fighters[FIGHTERS]; u8 count; } TargetList;  /* F
 
 extern u8 turn_actor;
 extern u8 turn_kind;                    /* ActionKind: what he does */
-extern u8 turn_action;                  /* its number: technique_records (a plain attack's too), item_uses,
+extern u16 turn_action;                 /* its number: technique_records (a plain attack's too), item_uses,
                                            enemy_techniques, enemy_blows */
 extern u8 chosen_target;                /* whom it is aimed at, from which BattleChooseActionTargets goes on */
 extern TargetList turn_targets;         /* all whom it strikes */
@@ -97,7 +97,7 @@ extern bool party_may_answer;           /* an enemy has struck a member, whose g
 typedef struct AttackNote {
     u8 attacker;                        /* 0, the first member, as long as nobody has struck him */
     u8 kind;                            /* ACTION_ATTACK, ACTION_TECHNIQUE; ACTION_NOTHING */
-    u8 number;                          /* the technique; 0 of an attack */
+    u16 number;                         /* the technique; 0 of an attack */
     u8 elements;                        /* ELEMENT_BITS and SORT_ bits */
     bool special;                       /* EnemyAttack.special */
 } AttackNote;

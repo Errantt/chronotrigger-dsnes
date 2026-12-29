@@ -10,7 +10,7 @@
 
 /* ---- sprites ---- */
 
-enum { EFFECT_SPRITE_SETS = 256, EFFECT_SET_TILES = 32 };
+enum { EFFECT_SPRITE_SETS = 304, EFFECT_SET_TILES = 32 };
 extern const Tile (*effect_sprite_tiles)[EFFECT_SET_TILES];     /* by set: two rows of 16 */
 
 /* ---- effects over the whole screen ---- */

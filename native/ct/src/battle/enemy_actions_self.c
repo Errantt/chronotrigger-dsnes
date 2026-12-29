@@ -3,7 +3,7 @@
 #include "btlgfx/btlgfx.h"
 
 /* Has the display play one of the enemies' techniques as a picture alone. */
-static void order_picture(u8 number)
+static void order_picture(u16 number)
 {
     battle_action.actor = turn_actor;
     battle_action.kind = ACTION_TECHNIQUE;
@@ -11,7 +11,7 @@ static void order_picture(u8 number)
 }
 
 /* The first enemy of a kind who is kept back for the acting one, or for nobody but himself; FIGHTER_NONE. */
-static u8 find_replacement(u8 kind)
+static u8 find_replacement(u16 kind)
 {
     u8 fighter;
 

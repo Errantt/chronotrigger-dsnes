@@ -82,13 +82,13 @@ extern const u8 (*flash_steps)[2];              /* 8: ColourChange.step of both 
 
 /* ---- enemies ---- */
 
-enum { SPECIAL_ENEMIES = 10, WISH_NO_ESCAPE = 3, WISH_JOINED = 4 };
+enum { SPECIAL_ENEMIES = 11, WISH_NO_ESCAPE = 3, WISH_JOINED = 4 };
 typedef struct SpecialEnemyWish {
     u16 kind;                           /* the enemy's */
     u8 wish;                            /* WISH_, else SpecialEnemy.kind */
     u8 first_colour;                    /* and .first_colour */
 } SpecialEnemyWish;
 extern const SpecialEnemyWish *special_enemies;
-extern const u8 *enemy_names_hidden;    /* 251, by kind: not 0: the help line does not say which of several he is */
+extern const u8 *enemy_names_hidden;    /* by kind: not 0: the help line does not say which of several he is */
 
 #endif

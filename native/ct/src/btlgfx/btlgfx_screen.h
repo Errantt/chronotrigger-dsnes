@@ -466,8 +466,8 @@ void BattleGfxFadeSceneBack(void);
 /* effect_tiles.c, effect_tile_maps.c */
 void BattleGfxLoadEffectTiles(unsigned number);     /* the four sets of its record (BattleGfxLoadEffectRecord,
                                                        BuildTileSet) */
-void BattleGfxLoadFourSpriteSets(u8 set);
-void BattleGfxLoadTwoSpriteSets(u8 set);
+void BattleGfxLoadFourSpriteSets(u16 set);
+void BattleGfxLoadTwoSpriteSets(u16 set);
 void BattleGfxLoadEffectColours(void);
 void BattleGfxClearEffectMaps(void);
 void BattleGfxShowEffectMap(void);                  /* screen_effect.map into its quarter of the effect's picture */
