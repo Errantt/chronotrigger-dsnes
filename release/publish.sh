@@ -67,9 +67,16 @@ A native build of **Chrono Trigger** (Super NES, 1995): the whole game as C, com
 
 The download is the finished game. The first time you start it, it asks for your own copies of the game, checks them by MD5 and makes its data from them in under a minute. After that you can archive or remove them. They are asked for once: new versions do not ask again. The game's data is copyrighted, so it is not included.
 
+### New in 1.4
+- **Google Pixel 10 and 11:** the game draws its tiles in another way on these phones, which should end the colored squares, the slowdown and the lockups ([#24]($REPO/issues/24)). It has not been tried on one yet, so please say there how it runs. It installs over a test build and keeps your saves.
+- **The Cathode Ray filter is several times faster on phones**, most of all with the touch buttons showing and on the overworld ([#30]($REPO/issues/30)), and its light is steady on 120 Hz displays.
+- **The movies no longer make the opening stutter on iPhone** with the filter on: from iOS 16 and macOS 13 they are enlarged on the Neural Engine, where there is one.
+- **The movies can be turned off:** Cinematics in the pause screen has Off.
+- **Touch:** the stick stays while somebody speaks wherever the party can walk on, so you no longer get stuck on the prison's bridge ([#31]($REPO/issues/31)). Stray pictures no longer show at the top left of nearly square screens.
+- In battle, the hands at the other enemies an attack will hit flash again, so you can tell them from the one you aim at ([#32]($REPO/issues/32)).
+
 ### New in 1.3
 - **The Cathode Ray filter blends dithered colors all the way**, to the edges of a patch and in narrow strips, where a checkerboard was left standing. Writing and thin slanted lines stay sharp.
-- Google Pixel 10 and 11: the lockups and colored squares ([#24]($REPO/issues/24)) are not fixed in this version yet. If you have a test build from there, stay on it for now.
 
 ### New in 1.2
 - **The crash on NVIDIA cards with the Cathode Ray filter is fixed** (Linux, [#25]($REPO/issues/25)). If you removed your settings to get back in, you can turn the filter on again.
