@@ -182,7 +182,7 @@ Each is resolved: the fix is in the code. The sound's are kept where they can be
 | `btlgfx/menu_input.c` | When a list had made way for the choice of a target and nobody could be one, it did not come back | It does | `btlgfx/menu_input.c` |
 | `btlgfx/menu_input.c` | With the commands kept and only one window open, left and right changed the chosen command while the hand stayed where it was | They do nothing | `btlgfx/menu_input.c` |
 | `btlgfx/menu_turns.c` | When a member fell with the items open, the next one who opened them saw no hand and no arrows if they stood where they had | They are drawn | `btlgfx/menu_turns.c` |
-| `btlgfx/menu_hands.c` | For a group of targets there were four hands, which took turns | A hand stands at every one | `btlgfx/menu_hands.c` |
+| `btlgfx/menu_hands.c` | For a group of targets there were hands for the first six only | Every one has a hand. The first one's stands still and the others' flash, as they did | `btlgfx/menu_hands.c` |
 | `btlgfx/party_panel.c` | In the turn of a place where no member is, all gauges of the panel stood still | They go on | `btlgfx/party_panel.c` |
 | `btlgfx/battle_messages.c` | An explanation was written over a message that the player was reading, and one that a message or an enemy's words had taken away did not come again for the same technique | Explanations wait until the band is free, and come then | `btlgfx/battle_messages.c` |
 | `btlgfx/battle_messages.c` | A message in the middle of what an enemy said left the mark that somebody speaks: nothing was explained any more, and the same words were not said again | The message ends it | `btlgfx/battle_messages.c` |

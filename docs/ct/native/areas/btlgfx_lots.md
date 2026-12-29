@@ -30,7 +30,7 @@ In lines of the record: 4780, 4297, 4385, 4719, 4666, 3907.
   from 8 on are `battle_palette(PALETTE_...)`, which are `picture.more_colours`; there may be 256 (SPRITE_PALETTES), and tiles beyond the 1024 of a set with `picture.more_sprite_tiles` and `Sprite.set`.
 - Whatever the original loaded piece by piece is there at once: no queue, no turn, no waiting for a copy, no picture put off because another was made in this frame. `figure_tiles_allowed`, `figure_tile_turn` as a brake,
   the parts of large transfers and the "asked" marks of maps are gone. A frame that is seen stays: how long a pose, a fade, a message or a step lasts is the game's.
-- What the original printed letter by letter, or showed one a frame for want of time, comes at once: all targets' numbers, all their hands (the original had four), an explanation's letters.
+- What the original printed letter by letter, or showed one a frame for want of time, comes at once: all targets' numbers, an explanation's letters. The hands at a group still take turns: the one aimed at has a steady hand, the others' flash.
 - What is turned, tilted or scaled is drawn in the window's own dots. Windows' shapes do it by `window_row` (see lot 5). Art that is turned or scaled goes through `picture_figure` (video/picture.h); a battle has none of its
   own, so nothing is drawn into tiles to look turned either.
 - What scripts can see keeps its answers: 8 sprites, 16 parts, 16 variables, 8 enemies, 11 fighters, the numbers of maps and colour sets. So do the rules, the pace and the art.
