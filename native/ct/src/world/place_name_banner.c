@@ -61,7 +61,7 @@ static unsigned place_name(WorldObject *banner)
         world_put_object(banner, game.travel.walkers[0].x, game.travel.walkers[0].y);
     }
     if (!JP) {
-        banner->x -= world_name_writer.dots * (WORLD_DOT / 2);
+        banner->x -= world_name_writer.dots / 2 * WORLD_DOT;    /* whole dots: between two of them it would be blurred */
         return PARTS_MOST;
     }
     letters = letters < NAME_LENGTHS ? letters : NAME_LENGTHS - 1;
