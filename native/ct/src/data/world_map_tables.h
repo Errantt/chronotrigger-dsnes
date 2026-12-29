@@ -31,7 +31,7 @@ typedef struct WorldRecord {
 /* Tiles of 16 colours, but for the blocks 20, 21 and from 34 on, which have 4 and are for layer 3. */
 extern BlockSet world_tile_blocks;
 /* Tiles. Block 0 has the walking characters. */
-enum { BLOCK_CHARACTERS = 0, BLOCK_MOVING_SPRITES = 1, BLOCK_LATE_SPRITES = 3 };
+enum { BLOCK_CHARACTERS = 0, BLOCK_MOVING_SPRITES = 1, BLOCK_LATE_SPRITES = 3, BLOCK_VORTEX = 14 };
 extern BlockSet world_sprite_blocks;
 extern BlockSet world_colour_blocks;    /* u16; block 0: 16 for each character */
 enum { COLOURS_OF_CHARACTERS = 0, COLOURS_LATE = 3, COLOURS_SHARED = 18, FIXED_COLOUR_LINES = 3 };
@@ -59,7 +59,7 @@ extern u32 world_wide_clouds_tile_count;
 extern const Cell *world_wide_clouds;
 
 /* The places on a world where something is, by the small tile the leader stands on. */
-enum { WORLD_MOST_EXITS = 80, WORLD_MOST_EVENTS = 1, WORLD_MOST_MARKS = 1 };
+enum { WORLD_MOST_EXITS = 81, WORLD_MOST_EVENTS = 1, WORLD_MOST_MARKS = 1 };
 typedef struct WorldExit {
     bool on;
     u8 x, y;                            /* big tiles */

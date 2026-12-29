@@ -301,9 +301,12 @@ Flow MenuFileStep(void)
  * @routine C2:E6AE MenuFileFinishedStep
  * WHAT IT DOES: A finished game is chosen, for a new game with its things. Confirm takes them and begins; cancel goes
  * back to choosing a game.
+ *
+ * HOW: As in the DS version the three vortexes are there from the start of such a game: 1000 A.D., 2300 A.D. and 12000 B.C.
  */
 Flow MenuFileFinishedStep(void)
 {
+    enum { STORY_VORTEXES = 0x1FB, VORTEXES = 0x01 | 0x04 | 0x40 };
     enum { CHOOSING, LEAVING };
     FlowStep *step = FLOW_ENTER_PLAIN();
 
@@ -324,6 +327,7 @@ Flow MenuFileFinishedStep(void)
         }
         MenuCursorSound();
         MenuSaveReadNewGame(menu_cursor);
+        game.story[STORY_VORTEXES] = VORTEXES;
         last_saved_place = menu_cursor;
         MenuFileBegin();
         step->at = LEAVING;

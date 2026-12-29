@@ -233,7 +233,8 @@ typedef struct WorldPicture { u16 first; u16 count; } WorldPicture;     /* in wo
 /* The scripts by number: those of the list that the worlds' scripts and the program name, and behind them the era map's
    two marks. */
 enum {
-    WORLD_PICTURES = 166, PICTURE_ERA_PARTY = WORLD_PICTURES, PICTURE_ERA_CRAFT, PICTURE_PLACE_NAME, PICTURE_SCRIPTS
+    WORLD_PICTURES = 166, PICTURE_ERA_PARTY = WORLD_PICTURES, PICTURE_ERA_CRAFT, PICTURE_PLACE_NAME,
+    PICTURE_VORTEX, PICTURE_VORTEX_FAST, PICTURE_SCRIPTS
 };
 extern const u16 *world_picture_scripts;        /* PICTURE_SCRIPTS first steps in world_picture_steps */
 extern const WorldPictureStep *world_picture_steps;

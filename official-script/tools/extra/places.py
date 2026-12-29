@@ -2,7 +2,7 @@
 import struct
 from convert.field_places import Layouts
 from convert.pictures import cells
-from extra.scripts import answers_moved, converted
+from extra.scripts import answers_moved, choices, converted
 
 OLD, PLACES, WORLDS = 512, 669, range(0x1F0, 0x200)
 NOTHING, NO_SCRIPT = 0xFF, 512
@@ -13,6 +13,9 @@ SHEET_TILES, SETS, OLD_SETS = 128, 71, 64
 OLD_COLOURS, LAST_COLOURS = 89, 115                                          # palettes that the SNES game has
 TILE, HEAD = 64, 8
 WINDOW_TILES, MORE_TILES = 0x3FC, 1024 + 8192     # from the one on the numbers belong to the dialogue window; the port has these at the other
+
+# Old places whose scripts lead to the new ones in the DS version. They have its scripts here, behind all others: the End of Time and the Epoch.
+CHANGED = {0x1D0: 0x11B, 0x1DD: 0x128}
 
 
 def dots(data):
@@ -265,6 +268,15 @@ class Places:
             if not self.program.has(name): self.scripts.append(b""); continue
             script, questions = converted(self.program.file(name), list_of, self.items.number)
             self.scripts.append(script); asked.update(questions)
+        records = bytearray(self.game.data("place_records", 0))
+        for place, number in CHANGED.items():
+            if struct.unpack_from("<H", records, 18 * place + 6)[0] != number: raise SystemExit("an old place has not the script expected")
+            script, questions = converted(self.program.file(f"PS_BIN/Atel/Atel_{number:04d}.dat"), list_of, self.items.number)
+            struct.pack_into("<H", records, 18 * place + 6, PLACES + len(self.scripts) - (PLACES - NO_SCRIPT - 1))
+            # what it asked before stands where the game's own script says
+            before = choices(self.game.blocks("place_scripts")[number])
+            self.scripts.append(answers_moved(script, before)); asked.update({k: v for k, v in questions.items() if k not in before})
+        self.game.change("place_records", records, 0)
         return asked
 
     def finish_scripts(self, moved):

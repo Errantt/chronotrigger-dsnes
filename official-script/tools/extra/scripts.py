@@ -12,7 +12,7 @@ JUMP_AT = {**snes.JUMP_AT, 0x6E: 4, 0x79: 6, 0xA4: 1, 0xA5: 1, 0xC9: 3}
 SET_TEXT, ASK, ITEM_AT = 0xB8, (0xC0, 0xC3, 0xC4), {0xC9: 1, 0xCA: 1, 0xCB: 1, 0xD5: 2, 0xD7: 1}
 SHOW = (0xBB, 0xC1, 0xC2)
 # The game's memory: the SNES address of each number that the scripts of these places use.
-MEMORY = {0x03: 0x7E0105, 0x05: 0x7E0110, 0x12: 0x7E01FA, 0x20: 0x7E02A1, 0x2A: 0x7E2600, 0x2B: 0x7E2700, 0x2C: 0x7E2800, 0x2E: 0x7E2990,
+MEMORY = {0x15: 0x7E027E, 0x17: 0x7E028F, 0x1B: 0x7E0294, 0x1F: 0x7E029F, 0x2D: 0x7E2980, 0x03: 0x7E0105, 0x05: 0x7E0110, 0x12: 0x7E01FA, 0x20: 0x7E02A1, 0x2A: 0x7E2600, 0x2B: 0x7E2700, 0x2C: 0x7E2800, 0x2E: 0x7E2990,
           0x2F: 0x7E2A21, 0x3A: 0x7E1DF9, 0x47: 0x7E1D2A, 0x48: 0x7E1D37}
 NOWHERE = 0x7E0350                              # nobody reads it: for the DS version's own settings
 
@@ -60,6 +60,15 @@ def converted(block, list_of, item_of):
         if s[at] in ASK and len(lists) == 1:
             asked[min(lists), struct.unpack_from("<H", s, at + 1)[0]] = (s[at + 3] >> 2 & 3, s[at + 3] & 3)
     return bytes([block[0]]) + bytes(s), asked
+
+
+def choices(block):
+    """The same of a script in the SNES game's form."""
+    s, asked = block[1:], {}
+    found = snes.commands_of(s, block[0]); lists = {s[at + 1] for at in found if s[at] == SET_TEXT}
+    for at in found:
+        if s[at] in ASK and len(lists) == 1: asked[min(lists), s[at + 1]] = (s[at + 2] >> 2 & 3, s[at + 2] & 3)
+    return asked
 
 
 def answers_moved(block, moved):

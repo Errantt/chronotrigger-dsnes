@@ -283,6 +283,9 @@ static Flow do_state(WorldMainState state, bool *leaves)
         return open_era_map();
     case WORLD_OPENS_DIAL:
         return open_dial();
+    case WORLD_ENDS_GAME:
+        system_restart();
+        return flow_wait();
     default:
         return FLOW_DONE;               /* the party walks, or a script leads: the frame work does it all */
     }

@@ -140,6 +140,7 @@ static void lay_out(const Shown *of, int x, int y)
         add_sprite((Sprite){
             .x = (s16)left, .y = (s16)top, .x_part = of->x_part, .y_part = of->y_part,
             .tile = of->tile >= LONG_NAME_TILE ? part->tile - NAME_TILES + of->tile - LONG_NAME_TILE + LONG_NAME_TILES
+                                               : part->tile >= VORTEX_TILES ? part->tile
                                                : (part->tile + of->tile) % MOVING_SPRITES, .palette = of->palette, .priority = of->depth,
             .hflip = part->hflip, .vflip = part->vflip, .large = of->large, .shown = true
         });

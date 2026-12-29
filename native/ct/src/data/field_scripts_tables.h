@@ -18,7 +18,7 @@
 
 #include "data/data.h"
 
-enum { PLACE_SCRIPTS = 669, FIRST_WIDE_SCRIPT = 513, DIALOGUE_LISTS = 31 };
+enum { PLACE_SCRIPTS = 671, FIRST_WIDE_SCRIPT = 513, DIALOGUE_LISTS = 31 };
 
 /* Colours that a wide script puts on an object by a number (AtelObjPalette in the DS version). */
 typedef struct EventColours { u16 count, colours[16]; } EventColours;

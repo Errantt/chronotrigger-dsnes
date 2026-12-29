@@ -11,7 +11,7 @@ enum { GROUND_TILES = 1024, LAYER_3_TILES = 256, SPRITE_TILES = 512, LAYER_3_COL
 WorldMap world_map;
 TileSet world_ground_tiles = TILES(16, GROUND_TILES);
 TileSet world_layer_3_tiles = TILES(4, LAYER_3_TILES);
-TileSet world_sprite_tiles = TILES(16, SPRITE_TILES + LONG_NAME_TILES_COUNT);
+TileSet world_sprite_tiles = TILES(16, VORTEX_TILES + VORTEX_TILES_COUNT);
 TileMap world_layer_maps[2] = { MAP(WORLD_COLUMNS, WORLD_ROWS), MAP(WORLD_COLUMNS, WORLD_ROWS) };
 TileMap world_layer_3_map = MAP(LAYER_3_COLUMNS, LAYER_3_ROWS);
 TileMap world_long_layer_3_map = MAP(LONG_LAYER_3_COLUMNS, LAYER_3_ROWS);
@@ -146,6 +146,7 @@ static void load_tiles(const WorldRecord *record)
                           WORLD_PART_TILES);
         }
     }
+    WorldPutBlock(&world_sprite_tiles, VORTEX_TILES, &world_sprite_blocks, BLOCK_VORTEX, VORTEX_TILES_COUNT);
     for (unsigned part = 0; part < WORLD_TILE_PARTS; part++) {
         if (record->tiles[part] != NO_BLOCK) {
             WorldPutBlock(&world_ground_tiles, WORLD_PART_TILES * part, &world_tile_blocks, record->tiles[part],

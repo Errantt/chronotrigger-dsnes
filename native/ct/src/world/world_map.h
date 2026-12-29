@@ -34,7 +34,8 @@ typedef enum WorldMainState {           /* $7E027C */
     WORLD_OPENS_ERA_MAP,
     WORLD_SCENE,                        /* a script leads */
     WORLD_OPENS_DIAL,
-    WORLD_OPENS_EXCHANGE
+    WORLD_OPENS_EXCHANGE,
+    WORLD_ENDS_GAME                     /* the DS version's scene of the vortexes is over: back to the title */
 } WorldMainState;
 
 /* Whose screen it is. */
@@ -107,6 +108,8 @@ enum { PARTY_TILES = 256, PARTY_MEMBER_TILES = 32, PARTY_EXTRA_TILES = 352, NAME
 /* With full names (world/names.h) places have longer ones too: those stand behind the original's sprite tiles. An object
    whose tile is LONG_NAME_TILE or more has these. */
 enum { LONG_NAME_TILES = 512, LONG_NAME_TILES_COUNT = 32, LONG_NAME_COLUMNS = 16, LONG_NAME_TILE = 1024 };
+/* And behind those, from where a block of 256 begins, the DS version's vortex. */
+enum { VORTEX_TILES = 768, VORTEX_TILES_COUNT = 32 };
 extern TileSet world_ground_tiles, world_layer_3_tiles, world_sprite_tiles;
 extern TileMap world_layer_maps[2], world_layer_3_map;
 /* The long one of layer 3 (world_long_layer_3_maps), and whether there is one: WorldShowLayers shows it in a window

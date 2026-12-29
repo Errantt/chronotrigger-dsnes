@@ -8,11 +8,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "native/ct/tools"))
 from dsmsg import DsTexts
 from gamedat import GameDat
+from other_texts import Texts
+from patch_script import CODES
 from extra import texts
 from extra.ds_program import DsProgram
 from extra.foes import Foes
 from extra.gear import Gear
 from extra.items import Items
+from extra.worlds import Worlds
 from extra.places import Places, OLD, PLACES
 
 
@@ -28,6 +31,7 @@ def main():
     places.finish_scripts(texts.add(game, ds, asked))
     Gear(game, program, items).add(ds)
     Foes(game, program, items).add(ds)
+    Worlds(game, program).add(Texts(game, ds, CODES))
     new = PLACES - OLD
     game.change("side_set_of_place", game.data("side_set_of_place", 0) + b"\xFF\xFF" * new, 0)
     game.change_blocks("place_rooms", game.blocks("place_rooms", 0) + [b""] * new, 0)
