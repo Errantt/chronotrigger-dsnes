@@ -70,7 +70,7 @@ void MenuNewGameMemory(void)
 static void MenuTidyBag(void)
 {
     for (unsigned place = 0; place < BAG_PLACES; place++) {
-        u8 item = game.bag_items[place];
+        u16 item = game.bag_items[place];
 
         if (game.bag_counts[place] == 0 || item == 0 || item == FIRST_ARMOUR || item == FIRST_HELMET
             || item == FIRST_ACCESSORY || item >= ITEMS) {

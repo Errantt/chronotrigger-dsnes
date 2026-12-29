@@ -32,8 +32,8 @@ void MenuFillHitPoints(void);
 void MenuFillMagicPoints(void);
 void MenuSetSavedMark(void);
 void MenuLookForSavedGames(void);
-void MenuEquipForField(u8 item, u8 character);  /* item 0: everything off him */
-u8 MenuCountItem(u8 item);
+void MenuEquipForField(u16 item, u8 character); /* item 0: everything off him */
+u8 MenuCountItem(u16 item);
 
 /* The pads as the field, the world map, the battle and the menus have them: once a frame, by whoever wants them. It
    fills `buttons` (input/pads.h): the works below that the player's buttons do, and the directions as they are. */

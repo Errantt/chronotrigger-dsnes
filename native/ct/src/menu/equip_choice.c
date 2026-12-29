@@ -105,7 +105,7 @@ void MenuEquipMarkPlace(void)
     MenuMarkPlace(menu_at(LAYER_1, VER(17, 20), ROW));
 }
 
-static u8 worn_shown[PLACES];           /* what the four lines say */
+static u16 worn_shown[PLACES];          /* what the four lines say */
 
 void MenuWornHands(void)
 {
@@ -288,7 +288,7 @@ void MenuEquipDrawList(void)
         bool there = row < wearable_count;
 
         if (menu_full_names()) {
-            u8 above = n != 0 && row != 0 && row - 1 < wearable_count ? wearable_items[row - 1] : 0;
+            u16 above = n != 0 && row != 0 && row - 1 < wearable_count ? wearable_items[row - 1] : 0;
 
             MenuEquipDrawFullRow(n, there && n < ROWS ? wearable_items[row] : 0, above);
             continue;
@@ -300,7 +300,7 @@ void MenuEquipDrawList(void)
 
 /* A row of the list with a full name, counted from the first in sight; the one behind the last has its tails, or the row
    that comes in. */
-void MenuEquipDrawFullRow(unsigned n, u8 item, u8 above)
+void MenuEquipDrawFullRow(unsigned n, u16 item, u16 above)
 {
     enum { COLUMN = 2, ROW = 7, ROOM = 103, NARROW_ASIDE = 7, GEAR_ROOM = 94 };
     bool narrow = NarrowLettersThere();
@@ -323,7 +323,7 @@ void MenuEquipDrawFullRow(unsigned n, u8 item, u8 above)
  * WHAT IT DOES: Writes one row of the list: the item's name without the picture of its kind, which is the same for all;
  * in Japanese the count behind it. For no item blanks are written.
  */
-void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count)
+void MenuEquipDrawRow(MenuPlace at, u16 item, u8 count)
 {
     enum { ROW_LETTERS = 10 };
 
@@ -351,7 +351,7 @@ void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count)
  */
 void MenuEquipTryItem(void)
 {
-    u8 item = wearable_items[(u8)(wearable_scroll + menu_cursor - PLACES)];
+    u16 item = wearable_items[(u8)(wearable_scroll + menu_cursor - PLACES)];
 
     *worn_item(&member_copy, equipment_place) = item;
     MenuEquipCompare();

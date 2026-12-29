@@ -131,7 +131,7 @@ void MenuTailsDraw(unsigned line, MenuName above)
 }
 
 /* The picture before an item's name into its line, from a dot on. */
-void MenuNameLinePicture(unsigned line, unsigned column, u8 item, MenuNameGroup group)
+void MenuNameLinePicture(unsigned line, unsigned column, u16 item, MenuNameGroup group)
 {
     u32 first;
     TileSet *tiles = tiles_of(line, &first);
@@ -201,7 +201,7 @@ void MenuTailsPlace(MenuPlace at, unsigned line)
     place_row((MenuPlace)(at - MENU_ROW), line, 0, FULL_NAME_CELLS + 1, false, line >= FRONT_NAMES_LINE ? 0 : names_palette);
 }
 
-MenuPlace MenuKindPictureWrite(MenuPlace at, u8 item, u8 look)
+MenuPlace MenuKindPictureWrite(MenuPlace at, u16 item, u8 look)
 {
     letter_look = look;
     menu_cells[at - MENU_ROW] = menu_letter_cell(LETTER_BLANK, look);
@@ -229,12 +229,12 @@ void MenuTailsRoom(unsigned lines, unsigned run)
 
 /* ---- the bag ---- */
 
-static bool there(u8 item)
+static bool there(u16 item)
 {
     return item != 0 && item < ITEM_NAMES;
 }
 
-static MenuName bag_name(u8 item)
+static MenuName bag_name(u16 item)
 {
     enum { ROOM = FULL_NAME_CELLS * 8 + 1 };    /* the longest ends in a blank column */
 
@@ -243,7 +243,7 @@ static MenuName bag_name(u8 item)
 }
 
 /* A kind in capitals, as the cartridge has them, is too wide here: all but the first become small letters. */
-static NamePicture kind_picture(u8 item)
+static NamePicture kind_picture(u16 item)
 {
     enum { CAPITAL_A = 0xA0, CAPITAL_Z = 0xB9, TO_SMALL = 26, MOST = 16, ROOM = FULL_NAME_KIND_CELLS * 8 };
     NamePicture made = { 0 };
@@ -264,7 +264,7 @@ static NamePicture kind_picture(u8 item)
 }
 
 /* A row in narrow letters: the name, how many, and the kind in its capitals. */
-static void draw_narrow_row(unsigned row, u8 item, unsigned count)
+static void draw_narrow_row(unsigned row, u16 item, unsigned count)
 {
     enum { SIGN = 98, COUNT_END = 115, KIND = 120, KIND_MOST = 16 };
     enum { SMALL_A = 0xBA, SMALL_Z = 0xD3, TO_CAPITAL = 26 };
@@ -289,7 +289,7 @@ static void draw_narrow_row(unsigned row, u8 item, unsigned count)
     stamp_narrow(row, KIND, false, text, NAMES_PLAIN);
 }
 
-void MenuNarrowBagRow(MenuPlace at, unsigned row, u8 item, unsigned count)
+void MenuNarrowBagRow(MenuPlace at, unsigned row, u16 item, unsigned count)
 {
     enum { CELLS = 24 };
 
@@ -298,7 +298,7 @@ void MenuNarrowBagRow(MenuPlace at, unsigned row, u8 item, unsigned count)
     MenuNameLinePlace(at, row, CELLS);
 }
 
-void MenuFullNameDraw(unsigned row, u8 item, u8 above)
+void MenuFullNameDraw(unsigned row, u16 item, u16 above)
 {
     enum { COLUMN = KIND_AT * 8 + KIND_ASIDE };
 
@@ -349,7 +349,7 @@ void MenuFullNamesRoom(void)
     }
 }
 
-MenuPlace MenuFullNameWrite(MenuPlace at, u8 item, unsigned row)
+MenuPlace MenuFullNameWrite(MenuPlace at, u16 item, unsigned row)
 {
     at = MenuKindPictureWrite(at, item, letter_look);
     MenuNameLinePlace(at, row, FULL_NAME_CELLS);

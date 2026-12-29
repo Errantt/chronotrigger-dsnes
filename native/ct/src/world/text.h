@@ -70,7 +70,7 @@ typedef struct TextWriter {
     u8 letters_a_step;                  /* $7E0213 */
     u32 inserts[TEXT_INSERTS];          /* $7E0200: the numbers that the text puts in, one after the other: an amount,
                                            or a character, a technique or an enemy to be named */
-    u8 item;                            /* $7F0200: the item that the text names */
+    u16 item;                           /* $7F0200: the item that the text names */
 
     /* what a step leaves */
     u8 stop;                            /* TextStop */

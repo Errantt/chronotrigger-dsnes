@@ -92,7 +92,7 @@ typedef struct Fighter {
     u8 states[STATE_ROWS];              /* +29 */
     u8 guards[GUARD_ROWS];              /* +34: states he cannot get */
     u8 gear_states[GEAR_ROWS];          /* +37: states he has for good */
-    u8 helmet, armour, weapon, accessory;   /* +39 to +42: items */
+    u16 helmet, armour, weapon, accessory;  /* +39 to +42: items */
     u16 experience_wanted;              /* +43 */
     u16 points_wanted;                  /* +45 */
     Abilities first;                    /* +47: what `plain` was at level 1, which growth is reckoned from */
@@ -163,7 +163,7 @@ typedef struct MemberOrder {
     u8 kind;                            /* +1: OrderKind */
     u8 target;                          /* +3: the fighter aimed at */
     u8 partners[2];                     /* +5: the members who take part besides; FIGHTER_NONE */
-    u8 number;                          /* +6: the technique or the item */
+    u16 number;                         /* +6: the technique or the item */
 } MemberOrder;
 extern MemberOrder member_orders[MEMBERS];
 
@@ -194,7 +194,7 @@ enum {
 extern TechniqueEntry technique_menu[MEMBERS][TECHNIQUE_ENTRIES];   /* $7E1A80 */
 
 typedef struct BattleItem {
-    u8 item;                            /* +0: 0 for an empty place */
+    u16 item;                           /* +0: 0 for an empty place */
     u8 reach;                           /* +1 */
     bool unusable;                      /* +2 bit 7 */
     u8 count;                           /* +3 */
@@ -249,7 +249,7 @@ typedef enum ActionKind { ACTION_NOTHING, ACTION_ATTACK, ACTION_TECHNIQUE, ACTIO
 typedef struct BattleAction {           /* $7EAE90 */
     u8 actor;                           /* +1 */
     u8 kind;                            /* +2: ActionKind */
-    u8 number;                          /* +3: an enemy's attack or technique, a technique of the party's, an item */
+    u16 number;                         /* +3: an enemy's attack or technique, a technique of the party's, an item */
     bool second_look;                   /* +4 bit 6: another set of pictures, as for one that misses */
     bool critical;                      /* +11 bit 7 */
     u8 partners[2];                     /* +7, +8: FIGHTER_NONE */
@@ -287,7 +287,7 @@ typedef enum BattleMessage {
 } BattleMessage;
 typedef struct MessageValues {
     u32 numbers[2];                     /* $7E0200: an amount; or a character, and behind it a technique */
-    u8 item;                            /* $7F0200 */
+    u16 item;                           /* $7F0200 */
 } MessageValues;
 extern MessageValues message_values;
 

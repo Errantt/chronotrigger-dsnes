@@ -19,7 +19,7 @@ static void make_own_palettes(void)
 }
 
 /* Whoever wears one of these makes the enemies' hit points visible to the party. */
-static bool shows_enemy_life(u8 accessory)
+static bool shows_enemy_life(u16 accessory)
 {
     enum { SIGHT_SCOPE = 0xA4, RELIC = 0xB8 };
 

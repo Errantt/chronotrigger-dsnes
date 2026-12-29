@@ -231,7 +231,7 @@ void MenuLookForSavedGames(void)
  * WHAT IT DOES: Puts an item on a character and what he wore there into the bag; or, for item 0, takes everything off
  * him, which is lost. Then his hit points are filled. Ayla keeps what stands for her bare hands.
  */
-void MenuEquipForField(u8 item, u8 character)
+void MenuEquipForField(u16 item, u8 character)
 {
     Character *who = &game.characters[character];
 
@@ -251,7 +251,7 @@ void MenuEquipForField(u8 item, u8 character)
  * @routine C2:8E1E MenuCountItem
  * WHAT IT DOES: Tells how many of an item are in the bag.
  */
-u8 MenuCountItem(u8 item)
+u8 MenuCountItem(u16 item)
 {
     int place = MenuBagFind(item);
 

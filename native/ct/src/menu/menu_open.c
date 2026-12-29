@@ -91,7 +91,7 @@ void MenuUpdateParty(void)
 
     for (unsigned place = 0; place < PARTY; place++) {
         if (member_there(place)) {
-            memcpy(&screen_colours[first], weapon_colours[member_of(place)->weapon], WEAPON_COLOURS * sizeof(u16));
+            memcpy(&screen_colours[first], weapon_colours[weapon_look(member_of(place)->weapon)], WEAPON_COLOURS * sizeof(u16));
             first += PALETTE;
         }
     }

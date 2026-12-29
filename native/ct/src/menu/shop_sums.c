@@ -6,7 +6,7 @@ u8 pieces_most;
 u32 piece_price;
 
 /* What the shop asks for an item: its value times the number that the story gives the shops. */
-u16 ShopPriceOf(u8 item)
+u16 ShopPriceOf(u16 item)
 {
     enum { WHOLE = 256, MOST = 0xFFFF, TOO_HIGH = 65000 };
     u32 price = ((u32)item_facts[item].value * story_word(STORY_SHOP_PRICES) + WHOLE - 1) / WHOLE;
@@ -14,7 +14,7 @@ u16 ShopPriceOf(u8 item)
     return price == 0 ? 1 : price > MOST ? TOO_HIGH : (u16)price;
 }
 
-u16 ShopPaysFor(u8 item)
+u16 ShopPaysFor(u16 item)
 {
     return (u16)((item_facts[item].value + 1) / 2);
 }
@@ -34,7 +34,7 @@ static void begin_trade(u16 price, u32 money)
  * @routine C2:FCB2 ShopBuyMost
  * WHAT IT DOES: Gets ready to choose how many pieces to buy, and works out how many the money is enough for.
  */
-void ShopBuyMost(u8 item)
+void ShopBuyMost(u16 item)
 {
     begin_trade(shop_prices[item], game.money);
 }
@@ -43,7 +43,7 @@ void ShopBuyMost(u8 item)
  * @routine C2:FCE1 ShopSellMost
  * WHAT IT DOES: Gets ready to choose how many pieces to sell, and works out for how many the purse has room.
  */
-void ShopSellMost(u8 item)
+void ShopSellMost(u16 item)
 {
     begin_trade(ShopPaysFor(item), game.money < MOST_MONEY ? MOST_MONEY - game.money : 0);
 }

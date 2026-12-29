@@ -24,7 +24,7 @@ extern const EnemyRecord *enemy_records;
 
 typedef struct EnemyLoot {
     u16 experience, money;
-    u8 dropped_item, robbed_item;       /* 0 none */
+    u16 dropped_item, robbed_item;      /* 0 none */
     u8 technique_points;
 } EnemyLoot;
 extern const EnemyLoot *enemy_loot;

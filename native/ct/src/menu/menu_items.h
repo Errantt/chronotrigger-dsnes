@@ -10,14 +10,14 @@ extern u8 bag_cursor, bag_scroll;       /* kept while the player wants the curso
 /* English has one place of the bag in a row, Japanese two side by side. */
 static inline u8 bag_places_a_row(void) { return VER(1, 2); }
 enum { BAG_ROWS_IN_SIGHT = 10 };
-extern u8 item_chosen;                  /* the item that a list, a window or a purchase is about; 0 for none */
+extern u16 item_chosen;                 /* the item that a list, a window or a purchase is about; 0 for none */
 extern u8 item_place;                   /* its place in the bag */
 
 /* Whether an item does something when it is used here: the shelter only where one may rest. */
-static inline bool item_usable_here(u8 item)
+static inline bool item_usable_here(u16 item)
 {
     return item < ITEMS && (item_facts[item].flags & ITEM_FOR_MENU) != 0
-        && !(item >= FIRST_USED_ITEM && (item_uses[item - FIRST_USED_ITEM].kind & USE_SHELTER) != 0 && no_shelter_here);
+        && !(item_is_no_gear(item) && (item_uses[item_record(item)].kind & USE_SHELTER) != 0 && no_shelter_here);
 }
 
 Flow MenuItemsBegin(void);

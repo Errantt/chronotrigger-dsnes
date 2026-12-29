@@ -5,9 +5,10 @@
 #include "menu/menu_shops.h"
 #include "world/names.h"
 
-u8 shop_wares[BAG_PLACES], shop_wares_owned[BAG_PLACES], ware_count;
+u16 shop_wares[BAG_PLACES], sell_items[BAG_PLACES];
+u8 shop_wares_owned[BAG_PLACES], ware_count;
 u8 buy_cursor, buy_scroll;
-u8 sell_items[BAG_PLACES], sell_item_counts[BAG_PLACES], sell_count;
+u8 sell_item_counts[BAG_PLACES], sell_count;
 u8 sell_cursor, sell_scroll;
 
 /* ---- opening ---- */
@@ -39,8 +40,8 @@ static void ShopCountWares(u8 shop)
     Bytes wares = block(&menu_shop_wares, shop < SHOPS ? shop : 0);
 
     memset(shop_wares, 0, sizeof shop_wares);
-    for (ware_count = 0; ware_count < wares.size && wares.at[ware_count] != 0; ware_count++) {
-        shop_wares[ware_count] = wares.at[ware_count];
+    for (ware_count = 0; ware_count < wares.size / 2; ware_count++) {
+        shop_wares[ware_count] = (u16)(wares.at[2 * ware_count] | wares.at[2 * ware_count + 1] << 8);
     }
 }
 
@@ -182,7 +183,7 @@ static void start_arrows(void)
     MenuStartScrollBar();
 }
 
-static MenuName ware_name(u8 item)
+static MenuName ware_name(u16 item)
 {
     enum { ROOM = FULL_NAME_CELLS * 8 - 1 };
 
@@ -196,7 +197,7 @@ enum { WIDE_CELLS = 19, WIDE_PRICE = 1 + FULL_NAME_CELLS };
 static unsigned shop_line_of(MenuPlace at) { return (unsigned)(at - shop_row_at(0)) / (2 * MENU_ROW); }
 
 /* A line of the list with a full name, `above` the one over it. */
-static void ShopWriteFullWare(unsigned n, u8 item, u32 price, u8 above)
+static void ShopWriteFullWare(unsigned n, u16 item, u32 price, u16 above)
 {
     enum { PALETTE = 6, DIGITS = 5, PRICE_END = 135, PRICE_CELLS = 17 };
     MenuPlace at = shop_row_at((u8)n);
@@ -238,7 +239,7 @@ void ShopFullListAway(void)
  * @routine C2:DD56 ShopWriteWare
  * WHAT IT DOES: Writes the name and the price of a ware, or blanks.
  */
-static void ShopWriteWare(MenuPlace at, u8 item, u32 price)
+static void ShopWriteWare(MenuPlace at, u16 item, u32 price)
 {
     enum { DIGITS = 5 };
 
@@ -288,7 +289,7 @@ void ShopCountOwned(void)
     }
 }
 
-static u8 buy_at(unsigned row)
+static u16 buy_at(unsigned row)
 {
     unsigned n = buy_scroll + row;
 
@@ -305,7 +306,7 @@ void ShopBuyWrite(void)
         ShopBuyWriteRow(shop_row_at(row), row);
     }
     if (menu_full_names()) {
-        u8 last = buy_at(SHOP_ROWS_IN_SIGHT - 1);
+        u16 last = buy_at(SHOP_ROWS_IN_SIGHT - 1);
 
         ShopWriteFullWare(SHOP_ROWS_IN_SIGHT, 0, 0, last);
     }
@@ -317,10 +318,10 @@ void ShopBuyWrite(void)
  */
 void ShopBuyWriteRow(MenuPlace at, u8 row)
 {
-    u8 item = buy_at(row);
+    u16 item = buy_at(row);
 
     if (menu_full_names()) {
-        u8 above = row != 0 ? buy_at(row - 1) : 0;
+        u16 above = row != 0 ? buy_at(row - 1) : 0;
 
         ShopWriteFullWare(shop_line_of(at), item, shop_prices[item], above);
         return;
@@ -361,7 +362,7 @@ void ShopMakeSellList(void)
     memset(sell_item_counts, 0, sizeof sell_item_counts);
     sell_count = 0;
     for (unsigned place = 0; place < BAG_PLACES; place++) {
-        u8 item = game.bag_items[place];
+        u16 item = game.bag_items[place];
 
         if (item != 0 && item < ITEMS && game.bag_counts[place] != 0
             && (item_facts[item].flags & ITEM_NOT_FOR_SALE) == 0) {
@@ -373,7 +374,7 @@ void ShopMakeSellList(void)
     ShopBarSize(sell_count, &sell_scroll);
 }
 
-static u8 sell_at(unsigned row)
+static u16 sell_at(unsigned row)
 {
     unsigned n = sell_scroll + row;
 
@@ -390,7 +391,7 @@ void ShopSellWrite(void)
         ShopSellWriteRow(shop_row_at(row), row);
     }
     if (menu_full_names()) {
-        u8 last = sell_at(SHOP_ROWS_IN_SIGHT - 1);
+        u16 last = sell_at(SHOP_ROWS_IN_SIGHT - 1);
 
         ShopWriteFullWare(SHOP_ROWS_IN_SIGHT, 0, 0, last);
     }
@@ -403,10 +404,10 @@ void ShopSellWrite(void)
  */
 void ShopSellWriteRow(MenuPlace at, u8 row)
 {
-    u8 item = sell_at(row);
+    u16 item = sell_at(row);
 
     if (menu_full_names()) {
-        u8 above = row != 0 ? sell_at(row - 1) : 0;
+        u16 above = row != 0 ? sell_at(row - 1) : 0;
 
         ShopWriteFullWare(shop_line_of(at), item, ShopPaysFor(item), above);
         return;

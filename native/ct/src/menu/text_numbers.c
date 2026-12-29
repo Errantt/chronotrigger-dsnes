@@ -62,7 +62,7 @@ MenuPlace MenuTimeWrite(MenuPlace at, const PlayTime *time)
  * WHAT IT DOES: Writes an item's name, all the letters it can have. Without the picture before it, a name is
  * item_names[item] + 1 with a letter less.
  */
-MenuPlace MenuItemNameWrite(MenuPlace at, u8 item)
+MenuPlace MenuItemNameWrite(MenuPlace at, u16 item)
 {
     return MenuTextWrite(at, item_names[item], VER(11, 9));
 }

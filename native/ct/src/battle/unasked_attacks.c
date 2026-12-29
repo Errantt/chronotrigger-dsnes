@@ -1,5 +1,6 @@
 /* unasked_attacks.c: blows that nobody ordered: those of berserk and confused members, and answers to an enemy's
    attack. */
+#include "battle/battle_attacks.h"
 #include "battle/battle_party.h"
 
 /* One of those who stand, by chance, from `first` on and not `but`; FIGHTER_NONE when there is nobody. */
@@ -62,6 +63,15 @@ static bool will_answer(u8 member)
     if (who_stands[member] == WHO_NONE || (fighter->states[ROW_FALLEN] & STATE_FALLEN)
         || (fighter->states[ROW_AILMENTS] & UNABLE) || fighter->gear.answer_chance == 0) {
         return false;
+    }
+    if (fighter->accessory >= ACCESSORY_FIRST_MIRROR && fighter->accessory < NEW_USED_ITEM) {
+        static const u8 lets_pass[] = { 0x80, 0x20, 0x10, 0x40 };       /* the element of each of the first four */
+        unsigned mirror = fighter->accessory - ACCESSORY_FIRST_MIRROR;
+        u8 struck_by = last_attack_notes[member].elements;
+
+        if (mirror < COUNT(lets_pass) ? (struck_by & lets_pass[mirror]) != 0 : (struck_by & SORT_MAGIC) == 0) {
+            return false;
+        }
     }
     return BattleRandomBetween(100, 0) < fighter->gear.answer_chance;
 }

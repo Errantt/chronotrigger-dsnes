@@ -3,7 +3,8 @@
 #include "menu/menu_core.h"
 #include "system/state.h"
 
-u8 help_text_shown, help_speed = 1;
+u16 help_text_shown;
+u8 help_speed = 1;
 bool help_text_anew;
 u8 setting_name_text, setting_choice_text;
 
@@ -28,7 +29,7 @@ static u8 tiles_for(u16 dots)
     return (u8)((dots + TILE_DOTS - 1) / TILE_DOTS);
 }
 
-static void begin(const BlockSet *texts, u8 text, MenuPlace at, u16 first_tile, u8 look)
+static void begin(const BlockSet *texts, u16 text, MenuPlace at, u16 first_tile, u8 look)
 {
     help_look = look;
     help_writer.canvas = (TextCanvas){
@@ -73,7 +74,7 @@ static bool MenuHelpWrite(void)
  * @routine C2:FA49 MenuHelpStart
  * WHAT IT DOES: Wipes the lines of the help and starts the task that writes the new one.
  */
-void MenuHelpStart(const BlockSet *texts, u8 text, MenuPlace at, u8 rows, u8 seen_row)
+void MenuHelpStart(const BlockSet *texts, u16 text, MenuPlace at, u8 rows, u8 seen_row)
 {
     begin(texts, text, at, FRONT_HELP, HELP_LOOK);
     help_first_row = (u8)((at - menu_at(LAYER_3, 0, 0)) / MENU_ROW);
@@ -96,7 +97,7 @@ Flow MenuHelpTask(void)
  * @routine C2:F2F3 MenuHelpShow
  * WHAT IT DOES: Shows what an item is at the foot of the screen, unless it is there already.
  */
-void MenuHelpShow(u8 item)
+void MenuHelpShow(u16 item)
 {
     enum { COLUMN = 2, ROW = 2, ROWS = 2 };
 

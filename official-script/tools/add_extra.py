@@ -10,6 +10,7 @@ from dsmsg import DsTexts
 from gamedat import GameDat
 from extra import texts
 from extra.ds_program import DsProgram
+from extra.gear import Gear
 from extra.items import Items
 from extra.places import Places, OLD, PLACES
 
@@ -24,6 +25,7 @@ def main():
     places.add()
     asked = places.add_scripts(texts.list_of)
     places.finish_scripts(texts.add(game, ds, asked))
+    Gear(game, program, items).add(ds)
     new = PLACES - OLD
     game.change("side_set_of_place", game.data("side_set_of_place", 0) + b"\xFF\xFF" * new, 0)
     game.change_blocks("place_rooms", game.blocks("place_rooms", 0) + [b""] * new, 0)

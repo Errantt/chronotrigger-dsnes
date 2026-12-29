@@ -22,7 +22,7 @@ extern BlockSet text_common_words;      /* the letters of each */
 
 /* Names as they stand in the cartridge, a row each, with NAME_END behind the shorter ones. English has rows of 11
    letters and Japanese of 8, with 0xFF up to 11. The first of an item's letters is the picture before its name. */
-enum { ITEM_NAMES = 242, TECHNIQUE_NAMES = 117, ENEMY_NAMES = 251, NAME_ROW = 11 };
+enum { ITEM_NAMES = 312, TECHNIQUE_NAMES = 117, ENEMY_NAMES = 251, NAME_ROW = 11 };
 #define NAME_END VER(0xEF, 0xFF)
 enum { NAME_PICTURE = 0x2F };           /* the sign before the names of some techniques, which texts leave out */
 extern const u8 (*item_names)[NAME_ROW];

@@ -1,5 +1,7 @@
 /* equipment_in_battle.c: what weapon, armour and helmet do to a member's figures, and what he has of his gear through
    the whole battle. */
+#include <string.h>
+
 #include "battle/battle_party.h"
 
 /*
@@ -8,7 +10,7 @@
  * WHAT IT DOES: Lets one piece of gear act on its wearer: it raises some of his figures, and he takes some elements
  * better.
  */
-static void apply_piece(Fighter *fighter, u8 item)
+static void apply_piece(Fighter *fighter, u16 item)
 {
     const ItemFacts *facts = &item_facts[item];
     unsigned element;
@@ -38,6 +40,9 @@ void BattleSetUpMemberFigures(u8 member)
     apply_piece(fighter, fighter->weapon);
     apply_piece(fighter, fighter->armour);
     apply_piece(fighter, fighter->helmet);
+    if (fighter->armour == ARMOUR_NO_ELEMENTS) {
+        memset(fighter->elements, 0, sizeof fighter->elements);
+    }
 }
 
 /*
@@ -53,11 +58,11 @@ void BattleCopyPieceData(u8 member)
     if (who_stands[member] == WHO_NONE) {
         return;
     }
-    weapon = &weapon_records[fighter->weapon];
+    weapon = &weapon_records[item_record(fighter->weapon)];
     fighter->gear = (FighterGear){
         .weapon_power = weapon->power,
         .critical_chance = weapon->critical_chance,
         .weapon_effect = weapon->effect,
-        .answer_chance = accessory_records[fighter->accessory - FIRST_ACCESSORY].answer_chance,
+        .answer_chance = accessory_records[item_record(fighter->accessory)].answer_chance,
     };
 }

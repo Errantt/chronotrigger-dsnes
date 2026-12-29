@@ -32,7 +32,7 @@ static Chosen BattleGfxStartAttack(void)
     action_show.weapon = fighters[actor].weapon;
     look = battle_action.critical ? BLOW_CRITICAL : action_show.attack_reach == 0 ? BLOW_FROM_AFAR : BLOW_NEAR;
     return (Chosen){
-        &weapon_looks[action_show.weapon][look], character_attack_scripts[look][member_figures[actor].character]
+        &weapon_looks[weapon_look(action_show.weapon)][look], character_attack_scripts[look][member_figures[actor].character]
     };
 }
 
@@ -53,7 +53,7 @@ static Chosen choose_look(void)
                                             : &party_technique_looks[battle_action.number];
         break;
     case ACTION_ITEM:
-        art = &item_looks[battle_action.number - FIRST_ITEM_LOOK];
+        art = &item_looks[item_look(battle_action.number)];
         break;
     default:
         return (Chosen){ NULL, 0 };

@@ -57,7 +57,7 @@ void BattleItemState(void);
 /* How a theft came out, set anew by each technique of a member. */
 typedef enum TheftOutcome { THEFT_NONE, THEFT_MISSED, THEFT_NOTHING_LEFT, THEFT_ITEM } TheftOutcome;
 extern u8 theft_outcome;                /* $7EB3BF */
-extern u8 stolen_item;
+extern u16 stolen_item;
 /* What each enemy still has on him; set at the start, whatever he is. */
 extern bool robbed_item_left[ENEMIES], dropped_item_left[ENEMIES];
 
@@ -133,6 +133,7 @@ void BattleDamageTarget(Attack *attack, u32 strength, u32 spread, u32 defence); 
 /* It missed, or did nothing to a target who is spared. */
 void BattleEnterMiss(Attack *attack, bool spared);
 
+void BattleNewGearEffects(Attack *attack);          /* attack_effects.c */
 void BattleAddedEffects(Attack *attack);            /* attack_effects.c: on `points`: the step's, then the weapon's */
 bool BattleEffectChance(const Attack *attack);      /* a theft: it is the better of the two things */
 

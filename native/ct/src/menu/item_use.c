@@ -204,9 +204,9 @@ static void MenuDrawEffect(void)
  * everything it lacks; or it raises a figure of a character for good. What gives states does nothing here.
  * HOW: Hit points come in fifties and magic points in tens, always the same.
  */
-static ItemWork work_of(u8 item)
+static ItemWork work_of(u16 item)
 {
-    const ItemUse *use = &item_uses[item - FIRST_USED_ITEM];
+    const ItemUse *use = &item_uses[item_record(item)];
     bool all = (use->reach & REACH_KIND) == REACH_OWN_SIDE;
 
     healing = (Healing){ 0 };
@@ -239,7 +239,7 @@ static ItemWork work_of(u8 item)
 
 enum { ITEM_RAISES_POWER = 0xCD, ITEM_RAISES_MAGIC = 0xCE };            /* and the one behind them the speed */
 
-static u8 *raised_by(u8 item, Abilities *of)
+static u8 *raised_by(u16 item, Abilities *of)
 {
     return item == ITEM_RAISES_POWER ? &of->power : item == ITEM_RAISES_MAGIC ? &of->magic : &of->speed;
 }
@@ -250,7 +250,7 @@ static u8 *raised_by(u8 item, Abilities *of)
  * WHAT IT DOES: Keeps the hand among the characters while one is chosen whose figure is to be raised, and finds out
  * whether it can still rise, without what gear adds.
  */
-static void MenuItemMoveMember(u8 item)
+static void MenuItemMoveMember(u16 item)
 {
     enum { MOST = 99, MOST_SPEED = 16 };
     u8 most = item == ITEM_RAISES_POWER || item == ITEM_RAISES_MAGIC ? MOST : MOST_SPEED;
@@ -265,7 +265,7 @@ static void MenuItemMoveMember(u8 item)
  * WHAT IT DOES: Raises a figure of the chosen character by one, and what they had of it from level 1 on as well, so
  * that it stays when levels are gained. Then their values are worked out again.
  */
-static void MenuItemAbilityRise(u8 item)
+static void MenuItemAbilityRise(u16 item)
 {
     enum { MOST_GAINED = 99 };
     Character *of = &game.characters[member_list[target_row] % CHARACTERS];
@@ -288,11 +288,11 @@ static void MenuItemAbilityRise(u8 item)
  * HOW: The item whose effect is a matter of chance gets its next one at once. When the last is gone nothing more can be
  * done.
  */
-static bool MenuItemUsed(u8 item)
+static bool MenuItemUsed(u16 item)
 {
     bool left;
 
-    if ((item_uses[item - FIRST_USED_ITEM].kind & (USE_HEALS | USE_GIVES_STATE | USE_BY_CHANCE)) == USE_BY_CHANCE) {
+    if ((item_uses[item_record(item)].kind & (USE_HEALS | USE_GIVES_STATE | USE_BY_CHANCE)) == USE_BY_CHANCE) {
         MenuDrawEffect();
     }
     MenuBagTake(item, 1);
@@ -317,7 +317,7 @@ static bool MenuItemUsed(u8 item)
 Flow MenuItemUse(void)
 {
     enum { OPEN, CHOOSING, HEALING, RAISING };
-    struct { u8 item, work; bool none_left; } *k;
+    struct { u16 item; u8 work; bool none_left; } *k;
     FlowStep *step = FLOW_ENTER(k);
 
     switch (step->at) {

@@ -63,7 +63,7 @@ static void show_records_and_items(void)
         game.characters[i] = start_characters[i];
     }
     for (i = 0; i < BAG_PLACES; i++) {
-        game.bag_items[i] = game.bag_counts[i] = i < ITEMS ? (u8)i : 0;
+        game.bag_items[i] = game.bag_counts[i] = i < OLD_ITEMS ? (u8)i : 0;
     }
 }
 

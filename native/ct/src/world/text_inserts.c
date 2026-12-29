@@ -14,7 +14,7 @@ static u8 next_insert(TextWriter *writer)
 }
 
 /* A name in full, with blanks behind it up to the length that the cartridge's have if `filled`. */
-static void say_full_name(TextWriter *writer, NameOf of, u8 number, bool filled)
+static void say_full_name(TextWriter *writer, NameOf of, u16 number, bool filled)
 {
     Bytes name = FullName(of, number);
 

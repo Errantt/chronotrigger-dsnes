@@ -9,8 +9,8 @@
 #include "system/language.h"
 
 /* A saved game is a file of its own: `game` as it stands, and in front of it what tells a good one. FILE_VERSION goes
-   up when Game changes. */
-enum { FILE_VERSION = 1, COMMON_VERSION = 1 };
+   up when Game changes. Those of version 1 are read too (save_old.c); a file is only written when the player saves. */
+enum { FILE_VERSION = 2, OLD_VERSION = 1, COMMON_VERSION = 1 };
 typedef struct SavedGame {
     u32 version, size;                  /* FILE_VERSION, and that of Game */
     u32 check;                          /* of the bytes of `game` */
@@ -38,25 +38,43 @@ static u8 states[SAVED_PLACES];         /* SavedState */
  * @routine FF:FBE7 MenuSaveSum
  * WHAT IT DOES: Makes one number of a saved game's bytes, that tells a good one from a bad one.
  */
-static u32 MenuSaveSum(const Game *of)
+static u32 MenuSaveSum(const void *of, size_t size)
 {
     enum { PRIME = 16777619 };
     const u8 *bytes = (const u8 *)of;
     u32 sum = 2166136261u;
 
-    for (size_t i = 0; i < sizeof *of; i++) {
+    for (size_t i = 0; i < size; i++) {
         sum = (sum ^ bytes[i]) * PRIME;
     }
     return sum;
 }
 
-static SavedState state_of_file(const SavedGame *file, int bytes_read)
+/* A good one of version 1 becomes one of today's. */
+static bool renewed(SavedGame *file, int bytes_read)
 {
+    enum { FRONT = offsetof(SavedGame, game) };
+    static Game made;
+
+    if (bytes_read != FRONT + OLD_GAME_BYTES || file->version != OLD_VERSION || file->size != OLD_GAME_BYTES
+        || file->check != MenuSaveSum(&file->game, OLD_GAME_BYTES)) {
+        return false;
+    }
+    saved_game_from_old(&made, &file->game);
+    *file = (SavedGame){ FILE_VERSION, sizeof made, MenuSaveSum(&made, sizeof made), made };
+    return true;
+}
+
+static SavedState state_of_file(SavedGame *file, int bytes_read)
+{
+    if (renewed(file, bytes_read)) {
+        return SAVED_GOOD;
+    }
     if (bytes_read <= 0) {
         return SAVED_NEVER;
     }
     return bytes_read == (int)sizeof *file && file->version == FILE_VERSION && file->size == sizeof file->game
-        && file->check == MenuSaveSum(&file->game) ? SAVED_GOOD : SAVED_SPOILED;
+        && file->check == MenuSaveSum(&file->game, sizeof file->game) ? SAVED_GOOD : SAVED_SPOILED;
 }
 
 static u8 common_check(const SavedCommon *common)
@@ -143,7 +161,7 @@ bool MenuSaveWrite(unsigned place)
     if (file.game.times_saved < MOST_SAVES) {
         file.game.times_saved++;
     }
-    file.check = MenuSaveSum(&file.game);
+    file.check = MenuSaveSum(&file.game, sizeof file.game);
     if (!write_file(game_files[place], &file, sizeof file)) {
         return false;
     }
@@ -187,7 +205,7 @@ static void put_on_first_gear(void)
         Character first = start_characters[character];
 
         for (unsigned n = character == AYLA ? 1 : 0; n < WORN_PLACES; n++) {
-            u8 item = *worn_item(&first, (ItemClass)order[n]);
+            u16 item = *worn_item(&first, (ItemClass)order[n]);
 
             if (item != 0) {
                 MenuEquipForField(item, character);

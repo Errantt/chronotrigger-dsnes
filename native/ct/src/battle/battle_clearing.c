@@ -22,7 +22,7 @@ bool confusion_seen[FIGHTERS];
 
 /* battle_attacks.h */
 u8 theft_outcome;
-u8 stolen_item;
+u16 stolen_item;
 bool robbed_item_left[ENEMIES], dropped_item_left[ENEMIES];
 bool critical_struck, barriers_passed;
 PointChange point_changes[STEPS][FIGHTERS];

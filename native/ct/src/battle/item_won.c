@@ -14,7 +14,7 @@
  * HOW: One that can be used in battle is kept for the member who took it: when that has been told, item_won_waits is
  * set, and the display puts it into the battle's list (member_turn.c). Any other goes into the bag at once.
  */
-void BattleWinItem(u8 item)
+void BattleWinItem(u16 item)
 {
     if (!item_for_battle(item)) {
         BattleAddItem(item);

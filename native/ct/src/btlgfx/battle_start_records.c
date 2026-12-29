@@ -141,8 +141,8 @@ void BattleGfxGiveWeaponColours(void)
         unsigned first = weapon_colour(member);
 
         memcpy(colours_before[member], &screen_colours[first], sizeof colours_before[member]);
-        if (figures[member].present && fighters[member].weapon < WEAPON_LOOKS) {
-            memcpy(&screen_colours[first], weapon_colours[fighters[member].weapon], sizeof weapon_colours[0]);
+        if (figures[member].present && weapon_look(fighters[member].weapon) < WEAPON_LOOKS) {
+            memcpy(&screen_colours[first], weapon_colours[weapon_look(fighters[member].weapon)], sizeof weapon_colours[0]);
         }
         memcpy(&shown_colours[first], &screen_colours[first], sizeof colours_before[member]);
     }

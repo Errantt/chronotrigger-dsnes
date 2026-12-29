@@ -4,7 +4,7 @@
 #include "data/battle_enemies_tables.h"
 
 /* What the target has on him, the better thing or the other, if it is still there; 0 for nothing. */
-static u8 take_from(u8 enemy, u8 kind, bool better)
+static u16 take_from(u8 enemy, u8 kind, bool better)
 {
     if (better && robbed_item_left[enemy]) {
         robbed_item_left[enemy] = false;
@@ -28,7 +28,7 @@ void BattleStealItem(const Attack *attack)
     enum { TIMES_FOR_THIEF = 3 };
     unsigned chance = attack->step.chance;
     bool better;
-    u8 item;
+    u16 item;
 
     if (fighters[attack->actor].accessory == ACCESSORY_THIEF) {
         chance *= TIMES_FOR_THIEF;

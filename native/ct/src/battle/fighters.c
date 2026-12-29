@@ -59,7 +59,7 @@ u8 *fighter_field(Fighter *fighter, u8 field)
     }
     switch (field) {
     case FIELD_WEAPON:
-        return &fighter->weapon;
+        return (u8 *)&fighter->weapon;  /* nothing in the data names it */
     case FIELD_POWER:
         return &fighter->now.power;
     case FIELD_STAMINA:

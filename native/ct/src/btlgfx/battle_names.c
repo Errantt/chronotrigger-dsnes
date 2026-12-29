@@ -65,12 +65,12 @@ static void place(WindowPage page, unsigned line, bool lower, unsigned column, u
     }
 }
 
-void battle_name_put(WindowPage page, unsigned line, unsigned column, NameOf of, u8 number, unsigned room, u8 colour)
+void battle_name_put(WindowPage page, unsigned line, unsigned column, NameOf of, u16 number, unsigned room, u8 colour)
 {
     battle_name_put_at(page, line, column * 8, of, number, room, colour);
 }
 
-void battle_name_put_at(WindowPage page, unsigned line, unsigned dot, NameOf of, u8 number, unsigned room, u8 colour)
+void battle_name_put_at(WindowPage page, unsigned line, unsigned dot, NameOf of, u16 number, unsigned room, u8 colour)
 {
     NamePicture picture_of_it;
     unsigned column = dot / 8, aside = dot % 8, cells = (aside + room + 7) / 8;

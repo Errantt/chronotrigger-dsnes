@@ -14,32 +14,33 @@
 typedef enum ItemClass {
     CLASS_WEAPON, CLASS_ARMOUR, CLASS_HELMET, CLASS_ACCESSORY, CLASS_OTHER, WORN_PLACES = CLASS_OTHER
 } ItemClass;
-ItemClass MenuItemClass(u8 item);
+ItemClass MenuItemClass(u16 item);
 enum { NOTHING_WORN = 0 };              /* the number of a class for a place that is empty: the first of its class */
-static inline u8 nothing_worn(ItemClass class)
+static inline u16 nothing_worn(ItemClass class)
 {
-    static const u8 nothing[WORN_PLACES] = { 0, FIRST_ARMOUR, FIRST_HELMET, FIRST_ACCESSORY };
+    static const u16 nothing[WORN_PLACES] = { 0, FIRST_ARMOUR, FIRST_HELMET, FIRST_ACCESSORY };
 
     return nothing[class];
 }
 /* What somebody wears in a place. */
-static inline u8 *worn_item(Character *of, ItemClass class)
+static inline u16 *worn_item(Character *of, ItemClass class)
 {
     return class == CLASS_WEAPON ? &of->weapon : class == CLASS_ARMOUR ? &of->armour
          : class == CLASS_HELMET ? &of->helmet : &of->accessory;
 }
 
 enum { MOST_OF_ONE = 99, NOT_IN_BAG = -1 };
-void MenuBagAdd(u8 item, u8 pieces);    /* nothing worn is nothing to put in */
-void MenuBagTake(u8 item, u8 pieces);
-int MenuBagFind(u8 item);               /* its place, or NOT_IN_BAG */
-u8 MenuCountWearers(u8 item);           /* how many of shop_members wear it: shop_member_wears says who */
+void MenuBagAdd(u16 item, u8 pieces);   /* nothing worn is nothing to put in */
+void MenuBagTake(u16 item, u8 pieces);
+int MenuBagFind(u16 item);              /* its place, or NOT_IN_BAG */
+u8 MenuCountWearers(u16 item);          /* how many of shop_members wear it: shop_member_wears says who */
 /* Something worn goes on, what was there goes back into the bag; the bag's piece of it is taken. `place` by its
    class. */
-void MenuPutOn(Character *who, ItemClass place, u8 item);
+void MenuPutOn(Character *who, ItemClass place, u16 item);
 
 /* The things of the bag for a place (equipment_place) of the character in the copy, the strongest first. */
-extern u8 wearable_items[BAG_PLACES], wearable_counts[BAG_PLACES];
+extern u16 wearable_items[BAG_PLACES];
+extern u8 wearable_counts[BAG_PLACES];
 extern u8 wearable_count, wearable_scroll;
 void MenuListEquipment(void);
 
@@ -52,7 +53,7 @@ bool MenuCopyChosenMember(void);
 void MenuWorkOutValues(void);           /* of the copy: new_abilities and the three beside them */
 void MenuDoubleEvasion(void);           /* behind it, where new_abilities.evasion is shown: an accessory doubles it */
 void MenuUpdateMemberValues(void);      /* the same, and into the record too */
-bool MenuCanWear(u8 item);              /* the one in the copy */
+bool MenuCanWear(u16 item);             /* the one in the copy */
 void MenuHideBag(void);                 /* while bag_hidden: game.bag_items is empty until MenuShowBagAgain */
 void MenuShowBagAgain(void);            /* does nothing where the bag is there */
 
@@ -101,8 +102,8 @@ void MenuMarkPlace(MenuPlace at);       /* the four lines of what is worn from t
 void MenuEquipPreviewList(void);
 void MenuEquipMakeList(void);
 void MenuEquipDrawList(void);
-void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count);
-void MenuEquipDrawFullRow(unsigned n, u8 item, u8 above);
+void MenuEquipDrawRow(MenuPlace at, u16 item, u8 count);
+void MenuEquipDrawFullRow(unsigned n, u16 item, u16 above);
 void MenuEquipTryItem(void);
 void MenuEquipCompare(void);            /* the values with what the copy wears, beside those of his record */
 void MenuEquipHandPlaces(bool on_list); /* which of LIST_EQUIP_PLACES the hand has: the four places, 0 to 3, or the

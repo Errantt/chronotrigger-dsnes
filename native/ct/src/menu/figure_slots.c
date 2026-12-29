@@ -34,7 +34,7 @@ void MenuFigureLight(unsigned slot, bool dark)
     const MenuFigure *figure = &menu_figures[slot];
     u16 *colours = figure_palette(slot);
     const u16 *own = figure_colours[look_of(figure)->colours];
-    const u16 *weapon = weapon_colours[game.characters[figure->number % CHARACTERS].weapon];
+    const u16 *weapon = weapon_colours[weapon_look(game.characters[figure->number % CHARACTERS].weapon)];
 
     for (unsigned n = 0; n < FIGURE_COLOURS; n++) {
         colours[FIRST_OWN_COLOUR + n] = own[n];

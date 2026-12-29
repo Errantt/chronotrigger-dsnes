@@ -395,7 +395,7 @@ enum {
 #define NUMBER_DIGITS(digits) (((digits) - 1) << 4 | 3)
 MenuPlace MenuNumberWrite(MenuPlace at, u32 number, u8 how);
 MenuPlace MenuTimeWrite(MenuPlace at, const PlayTime *time);
-MenuPlace MenuItemNameWrite(MenuPlace at, u8 item);             /* an item's whole name, with its picture */
+MenuPlace MenuItemNameWrite(MenuPlace at, u16 item);            /* an item's whole name, with its picture */
 
 /* ---- full names (full_names.c): not in the original ---- */
 
@@ -421,7 +421,7 @@ typedef enum MenuNameGroup { NAMES_USABLE, NAMES_DULL, NAMES_PLAIN, NAMES_NEXT, 
 void MenuFullNamesColours(u8 palette, unsigned groups);         /* a bit for each group that is wanted */
 
 /* A name, or none for number 0. One wider than `room` dots is written as the cartridge has it. */
-typedef struct MenuName { u8 of, number, group, column; u16 room; } MenuName;
+typedef struct MenuName { u8 of, group, column; u16 number, room; } MenuName;
                                         /* NameOf (world/names.h), MenuNameGroup; `column` is in dots */
 /* The tiles for a line of a list are drawn first, with the tails of the name above it, and then placed: `at` is the
    letters' row. The upper row is always FULL_NAME_CELLS wide, for the tails; the lower one can be shorter, where a number
@@ -429,20 +429,20 @@ typedef struct MenuName { u8 of, number, group, column; u16 room; } MenuName;
    the colours of the plain letters there. */
 enum { FRONT_NAMES_LINE = 0x80 };
 void MenuNameLineDraw(unsigned line, MenuName name, MenuName above);
-void MenuNameLinePicture(unsigned line, unsigned column, u8 item, MenuNameGroup group);  /* of the item, into a line */
+void MenuNameLinePicture(unsigned line, unsigned column, u16 item, MenuNameGroup group);  /* of the item, into a line */
 void MenuTailsDraw(unsigned line, MenuName above);              /* for the one behind the last */
 void MenuNameLinePlace(MenuPlace at, unsigned line, unsigned cells);
 void MenuNameLineNumber(unsigned line, unsigned end, u32 number, MenuNameGroup group);  /* narrow, up to the dot `end` */
 void MenuTailsPlace(MenuPlace at, unsigned line);
-MenuPlace MenuKindPictureWrite(MenuPlace at, u8 item, u8 look);         /* the picture before an item's name */
+MenuPlace MenuKindPictureWrite(MenuPlace at, u16 item, u8 look);        /* the picture before an item's name */
 void MenuTailsRoom(unsigned lines, unsigned run);       /* menu_lines[lines], whose run is the last row in sight: longer */
 
 /* The bag's: a row of the page, with the tails of the item above it; then its cells: the name with its picture,
    FULL_NAME_CELLS + 1, and what kind of thing it is, FULL_NAME_KIND_CELLS. */
-void MenuFullNameDraw(unsigned row, u8 item, u8 above);
-void MenuNarrowBagRow(MenuPlace at, unsigned row, u8 item, unsigned count);     /* all of it, with narrow letters */
+void MenuFullNameDraw(unsigned row, u16 item, u16 above);
+void MenuNarrowBagRow(MenuPlace at, unsigned row, u16 item, unsigned count);     /* all of it, with narrow letters */
 void MenuFullNamesRoom(void);           /* behind the window commands of the item screen */
-MenuPlace MenuFullNameWrite(MenuPlace at, u8 item, unsigned row);
+MenuPlace MenuFullNameWrite(MenuPlace at, u16 item, unsigned row);
 MenuPlace MenuFullNameKindWrite(MenuPlace at, unsigned row);
 MenuPlace MenuTechNameWrite(MenuPlace at, u8 technique, bool picture);  /* `picture`: with the sign some have before
                                                                            it */
@@ -488,13 +488,13 @@ extern u8 hit_points_look, next_technique_look;
 enum { HELP_COLUMNS = 32, HELP_TILES = 2 * HELP_COLUMNS, HELP_LINES = 2 };
 /* The explanation at the foot of a screen: of an item, unless it is there already. help_text_anew has it written
    again. */
-void MenuHelpShow(u8 item);
-extern u8 help_text_shown;
+void MenuHelpShow(u16 item);
+extern u16 help_text_shown;
 extern bool help_text_anew;
 extern u8 help_speed;                   /* letters a frame: 1 */
 /* Any other text, a letter a frame: its lines from a cell of layer 3's page on, which is cleared and seen from the
    page's first of `rows` rows in seen_row on. */
-void MenuHelpStart(const BlockSet *texts, u8 text, MenuPlace at, u8 rows, u8 seen_row);
+void MenuHelpStart(const BlockSet *texts, u16 text, MenuPlace at, u8 rows, u8 seen_row);
 void MenuSettingTextShow(void);         /* setting_name_text, and setting_choice_text behind it */
 extern u8 setting_name_text, setting_choice_text;
 

@@ -3,7 +3,8 @@
 #include "menu/menu_items.h"
 #include "world/names.h"
 
-u8 bag_cursor, bag_scroll, item_chosen, item_place;
+u8 bag_cursor, bag_scroll, item_place;
+u16 item_chosen;
 
 enum {
     FIRST_ROW = 5, ROWS_APART = 2,      /* where the rows stand on the page; the one that comes in is behind the last */
@@ -22,7 +23,7 @@ enum {
 static MenuPlace MenuItemListWrite(MenuPlace at, unsigned place)
 {
     enum { USABLE_LOOK = 2 * LOOK_FIRST_PALETTE, COUNT_SIGN = 0x2D, KIND_LETTERS = 9 };
-    u8 item = game.bag_items[place % BAG_PLACES];
+    u16 item = game.bag_items[place % BAG_PLACES];
 
     if (item == 0 || item >= ITEMS) {
         for (unsigned n = VER(24, 12); n != 0; n--) {
@@ -49,7 +50,7 @@ static void write_full(unsigned place, unsigned page_row)
 {
     enum { USABLE_LOOK = 2 * LOOK_FIRST_PALETTE, COUNT_SIGN = 0x2D, COUNT_CELLS = 3 };
     MenuPlace at = menu_at(LAYER_1, 5, (int)(FIRST_ROW + page_row * ROWS_APART));
-    u8 item = place < BAG_PLACES ? game.bag_items[place] : 0;
+    u16 item = place < BAG_PLACES ? game.bag_items[place] : 0;
     bool there = item != 0 && item < ITEMS;
 
     if (NarrowLettersThere()) {

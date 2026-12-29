@@ -5,7 +5,7 @@
 #include "btlgfx/btlgfx.h"
 
 /* Puts an item in the first free of three places, once. */
-static void keep_item(u8 items[SPOILS_BY_CHANCE], u8 item)
+static void keep_item(u16 items[SPOILS_BY_CHANCE], u16 item)
 {
     unsigned i;
 

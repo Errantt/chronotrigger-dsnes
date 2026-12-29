@@ -16,11 +16,11 @@ Flow BattleMain(void);
 
 enum { MOST_OF_ITEM = 99 };
 
-unsigned bag_place_of(u8 item);         /* where it is in the bag, or the first empty place for 0; BAG_PLACES */
-bool BattleHasItem(u8 item);            /* 0: at least one is in the bag */
+unsigned bag_place_of(u16 item);        /* where it is in the bag, or the first empty place for 0; BAG_PLACES */
+bool BattleHasItem(u16 item);           /* 0: at least one is in the bag */
 /* 1: one more. How many there are now; 0 when none was added, because there are MOST_OF_ITEM or no place is empty. */
-u8 BattleAddItem(u8 item);
-bool BattleTakeItem(u8 item);           /* 2: one less, and the last one's place is empty; whether there was one */
+u8 BattleAddItem(u16 item);
+bool BattleTakeItem(u16 item);          /* 2: one less, and the last one's place is empty; whether there was one */
 bool BattleCanPay(u32 amount);          /* 3 */
 bool BattleAddMoney(u32 amount);        /* 4: up to MOST_MONEY; false when that was too little room */
 bool BattlePay(u32 amount);             /* 5: false when there is not enough, and nothing is taken */

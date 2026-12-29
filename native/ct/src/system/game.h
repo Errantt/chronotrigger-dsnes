@@ -41,7 +41,7 @@ typedef struct Character {
     u8 states[5];                       /* +29: rows of states, bit 7 of the first: fallen */
     u8 guards[3];                       /* +34: states he cannot get, by rows */
     u8 gear_states[2];                  /* +37: what gear gives for good */
-    u8 helmet, armour, weapon, accessory;   /* +39 to +42: items */
+    u16 helmet, armour, weapon, accessory;  /* +39 to +42: items */
     u16 experience_wanted;              /* +43: still, for the next level */
     u16 points_wanted;                  /* +45: still, for the next technique */
     Abilities raised;                   /* +47: each as it is at level 1, what items gave for good added */
@@ -111,7 +111,7 @@ typedef struct WorldTravel {
 typedef struct KeptCursors { u8 of_character[CHARACTERS][4]; u8 item_top, item_row; } KeptCursors;
 
 typedef struct Game {
-    u8 bag_items[BAG_PLACES];           /* $7E2400: 0 for an empty place */
+    u16 bag_items[BAG_PLACES];          /* $7E2400: 0 for an empty place */
     u8 bag_counts[BAG_PLACES];          /* $7E2500 */
     Character characters[CHARACTERS];   /* $7E2600 */
     u8 techniques_counted[CHARACTERS];  /* $7E2830 */

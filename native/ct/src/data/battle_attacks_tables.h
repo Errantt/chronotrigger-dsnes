@@ -99,6 +99,7 @@ typedef enum EffectKind {
     EFFECT_FELLS_ATTACKER, EFFECT_FELLS_TARGET,
     EFFECT_FELL,                        /* by `chance`, those who can be felled so */
     EFFECT_CRITICAL_DOUBLED, EFFECT_CRITICAL_MOST,      /* for one that is critical: twice as much, or 9999 */
+    EFFECT_LAST_MAGIC_FIGURE,           /* the DS version's: as EFFECT_LAST_FIGURE, of the magic points */
     EFFECT_KINDS
 } EffectKind;
 typedef struct AddedEffect {
@@ -108,7 +109,7 @@ typedef struct AddedEffect {
     u8 kinds;                           /* of Fighter.enemy_kind */
     u8 field, bits;                     /* FighterField */
 } AddedEffect;
-enum { ADDED_EFFECTS = 57 };
+enum { ADDED_EFFECTS = 59 };
 extern const AddedEffect *added_effects;
 
 /* ---- areas ---- */

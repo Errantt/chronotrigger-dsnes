@@ -31,7 +31,7 @@ extern BlockSet menu_place_names;
 enum { NAME_COLUMNS_ENGLISH = 10, NAME_COLUMNS_JAPANESE = 12, NAME_LETTER_ROWS = 8 };
 extern const u8 *menu_name_letters;             /* the letters a name can have: a page of 10 by 8, or two of 12 by 8 */
 
-enum { SHOPS = 24 };
+enum { SHOPS = 28 };
 extern BlockSet menu_shop_wares;                /* the items each shop has */
 
 /* What a technique gives back when it is used in the menu, by technique. */

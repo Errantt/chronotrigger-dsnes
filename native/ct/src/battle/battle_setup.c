@@ -57,11 +57,11 @@ static void set_member_strength(u8 member)
     if (who_stands[member] == WHO_NONE) {
         return;
     }
-    defence = fighter->now.stamina + armour_records[fighter->armour - FIRST_ARMOUR].defence
-              + armour_records[fighter->helmet - FIRST_ARMOUR].defence;
+    defence = fighter->now.stamina + armour_records[item_record(fighter->armour)].defence
+              + armour_records[item_record(fighter->helmet)].defence;
     fighter->defence = (u8)(defence < MOST_STRENGTH ? defence : MOST_STRENGTH);
 
-    accessory = &accessory_records[fighter->accessory - FIRST_ACCESSORY];
+    accessory = &accessory_records[item_record(fighter->accessory)];
     if (accessory->extras != 0) {
         BattleRaiseFigures(&fighter->now, accessory->extras);
     }

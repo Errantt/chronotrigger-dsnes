@@ -12,11 +12,37 @@
 #include "system/game.h"
 
 enum {
-    ITEMS = 242,
+    /* The SNES game has 242. Behind them, from FIRST_NEW_ITEM on, are the DS version's own, class behind class too: 11
+       weapons, 7 of armour, 4 helmets, 9 accessories, 25 of the rest. Whatever goes by an item's number within its class
+       asks item_record, which puts the new ones of a class behind the old. */
+    OLD_ITEMS = 242, FIRST_NEW_ITEM = 256,
+    NEW_ARMOUR = FIRST_NEW_ITEM + 11, NEW_HELMET = NEW_ARMOUR + 7, NEW_ACCESSORY = NEW_HELMET + 4,
+    NEW_USED_ITEM = NEW_ACCESSORY + 9, ITEMS = NEW_USED_ITEM + 25,
     FIRST_ARMOUR = 0x5A, FIRST_HELMET = 0x7B, FIRST_ACCESSORY = 0x94, FIRST_USED_ITEM = 0xBC,
-    WEAPONS = FIRST_ARMOUR, ARMOURS = FIRST_ACCESSORY - FIRST_ARMOUR, ACCESSORIES = FIRST_USED_ITEM - FIRST_ACCESSORY,
-    USED_ITEMS = ITEMS - FIRST_USED_ITEM
+    OLD_WEAPONS = FIRST_ARMOUR, OLD_ARMOURS = FIRST_ACCESSORY - FIRST_ARMOUR,
+    OLD_ACCESSORIES = FIRST_USED_ITEM - FIRST_ACCESSORY, OLD_USED_ITEMS = OLD_ITEMS - FIRST_USED_ITEM,
+    WEAPONS = OLD_WEAPONS + NEW_ARMOUR - FIRST_NEW_ITEM, ARMOURS = OLD_ARMOURS + NEW_ACCESSORY - NEW_ARMOUR,
+    ACCESSORIES = OLD_ACCESSORIES + NEW_USED_ITEM - NEW_ACCESSORY, USED_ITEMS = OLD_USED_ITEMS + ITEMS - NEW_USED_ITEM
 };
+
+/* A thing to use, or that is only kept. */
+static inline bool item_is_no_gear(u16 item)
+{
+    return item >= NEW_USED_ITEM || (item >= FIRST_USED_ITEM && item < FIRST_NEW_ITEM);
+}
+/* The place in weapon_records, armour_records (armour and helmets), accessory_records or item_uses. */
+static inline u16 item_record(u16 item)
+{
+    return item < FIRST_ARMOUR ? item : item < FIRST_ACCESSORY ? item - FIRST_ARMOUR
+         : item < FIRST_USED_ITEM ? item - FIRST_ACCESSORY : item < FIRST_NEW_ITEM ? item - FIRST_USED_ITEM
+         : item < NEW_ARMOUR ? OLD_WEAPONS + item - FIRST_NEW_ITEM
+         : item < NEW_ACCESSORY ? OLD_ARMOURS + item - NEW_ARMOUR
+         : item < NEW_USED_ITEM ? OLD_ACCESSORIES + item - NEW_ACCESSORY : OLD_USED_ITEMS + item - NEW_USED_ITEM;
+}
+static inline u16 used_item(u8 place)   /* the item with that place in item_uses */
+{
+    return place < OLD_USED_ITEMS ? FIRST_USED_ITEM + place : NEW_USED_ITEM + place - OLD_USED_ITEMS;
+}
 
 /* ---- every item ---- */
 
@@ -46,7 +72,7 @@ enum {                                  /* FigureRaise.figures */
     RAISE_EVASION = 0x08, RAISE_MAGIC = 0x04, RAISE_MAGIC_DEFENCE = 0x02
 };
 typedef struct FigureRaise { u8 figures; u8 amount; } FigureRaise;
-enum { FIGURE_RAISES = 22 };
+enum { FIGURE_RAISES = 29 };
 extern const FigureRaise *figure_raises;
 
 /* ---- gear, by its number within its class ---- */
@@ -94,7 +120,16 @@ enum {
     ACCESSORY_THIEF = 0xA5,             /* takes things from enemies three times as often */
     ACCESSORY_MONEY = 0xA9,             /* the experience of a battle is given in money */
     ACCESSORY_CLEAR_MIND = 0xAB,        /* and a guard against confusion */
-    ACCESSORY_SURER_CRITICAL = 0xB3     /* with one of two weapons a blow is critical every other time */
+    ACCESSORY_SURER_CRITICAL = 0xB3,     /* with one of two weapons a blow is critical every other time */
+    /* the DS version's own */
+    WEAPON_SAME_DAMAGE = FIRST_NEW_ITEM + 7,
+    ARMOUR_NO_ELEMENTS = NEW_ARMOUR + 5,
+    HELMET_MORE_DAMAGE = NEW_HELMET + 2, HELMET_FASTER = NEW_HELMET + 3,
+    ACCESSORY_CRITICAL_AND_ANSWERS = NEW_ACCESSORY, /* critical blows come more often */
+    ACCESSORY_CHAMPION = NEW_ACCESSORY + 1,         /* ACCESSORY_SURER_CRITICAL and ACCESSORY_HALF_COST in one */
+    ACCESSORY_CRITICAL = NEW_ACCESSORY + 2,
+    ACCESSORY_LEAVES_ONE = NEW_ACCESSORY + 3,
+    ACCESSORY_FIRST_MIRROR = NEW_ACCESSORY + 4      /* 5: answers what is not lightning, water, fire, shadow, a blow */
 };
 
 /* ---- items to use, by their number from FIRST_USED_ITEM ---- */

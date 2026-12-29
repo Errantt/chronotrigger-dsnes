@@ -36,7 +36,8 @@ static u8 MenuTechCheaper(u8 cost)
     if (member_copy.accessory == ACCESSORY_QUARTER_COST) {
         cost = (cost + 1) / 2;
     }
-    if (member_copy.accessory == ACCESSORY_HALF_COST || member_copy.accessory == ACCESSORY_QUARTER_COST) {
+    if (member_copy.accessory == ACCESSORY_CHAMPION || member_copy.accessory == ACCESSORY_HALF_COST
+        || member_copy.accessory == ACCESSORY_QUARTER_COST) {
         cost = (cost + 1) / 2;
     }
     return cost;

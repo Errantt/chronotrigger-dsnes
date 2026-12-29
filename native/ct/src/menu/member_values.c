@@ -10,7 +10,8 @@ u16 new_most_hit_points;
 
 /* ---- the hidden bag ---- */
 
-static u8 items_put_by[BAG_PLACES], counts_put_by[BAG_PLACES];
+static u16 items_put_by[BAG_PLACES];
+static u8 counts_put_by[BAG_PLACES];
 static bool bag_put_by;                 /* the real bag is in there */
 
 /*
@@ -60,7 +61,7 @@ typedef struct Worn {
  * @routine C2:92C1 MenuAddToAbilities
  * WHAT IT DOES: Counts in what a thing worn adds to the abilities.
  */
-static void MenuAddToAbilities(Worn *worn, u8 item)
+static void MenuAddToAbilities(Worn *worn, u16 item)
 {
     const FigureRaise *raise = &figure_raises[item_facts[item].extras];
 
@@ -92,7 +93,7 @@ static void MenuAddWeapon(Worn *worn)
  * @routine C2:9289 MenuAddProtection
  * WHAT IT DOES: Counts in the armour, or the helmet.
  */
-static void MenuAddProtection(Worn *worn, u8 item)
+static void MenuAddProtection(Worn *worn, u16 item)
 {
     worn->defence += item_facts[item].strength;
     MenuAddToAbilities(worn, item);
@@ -207,7 +208,7 @@ void MenuUpdateMemberValues(void)
  * @routine C2:93A8 MenuCanWear
  * WHAT IT DOES: Tells whether the character in the copy can wear an item.
  */
-bool MenuCanWear(u8 item)
+bool MenuCanWear(u16 item)
 {
     enum { FIRST_CHARACTER = 0x80 };
 

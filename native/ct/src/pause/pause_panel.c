@@ -165,7 +165,7 @@ static ArtBox short_box(void)
 /* An item's first letter, and what is touched for it. */
 typedef struct Place { int x, y, wide, above, high; } Place;
 
-static Place item_place(PauseItem item)
+static Place item_record(PauseItem item)
 {
     int groups = (item >= ITEM_WINDOW) + (item >= ITEM_TITLE), lines, closer;
 
@@ -219,10 +219,10 @@ static PauseItem nearest_beside(PausePage page, PauseItem from)
 {
     Range range = from <= ITEM_DEFAULTS ? list_range : rows_range;
     PauseItem nearest = from;
-    int line = item_place(from).y, least = SCREEN_LINES;
+    int line = item_record(from).y, least = SCREEN_LINES;
 
     for (unsigned item = range.first; item < range.end && page == PAGE_FIRST; item++) {
-        int away = panel_offers(page, (PauseItem)item) ? abs(item_place((PauseItem)item).y - line) : SCREEN_LINES;
+        int away = panel_offers(page, (PauseItem)item) ? abs(item_record((PauseItem)item).y - line) : SCREEN_LINES;
 
         if (away < least) {
             least = away;
@@ -282,7 +282,7 @@ PauseItem panel_item_at(PausePage page, float x, float y)
         if (!panel_offers(page, (PauseItem)item)) {
             continue;
         }
-        place = item_place((PauseItem)item);
+        place = item_record((PauseItem)item);
         if (across >= place.x - ART_HAND && across < place.x + place.wide && down >= place.y - place.above
             && down < place.y - place.above + place.high) {
             return (PauseItem)item;
@@ -355,7 +355,7 @@ static void shorten(char text[KEY_TEXT])
 
 static void draw_row(ArtScreen *screen, Action action, const PauseShows *shows)
 {
-    Place place = item_place((PauseItem)action);
+    Place place = item_record((PauseItem)action);
     char key[KEY_TEXT];
 
     key_name(action, key);
@@ -369,7 +369,7 @@ static void draw_row(ArtScreen *screen, Action action, const PauseShows *shows)
 
 static void draw_item(ArtScreen *screen, PauseItem item, const PauseShows *shows)
 {
-    Place place = item_place(item);
+    Place place = item_record(item);
     bool dim = item == ITEM_LOAD && !quick_save_can_load();
 
     art_text(screen, place.x, place.y, in_words(shows->asks_again == item ? &text_really : &item_words[item].label),
@@ -433,7 +433,7 @@ static void draw_screen(ArtScreen *screen, const PauseShows *shows)
         saved_draw(screen, quick_save_game(), shows->page);
     }
     if (panel_offers(shows->page, shows->chosen)) {
-        Place place = item_place(shows->chosen);
+        Place place = item_record(shows->chosen);
 
         art_hand(screen, place.x, place.y);
     }

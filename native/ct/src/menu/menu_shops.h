@@ -19,15 +19,17 @@ enum {
     SHOP_FIRST_TO_WEAR = 4
 };
 
-extern u8 shop_wares[BAG_PLACES];       /* 0 behind the last */
+extern u16 shop_wares[BAG_PLACES];      /* 0 behind the last */
 extern u8 shop_wares_owned[BAG_PLACES];
 extern u16 shop_prices[ITEMS];          /* what the shop asks, by item */
 extern u8 ware_count;
 extern u8 buy_cursor, buy_scroll;
-extern u8 sell_items[BAG_PLACES], sell_item_counts[BAG_PLACES];
+extern u16 sell_items[BAG_PLACES];
+extern u8 sell_item_counts[BAG_PLACES];
 extern u8 sell_count, sell_cursor, sell_scroll;
 
-extern u8 shop_ware, shop_ware_owned;   /* the ware under the hand, 0 for none, and how many are in the bag */
+extern u16 shop_ware;
+extern u8 shop_ware_owned;              /* the ware under the hand, 0 for none, and how many are in the bag */
 extern u8 shop_row_shown;               /* the row of the list whose ware the members are shown for; NO_ROW: show them
                                            anew */
 
@@ -84,12 +86,12 @@ void ShopEquipmentList(void);
 bool ShopEquipmentTurn(void);           /* the page buttons: it is another member's now */
 void ShopTryOn(void);
 void ShopDrawWorn(void);
-void ShopShowChange(u8 item);
+void ShopShowChange(u16 item);
 
-u16 ShopPriceOf(u8 item);               /* shop_sums.c: value times the story's number, 256ths, rounded up, least 1 */
-u16 ShopPaysFor(u8 item);               /* half the value, rounded up */
-void ShopBuyMost(u8 item);              /* text_pieces 1, piece_price, text_trade_sum, pieces_most */
-void ShopSellMost(u8 item);
+u16 ShopPriceOf(u16 item);              /* shop_sums.c: value times the story's number, 256ths, rounded up, least 1 */
+u16 ShopPaysFor(u16 item);              /* half the value, rounded up */
+void ShopBuyMost(u16 item);             /* text_pieces 1, piece_price, text_trade_sum, pieces_most */
+void ShopSellMost(u16 item);
 void ShopMoneyAdd(void);
 void ShopMoneyTake(void);
 

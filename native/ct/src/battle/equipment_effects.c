@@ -83,7 +83,7 @@ void BattleAccessoryAtStart(u8 member)
     if (who_stands[member] == WHO_NONE) {
         return;
     }
-    accessory = &accessory_records[fighter->accessory - FIRST_ACCESSORY];
+    accessory = &accessory_records[item_record(fighter->accessory)];
     set_bits(fighter, accessory->field, accessory->bits);
 
     most = fighter->hp_most;
@@ -104,9 +104,14 @@ void BattleAccessoryAtStart(u8 member)
  */
 static void surer_critical(Fighter *fighter)
 {
-    enum { WEAPON_FIRST = 0x3D, WEAPON_SECOND = 0x42, EVERY_OTHER = 50 };
+    enum { WEAPON_FIRST = 0x3D, WEAPON_SECOND = 0x42, EVERY_OTHER = 50, MORE_OFTEN = 20, MOST = 95 };
 
-    if (fighter->accessory == ACCESSORY_SURER_CRITICAL
+    if (fighter->accessory == ACCESSORY_CRITICAL || fighter->accessory == ACCESSORY_CRITICAL_AND_ANSWERS) {
+        unsigned chance = fighter->gear.critical_chance + MORE_OFTEN;
+
+        fighter->gear.critical_chance = (u8)(chance < MOST ? chance : MOST);
+    }
+    if ((fighter->accessory == ACCESSORY_SURER_CRITICAL || fighter->accessory == ACCESSORY_CHAMPION)
         && (fighter->weapon == WEAPON_FIRST || fighter->weapon == WEAPON_SECOND)) {
         fighter->gear.critical_chance = EVERY_OTHER;
     }
@@ -149,9 +154,12 @@ void BattleEquipmentEffects(void)
             continue;
         }
         surer_critical(fighter);
-        armour = &armour_records[fighter->armour - FIRST_ARMOUR];
-        helmet = &armour_records[fighter->helmet - FIRST_ARMOUR];
+        armour = &armour_records[item_record(fighter->armour)];
+        helmet = &armour_records[item_record(fighter->helmet)];
         set_bits(fighter, armour->field, armour->bits);
         set_bits(fighter, helmet->field, helmet->bits);
+        if (fighter->helmet == HELMET_FASTER) {
+            fighter->gear_states[0] |= STATE_HASTE;
+        }
     }
 }

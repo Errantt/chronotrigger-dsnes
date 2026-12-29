@@ -136,9 +136,9 @@ void BattleListTripleTechs(u8 member)
  * WHAT IT DOES: Lowers what a technique costs for one who wears something that saves magic points: to a half or a
  * quarter, each halving rounded up.
  */
-u8 BattleSaveMp(u8 accessory, u8 cost)
+u8 BattleSaveMp(u16 accessory, u8 cost)
 {
-    if (accessory == ACCESSORY_HALF_COST || accessory == ACCESSORY_QUARTER_COST) {
+    if (accessory == ACCESSORY_CHAMPION || accessory == ACCESSORY_HALF_COST || accessory == ACCESSORY_QUARTER_COST) {
         cost = (u8)((cost + 1) / 2);
     }
     if (accessory == ACCESSORY_QUARTER_COST) {

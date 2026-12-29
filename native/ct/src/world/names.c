@@ -14,7 +14,7 @@ bool FullNamesThere(void)
 
 bool NarrowLettersThere(void) { return narrow_letters != NULL && FullNamesThere(); }
 
-Bytes FullName(NameOf of, u8 number)
+Bytes FullName(NameOf of, u16 number)
 {
     static const BlockSet *const all[] = {
         [NAME_OF_ITEM] = &item_full_names, [NAME_OF_TECHNIQUE] = &technique_full_names,
@@ -31,7 +31,7 @@ Bytes FullName(NameOf of, u8 number)
     return name;
 }
 
-Bytes CartridgeName(NameOf of, u8 number)
+Bytes CartridgeName(NameOf of, u16 number)
 {
     const u8 *row = of == NAME_OF_ITEM ? item_names[number] : of == NAME_OF_ENEMY ? enemy_names[number]
                                                                                    : technique_names[number];
@@ -77,7 +77,7 @@ static unsigned apostrophes_less(Bytes name)
     return NarrowLettersThere() ? less_in(name, APOSTROPHE, NAME_APOSTROPHE_LESS) : 0;
 }
 
-Bytes NameThatFits(NameOf of, u8 number, unsigned room)
+Bytes NameThatFits(NameOf of, u16 number, unsigned room)
 {
     Bytes name = FullName(of, number);
 

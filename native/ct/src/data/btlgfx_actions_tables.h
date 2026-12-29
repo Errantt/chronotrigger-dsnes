@@ -23,12 +23,22 @@ _Static_assert(sizeof(ActionArt) == 12, "as the converter writes it");
 
 /* The three looks of a blow with a weapon, and the characters' three scripts for them. */
 typedef enum BlowLook { BLOW_FROM_AFAR, BLOW_NEAR, BLOW_CRITICAL, BLOW_LOOKS } BlowLook;
-enum { WEAPON_LOOKS = 95, PARTY_TECHNIQUE_LOOKS = 128, ITEM_LOOKS = 32, FIRST_ITEM_LOOK = 0xBC,
+enum { OLD_WEAPON_LOOKS = 95, WEAPON_LOOKS = OLD_WEAPON_LOOKS + 11, PARTY_TECHNIQUE_LOOKS = 128, OLD_ITEM_LOOKS = 32,
+       ITEM_LOOKS = OLD_ITEM_LOOKS + 13, FIRST_ITEM_LOOK = 0xBC, FIRST_NEW_LOOK = 256, FIRST_NEW_ITEM_LOOK = 287,
        ENEMY_ATTACK_LOOKS = 256, ENEMY_TECHNIQUE_LOOKS = 256 };
-extern const ActionArt (*weapon_looks)[BLOW_LOOKS];     /* by weapon */
+/* The looks of the DS version's own weapons and items stand behind the others. */
+static inline u16 weapon_look(u16 weapon)
+{
+    return weapon < FIRST_NEW_LOOK ? weapon : OLD_WEAPON_LOOKS + weapon - FIRST_NEW_LOOK;
+}
+static inline u16 item_look(u16 item)
+{
+    return item < FIRST_NEW_LOOK ? item - FIRST_ITEM_LOOK : OLD_ITEM_LOOKS + item - FIRST_NEW_ITEM_LOOK;
+}
+extern const ActionArt (*weapon_looks)[BLOW_LOOKS];     /* by weapon_look */
 extern const u8 (*character_attack_scripts)[7];         /* by BlowLook and character */
 extern const ActionArt *party_technique_looks;
-extern const ActionArt *item_looks;                     /* by the item's number less FIRST_ITEM_LOOK */
+extern const ActionArt *item_looks;                     /* by item_look */
 extern const ActionArt (*enemy_attack_looks)[2];        /* by the enemy's kind: its first attack and its second */
 extern const ActionArt *enemy_technique_looks;
 extern const u8 (*weapon_sounds)[2];                    /* the two sounds of each, SOUND_NO_EFFECT for none */

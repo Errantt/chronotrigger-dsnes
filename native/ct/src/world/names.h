@@ -14,11 +14,11 @@ bool FullNamesThere(void);
 /* Whether the names, and with them the menus' words and numbers, are in narrow letters after the menus' own instead of the
    dialogues' (narrow_letters in data/text_tables.h). The menus and the battle are then laid out for those. */
 bool NarrowLettersThere(void);
-Bytes FullName(NameOf of, u8 number);           /* without a picture or sign before it, and without its end */
-Bytes CartridgeName(NameOf of, u8 number);      /* the same of the name in its row of 11 letters */
+Bytes FullName(NameOf of, u16 number);           /* without a picture or sign before it, and without its end */
+Bytes CartridgeName(NameOf of, u16 number);      /* the same of the name in its row of 11 letters */
 unsigned NameDots(Bytes name);                  /* how wide it is */
 /* The full name, or the cartridge's where that is wider than `room` dots even with narrower gaps between its words. */
-Bytes NameThatFits(NameOf of, u8 number, unsigned room);
+Bytes NameThatFits(NameOf of, u16 number, unsigned room);
 
 /* A name as it is drawn: TEXT_FIRST_ROW of world/text.h is not in it. A gap may lose up to NAME_GAP_LESS dots for the name
    to fit into the room, and in narrow letters, where that is not enough, an apostrophe NAME_APOSTROPHE_LESS. */

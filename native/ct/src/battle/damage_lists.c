@@ -80,6 +80,7 @@ void BattleDamageTarget(Attack *attack, u32 strength, u32 spread, u32 defence)
     attack->does_good = false;
     BattleAddedEffects(attack);
     lessen_by_barrier(attack);
+    BattleNewGearEffects(attack);
     if (attack->points > MOST_DAMAGE) {
         attack->points = MOST_DAMAGE;
     }

@@ -170,12 +170,15 @@ Flow MenuItemsChooseFirst(void)
     return flow_done();
 }
 
-static void swap(u8 *one, u8 *other)
+static void swap(unsigned one, unsigned other)     /* two places of the bag */
 {
-    u8 kept = *one;
+    u16 item = game.bag_items[one];
+    u8 count = game.bag_counts[one];
 
-    *one = *other;
-    *other = kept;
+    game.bag_items[one] = game.bag_items[other];
+    game.bag_counts[one] = game.bag_counts[other];
+    game.bag_items[other] = item;
+    game.bag_counts[other] = count;
 }
 
 static void back_to_first(void)
@@ -206,15 +209,14 @@ Flow MenuItemsChooseSecond(void)
             MenuCursorSound();
             item_chosen = game.bag_items[first_place];
             if (item_place != first_place) {
-                swap(&game.bag_items[first_place], &game.bag_items[item_place]);
-                swap(&game.bag_counts[first_place], &game.bag_counts[item_place]);
+                swap(first_place, item_place);
                 MenuItemListDraw();
                 back_to_first();
                 return flow_done();
             }
             if (!item_usable_here(item_chosen)) {
                 back_to_first();
-                if (item_chosen != 0 && item_chosen < FIRST_USED_ITEM) {
+                if (item_chosen != 0 && !item_is_no_gear(item_chosen)) {
                     scroll_bar_off = true;
                     menu_step = SHOW_FACTS;
                     MenuItemFacts();
@@ -262,7 +264,7 @@ typedef struct Sorting { u8 counts[ITEMS]; unsigned place; } Sorting;
 static void put_back(Sorting *bag, unsigned item)
 {
     if (bag->counts[item] != 0) {
-        game.bag_items[bag->place] = (u8)item;
+        game.bag_items[bag->place] = (u16)item;
         game.bag_counts[bag->place] = bag->counts[item];
         bag->place++;
     }
@@ -279,10 +281,8 @@ static bool is_key(unsigned item)
  */
 static void MenuSortOneClass(Sorting *bag, ItemClass class)
 {
-    static const u8 ends[] = { FIRST_ARMOUR, FIRST_HELMET, FIRST_ACCESSORY, FIRST_USED_ITEM, ITEMS };
-
-    for (unsigned item = class == CLASS_WEAPON ? 0 : ends[class - 1]; item < ends[class]; item++) {
-        if (!is_key(item)) {
+    for (unsigned item = 0; item < ITEMS; item++) {
+        if (MenuItemClass((u16)item) == class && !is_key(item)) {
             put_back(bag, item);
         }
     }
@@ -298,7 +298,7 @@ static void MenuSortBag(void)
     Sorting bag = { .place = 0 };
 
     for (unsigned place = 0; place < BAG_PLACES; place++) {
-        u8 item = game.bag_items[place];
+        u16 item = game.bag_items[place];
 
         if (item != 0 && item < ITEMS) {
             unsigned count = (unsigned)bag.counts[item] + game.bag_counts[place];

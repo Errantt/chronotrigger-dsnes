@@ -3,9 +3,9 @@
 
 #include "battle/battle_party.h"
 
-bool item_for_battle(u8 item)
+bool item_for_battle(u16 item)
 {
-    return item >= FIRST_USED_ITEM && item < ITEMS && (item_facts[item].flags & ITEM_FOR_BATTLE);
+    return item < ITEMS && item_is_no_gear(item) && (item_facts[item].flags & ITEM_FOR_BATTLE);
 }
 
 /*
@@ -14,9 +14,9 @@ bool item_for_battle(u8 item)
  * WHAT IT DOES: Makes the entry of an item that can be used in battle: how it chooses its target, and how many there
  * are.
  */
-BattleItem battle_item_of(u8 item, u8 count)
+BattleItem battle_item_of(u16 item, u8 count)
 {
-    return (BattleItem){ .item = item, .reach = item_uses[item - FIRST_USED_ITEM].reach, .count = count };
+    return (BattleItem){ .item = item, .reach = item_uses[item_record(item)].reach, .count = count };
 }
 
 /*
@@ -34,7 +34,7 @@ void BattleListItems(void)
 
     memset(battle_items, 0, sizeof battle_items);
     for (place = 0; place < BAG_PLACES; place++) {
-        u8 item = game.bag_items[place];
+        u16 item = game.bag_items[place];
 
         if (item == 0) {
             entry++;
@@ -45,7 +45,7 @@ void BattleListItems(void)
 }
 
 /* The mark, in BattleItem.users, of the member who can use a weapon: the first character of those it is made for. */
-static u8 weapon_user(u8 weapon)
+static u8 weapon_user(u16 weapon)
 {
     unsigned character;
 
@@ -69,7 +69,7 @@ void BattleListWeapons(void)
 
     memset(party_weapons, 0, sizeof party_weapons);
     for (member = 0; member < MEMBERS; member++) {
-        u8 weapon = fighters[member].weapon;
+        u16 weapon = fighters[member].weapon;
 
         if (weapon != 0) {
             party_weapons[member] = (BattleItem){

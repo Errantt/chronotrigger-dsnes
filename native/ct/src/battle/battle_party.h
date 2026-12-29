@@ -34,11 +34,11 @@ void BattleListSingleTechs(u8 member);  /* technique_menu */
 void BattleListDoubleTechs(u8 member);
 void BattleListTripleTechs(u8 member);
 void BattleListItems(void);             /* battle_items, from the bag */
-bool item_for_battle(u8 item);          /* it can be used in a battle, and so has its place in battle_items */
-BattleItem battle_item_of(u8 item, u8 count);   /* the entry of such an item */
+bool item_for_battle(u16 item);         /* it can be used in a battle, and so has its place in battle_items */
+BattleItem battle_item_of(u16 item, u8 count);   /* the entry of such an item */
 void BattleListWeapons(void);           /* party_weapons */
 /* The magic points a technique costs one who wears `accessory`. */
-u8 BattleSaveMp(u8 accessory, u8 cost);
+u8 BattleSaveMp(u16 accessory, u8 cost);
 void BattlePayMp(u8 character, u8 cost);        /* so lowered, off the points of one who has them */
 
 /* ---- the members' turns ---- */
@@ -87,7 +87,7 @@ void BattleSetUpFixedOrders(void);
 enum { SPOILS_BY_CHANCE = 3, SPOILS_ITEMS = 2 * SPOILS_BY_CHANCE };
 typedef struct Spoils {
     u32 experience, money, technique_points;
-    u8 items[SPOILS_ITEMS];             /* no item twice in either half: first what was dropped by chance, then what is
+    u16 items[SPOILS_ITEMS];            /* no item twice in either half: first what was dropped by chance, then what is
                                            always left; 0 none */
     bool tells_experience, tells_points;        /* somebody had use for them */
 } Spoils;
@@ -109,7 +109,7 @@ typedef struct SharedNews { u8 techniques[TECHNIQUE_GROUPS * 3]; u8 count; } Sha
 extern SharedNews pair_news, triple_news;
 Flow BattleTellSpoils(void);
 
-void BattleWinItem(u8 item);            /* item_won.c: turn_actor has stolen it: items_won, or the bag */
+void BattleWinItem(u16 item);           /* item_won.c: turn_actor has stolen it: items_won, or the bag */
 /* What a member has won and the display has not yet put into battle_items goes there. */
 void BattleListWonItem(u8 member);
 

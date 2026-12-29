@@ -49,7 +49,7 @@ u8 BattleGfxScriptSoundAtPoint(unsigned part, const u8 *command)
  */
 static u8 play_weapon(unsigned which)
 {
-    BattleGfxPlaySound(weapon_sounds[action_show.weapon][which], sound_place(figure_mover(action_show.actor)->x));
+    BattleGfxPlaySound(weapon_sounds[weapon_look(action_show.weapon)][which], sound_place(figure_mover(action_show.actor)->x));
     script.run_on = true;
     return 1;
 }

@@ -247,6 +247,9 @@ static void run_effect(Attack *attack, u8 number)
     case EFFECT_LAST_FIGURE:
         attack->points = attack->points * (actor->hp % 10) / effect->over;
         break;
+    case EFFECT_LAST_MAGIC_FIGURE:
+        attack->points = attack->points * (actor->mp % 10) / effect->over;
+        break;
     case EFFECT_FELLS_ATTACKER:
         actor->hp = 0;
         break;
@@ -281,6 +284,34 @@ void BattleAddedEffects(Attack *attack)
     run_effect(attack, attack->effect);
     if (attack->step.weapon_effect_too) {
         run_effect(attack, fighters[attack->actor].gear.weapon_effect);
+    }
+}
+
+/*
+ * What the DS version's own pieces of gear do to the damage, behind everything else: more of it with a crown, always
+ * the same with a bow, and by chance all but one hit point with an accessory. The last two go with the blows that a
+ * weapon's effect goes with.
+ */
+void BattleNewGearEffects(Attack *attack)
+{
+    enum { MORE = 125, HUNDRED = 100, BOW_DAMAGE = 777, CHANCE = 10, KIND_KEEPS_LIFE = 0x03 };
+    const Fighter *actor = &fighters[attack->actor], *target = &fighters[attack->target];
+
+    if (!is_member(attack->actor)) {
+        return;
+    }
+    if (actor->helmet == HELMET_MORE_DAMAGE) {
+        attack->points = attack->points * MORE / HUNDRED;
+    }
+    if (!attack->step.weapon_effect_too) {
+        return;
+    }
+    if (actor->weapon == WEAPON_SAME_DAMAGE) {
+        attack->points = BOW_DAMAGE;
+    }
+    if (actor->accessory == ACCESSORY_LEAVES_ONE && !(target->enemy_kind & KIND_KEEPS_LIFE) && target->hp != 0
+        && BattleRandomBetween(HUNDRED, 0) <= CHANCE) {
+        attack->points = target->hp - 1u;
     }
 }
 

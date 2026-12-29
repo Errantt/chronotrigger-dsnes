@@ -7,12 +7,15 @@ enum {
 };
 enum { SOUND_MONEY = 0x55, SOUND_PUT_ON = 0xB5 };
 
-u8 shop_ware, shop_ware_owned, shop_row_shown;
+u16 shop_ware;
+u8 shop_ware_owned, shop_row_shown;
 
 /* One of the two lists. */
 typedef struct ShopList {
     u8 *cursor, *scroll;                /* the hand's row, and the first row in sight */
-    const u8 *length, *items, *owned;
+    const u8 *length;
+    const u16 *items;
+    const u8 *owned;
     void (*write)(void);
     void (*write_row)(MenuPlace at, u8 row);
 } ShopList;
@@ -419,7 +422,7 @@ Flow ShopWornStep(void)
 /* What was tried on goes on, and what was worn into the bag. */
 static void put_on(void)
 {
-    u8 item = *worn_item(&member_copy, (ItemClass)equipment_place);
+    u16 item = *worn_item(&member_copy, (ItemClass)equipment_place);
 
     MenuPutOn(&game.characters[member_shown], (ItemClass)equipment_place, item);
     MenuSoundPlay(SOUND_PUT_ON);

@@ -33,7 +33,7 @@ static void mark_who_takes_part(u8 member, bool marked[MEMBERS])
 }
 
 /* What the display is told of an action: who does it, what it is, and on whom of turn_targets. */
-static void order_picture(u8 actor, ActionKind kind, u8 number)
+static void order_picture(u8 actor, ActionKind kind, u16 number)
 {
     battle_action = (BattleAction){
         .actor = actor, .kind = kind, .number = number, .partners = { FIGHTER_NONE, FIGHTER_NONE },
@@ -79,7 +79,7 @@ static Flow use_item(u8 member)
     switch (step->at) {
     case START:
         turn_kind = ACTION_ITEM;
-        turn_action = order->number - FIRST_USED_ITEM;
+        turn_action = (u8)item_record(order->number);
         turn_targets = target_alone(order->target);
         chosen_target = order->target;
         action_failed = false;
@@ -92,7 +92,7 @@ static Flow use_item(u8 member)
         if (action_failed) {
             break;
         }
-        order_picture(turn_actor, ACTION_ITEM, turn_action + FIRST_USED_ITEM);
+        order_picture(turn_actor, ACTION_ITEM, used_item(turn_action));
         item_effect();
         step->at = SHOWS;
         // fall through
@@ -154,7 +154,7 @@ static Flow use_technique(u8 member)
     switch (step->at) {
     case START:
         turn_kind = ACTION_TECHNIQUE;
-        turn_action = order->number;
+        turn_action = (u8)order->number;
         turn_targets = target_alone(order->target);
         chosen_target = order->target;
         action_failed = false;

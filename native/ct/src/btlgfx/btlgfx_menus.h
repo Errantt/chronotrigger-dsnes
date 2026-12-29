@@ -60,8 +60,8 @@ void BattleGfxClearWindowLayer(void);               /* command_window.c: the pan
 
 /* Full names (battle_names.c; not in the original), where FullNamesThere(): a line of a page has one from `column` on,
    which is the same for all of the page. One wider than `room` dots is written as the cartridge has it. */
-void battle_name_put(WindowPage page, unsigned line, unsigned column, NameOf of, u8 number, unsigned room, u8 colour);
-void battle_name_put_at(WindowPage page, unsigned line, unsigned dot, NameOf of, u8 number, unsigned room, u8 colour);
+void battle_name_put(WindowPage page, unsigned line, unsigned column, NameOf of, u16 number, unsigned room, u8 colour);
+void battle_name_put_at(WindowPage page, unsigned line, unsigned dot, NameOf of, u16 number, unsigned room, u8 colour);
 void battle_names_clear(WindowPage page);           /* with the page itself: window_page_clear */
 void battle_names_show(WindowPage page);            /* BattleGfxShowWindowText's part */
 

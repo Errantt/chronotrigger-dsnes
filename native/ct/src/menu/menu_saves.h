@@ -56,4 +56,8 @@ Flow MenuFileStep(void);
 Flow MenuFileFinishedStep(void);
 Flow MenuFileDeleteStep(void);
 
+/* save_old.c: a game as version 1 of the files has it, as one of today. */
+enum { OLD_GAME_BYTES = 1812 };
+void saved_game_from_old(Game *to, const void *bytes);
+
 #endif

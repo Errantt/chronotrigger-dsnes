@@ -9,12 +9,13 @@ Character member_copy;
 u8 member_shown, member_row;
 u8 member_name[NAME_LETTERS];
 bool member_is_waiting;
-u8 wearable_items[BAG_PLACES], wearable_counts[BAG_PLACES];
+u16 wearable_items[BAG_PLACES];
+u8 wearable_counts[BAG_PLACES];
 u8 wearable_count, wearable_scroll;
 
 /* ---- the bag ---- */
 
-static bool stands_for_nothing(u8 item)
+static bool stands_for_nothing(u16 item)
 {
     for (ItemClass class = CLASS_WEAPON; class < WORN_PLACES; class++) {
         if (item == nothing_worn(class)) {
@@ -28,7 +29,7 @@ static bool stands_for_nothing(u8 item)
  * @routine C2:87FA MenuBagFind
  * WHAT IT DOES: Finds an item in the bag. A place without a count does not count.
  */
-int MenuBagFind(u8 item)
+int MenuBagFind(u16 item)
 {
     for (int place = 0; place < BAG_PLACES; place++) {
         if (game.bag_items[place] == item && game.bag_counts[place] != 0) {
@@ -45,7 +46,7 @@ int MenuBagFind(u8 item)
  * HOW: A kind that is there already gets the count added, never above 99; a new one takes the first free place. The bag
  * has more places than there are kinds of things.
  */
-void MenuBagAdd(u8 item, u8 pieces)
+void MenuBagAdd(u16 item, u8 pieces)
 {
     int place = MenuBagFind(item);
     unsigned count;
@@ -71,7 +72,7 @@ void MenuBagAdd(u8 item, u8 pieces)
  * WHAT IT DOES: Takes things of one kind out of the bag. The last one leaves its place free. When there are not so many
  * nothing changes.
  */
-void MenuBagTake(u8 item, u8 pieces)
+void MenuBagTake(u16 item, u8 pieces)
 {
     int place = item != 0 ? MenuBagFind(item) : NOT_IN_BAG;
 
@@ -88,9 +89,9 @@ void MenuBagTake(u8 item, u8 pieces)
  * Something worn goes on, and what was there goes back into the bag: the equipment screen (put_on in C2:9CA5
  * MenuEquipChooseItem), the shops and the field (C2:8D8F MenuEquipForField) all do it so.
  */
-void MenuPutOn(Character *who, ItemClass place, u8 item)
+void MenuPutOn(Character *who, ItemClass place, u16 item)
 {
-    u8 *worn = worn_item(who, place);
+    u16 *worn = worn_item(who, place);
 
     MenuBagAdd(*worn, 1);
     *worn = item;
@@ -103,8 +104,12 @@ void MenuPutOn(Character *who, ItemClass place, u8 item)
  * @routine C2:8881 MenuItemClass
  * WHAT IT DOES: Tells what class an item belongs to: weapons, armour, helmets, accessories, and the rest.
  */
-ItemClass MenuItemClass(u8 item)
+ItemClass MenuItemClass(u16 item)
 {
+    if (item >= FIRST_NEW_ITEM) {
+        return item < NEW_ARMOUR ? CLASS_WEAPON : item < NEW_HELMET ? CLASS_ARMOUR
+             : item < NEW_ACCESSORY ? CLASS_HELMET : item < NEW_USED_ITEM ? CLASS_ACCESSORY : CLASS_OTHER;
+    }
     return item < FIRST_ARMOUR ? CLASS_WEAPON : item < FIRST_HELMET ? CLASS_ARMOUR
          : item < FIRST_ACCESSORY ? CLASS_HELMET : item < FIRST_USED_ITEM ? CLASS_ACCESSORY : CLASS_OTHER;
 }
@@ -114,7 +119,7 @@ ItemClass MenuItemClass(u8 item)
  * WHAT IT DOES: Counts for the shop how many of the characters that it shows wear an item, and marks them in
  * shop_member_wears.
  */
-u8 MenuCountWearers(u8 item)
+u8 MenuCountWearers(u16 item)
 {
     ItemClass class = MenuItemClass(item);
     u8 wearers = 0;
@@ -129,12 +134,15 @@ u8 MenuCountWearers(u8 item)
 
 /* ---- the list of what can be worn ---- */
 
-static void swap(u8 *one, u8 *other)
+static void swap(unsigned one, unsigned other)
 {
-    u8 kept = *one;
+    u16 item = wearable_items[one];
+    u8 count = wearable_counts[one];
 
-    *one = *other;
-    *other = kept;
+    wearable_items[one] = wearable_items[other];
+    wearable_counts[one] = wearable_counts[other];
+    wearable_items[other] = item;
+    wearable_counts[other] = count;
 }
 
 /*
@@ -148,8 +156,7 @@ static void sort_by_strength(void)
             u8 strength = item_facts[wearable_items[n]].strength;
 
             if (strength != 0 && strength >= item_facts[wearable_items[first]].strength) {
-                swap(&wearable_items[first], &wearable_items[n]);
-                swap(&wearable_counts[first], &wearable_counts[n]);
+                swap(first, n);
             }
         }
     }
@@ -165,7 +172,7 @@ void MenuListEquipment(void)
     memset(wearable_counts, 0, sizeof wearable_counts);
     wearable_count = 0;
     for (unsigned place = 0; place < BAG_PLACES; place++) {
-        u8 item = game.bag_items[place];
+        u16 item = game.bag_items[place];
 
         if (item != 0 && MenuItemClass(item) == equipment_place && MenuCanWear(item)) {
             wearable_items[wearable_count] = item;

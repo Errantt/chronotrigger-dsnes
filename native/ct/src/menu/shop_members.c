@@ -288,7 +288,7 @@ void ShopTryOn(void)
  * WHAT IT DOES: Works out what the member is worth with what the copy wears, and shows which values get better or
  * worse. `item` is explained at the foot.
  */
-void ShopShowChange(u8 item)
+void ShopShowChange(u16 item)
 {
     enum { SAME = 0, BETTER = 2 * LOOK_FIRST_PALETTE, WORSE = 7 * LOOK_FIRST_PALETTE };
     const Abilities now = member_copy.with_gear;

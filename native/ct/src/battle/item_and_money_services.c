@@ -1,7 +1,7 @@
 /* item_and_money_services.c: the party's bag and money, for the whole game. */
 #include "battle/battle.h"
 
-unsigned bag_place_of(u8 item)
+unsigned bag_place_of(u16 item)
 {
     unsigned place;
 
@@ -14,7 +14,7 @@ unsigned bag_place_of(u8 item)
  * @routine C1:CFE9 BattleHasItem
  * WHAT IT DOES: Says whether an item is in the bag.
  */
-bool BattleHasItem(u8 item)
+bool BattleHasItem(u16 item)
 {
     return item != 0 && bag_place_of(item) < BAG_PLACES;
 }
@@ -23,7 +23,7 @@ bool BattleHasItem(u8 item)
  * @routine C1:D005 BattleAddItem
  * WHAT IT DOES: Puts one of an item into the bag: one more where it is already, else into the first empty place.
  */
-u8 BattleAddItem(u8 item)
+u8 BattleAddItem(u16 item)
 {
     unsigned place;
 
@@ -50,7 +50,7 @@ u8 BattleAddItem(u8 item)
  * @routine C1:D056 BattleTakeItem
  * WHAT IT DOES: Takes one of an item out of the bag, and with the last one its place.
  */
-bool BattleTakeItem(u8 item)
+bool BattleTakeItem(u16 item)
 {
     unsigned place;
 

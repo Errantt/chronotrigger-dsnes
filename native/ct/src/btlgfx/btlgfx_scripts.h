@@ -79,7 +79,7 @@ typedef struct ActionShow {
     Point start_places[3];              /* where the actor and the helpers stood ($7E99AF) */
     u8 attack_reach;                    /* 1: he can walk up to the target; 0: he strikes from where he stands
                                            ($7E9930) */
-    u8 weapon;                          /* the attacker's ($7EA4E7) */
+    u16 weapon;                         /* the attacker's ($7EA4E7) */
 
     /* The six points the screen's effects go by, each kept on whom it is tied to. */
     Point points[ACTION_POINTS];        /* $7E5DA0 */

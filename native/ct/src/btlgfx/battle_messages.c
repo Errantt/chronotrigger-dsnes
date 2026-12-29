@@ -50,7 +50,7 @@ void BattleGfxClearMessage(void)
  * @routine CD:025E BattleGfxPrepareMessage
  * WHAT IT DOES: Writes a text into the band's tiles, the whole of it. The band is as high as its lines are.
  */
-static void BattleGfxPrepareMessage(const BlockSet *texts, u8 number, const u32 inserts[TEXT_INSERTS], u8 item)
+static void BattleGfxPrepareMessage(const BlockSet *texts, u8 number, const u32 inserts[TEXT_INSERTS], u16 item)
 {
     enum { WHOLE_LINE = 64 };
 

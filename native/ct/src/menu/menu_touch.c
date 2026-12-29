@@ -84,7 +84,7 @@ typedef enum GroupName {
 typedef struct PlaceGroup {
     u8 first[2], count[2];              /* in English and in Japanese, as the next two */
     u8 before[2], wide[2];
-    u8 above, high;
+    u16 above, high;
     bool shows_first;                   /* the first touch only leads the hand there */
     const u8 *top;
 } PlaceGroup;
