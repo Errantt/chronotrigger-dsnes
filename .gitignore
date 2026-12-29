@@ -10,3 +10,12 @@ references/
 *.SFC
 *.SMC
 
+
+# nothing of the games or of their text
+*.dat
+*.str
+*.sav
+*.nds
+*.ppm
+official-script/tables/
+official-script/extracted/

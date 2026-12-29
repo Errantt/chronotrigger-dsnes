@@ -66,5 +66,7 @@ messages, chests, chapters, eras, settings and the menus' small labels. Notes:
 - The battle commands stay as on the SNES (Att., Comb, in its letters): the full words run into the hand of the next window.
 - The bad ending has the DS version's words in the SNES scene's letters, with a comma made for it (`bad_ending`).
 - The Escape screen has the narrow letters, and its quick save the same chapter and era names as the save screen.
-- Still SNES: "Erase old save?" (the official "Overwrite" is wider than the box), Use/Move, and what the DS version does not have: Stereo, Save Skill/Item Cursor?, Battle Gauge Speed, "Who'll you replace?", "Can't do that!".
+- Still SNES because the official words are too wide: "Erase old save?", "Can't do that!". Because the DS version has no real match: Stereo,
+  Save Skill/Item Cursor?, Battle Gauge Speed, "Who'll you replace?". Left as they were though it has something like them: the buttons' names
+  in the control settings, Standard, Use/Move, and the short stat names.
 - Not looked at: the touch controls' texts and the credits.
