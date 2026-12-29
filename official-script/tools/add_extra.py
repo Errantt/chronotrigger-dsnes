@@ -19,6 +19,15 @@ from extra.worlds import Worlds
 from extra.places import Places, OLD, PLACES
 
 
+UNKNOWN, MIDDLE_AGES, PREHISTORY = 0, 2, 4       # of the names of eras; the first is question marks
+MIDDLE_AGES_TOO = {536, 537, 538, 539, 577, 581, 582, 585, 586, 589, 652, 654, 668, *range(556, 576)}
+
+
+def era_of(place):
+    """The era on the screens for saving. The Lost Sanctum is in two; what lies behind the vortexes, and Time's Eclipse, in none."""
+    return MIDDLE_AGES if place in MIDDLE_AGES_TOO else PREHISTORY if 532 <= place < 588 or place == 653 else UNKNOWN
+
+
 def main():
     if len(sys.argv) != 4: sys.exit(__doc__)
     dump, original, target = sys.argv[1:4]
@@ -35,7 +44,8 @@ def main():
     new = PLACES - OLD
     game.change("side_set_of_place", game.data("side_set_of_place", 0) + b"\xFF\xFF" * new, 0)
     game.change_blocks("place_rooms", game.blocks("place_rooms", 0) + [b""] * new, 0)
-    for name in ("pause_place_eras", "menu_place_eras"): game.change(name, game.data(name, 0) + b"\xFF" * new, 0)
+    for name in ("pause_place_eras", "menu_place_eras"):
+        old = game.data(name, 0); game.change(name, old + bytes(era_of(place) for place in range(len(old), len(old) + new)), 0)
     for s in game.sections:
         if s[1] in ("place_records", "place_layouts", "place_colours", "place_moving_colours", "ground_sheet_sets"): print(" ", s[1], s[2], s[3])
     Path(target).write_bytes(game.to_bytes()); print("written:", target)

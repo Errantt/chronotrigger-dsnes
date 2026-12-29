@@ -7,6 +7,7 @@ from extra.places import PLACES
 STEP, EXIT, RECORD, PART, PICTURE, PICTURE_STEP = "<BBHii", "<4BH4B", "<22B3H", "<bb??H", "<HH", "<BBHH"
 STORED, UNPACKED, LAST = 0x0400, 0x7F, 0x52
 NAMES = (91, 92)
+IN_DS_DEPTH, MAP_DEPTH = 0x80, 0xA0     # the vortex would lie behind the ground otherwise
 OLD_ROUTINES = 0x6400                   # from here on the DS version's routines are this much nearer to the front
 NEARER = 0xAC
 # its pictures of the vortex, and the ones they are here: behind the era map's; tiles behind the long names' (world_map.h)
@@ -71,6 +72,7 @@ class Worlds:
                 if world_script.COMMANDS[data[0]][0] == "SetPlace" and tuple(data[1:5]) == SIGN_BELOW[0]: data[1:5] = bytes(SIGN_BELOW[1])
                 if world_script.COMMANDS[data[0]][0] == "SetPicture" and data[1] in VORTEX_PICTURES:
                     data[1] = FIRST_PICTURE + VORTEX_PICTURES.index(data[1])
+                if world_script.COMMANDS[data[0]][0] == "Depth" and data[1] == IN_DS_DEPTH: data[1] = MAP_DEPTH
                 return bytes(data)
             script = Script(get, UNPACKED, number, world); script.copies = []
             script.follow(scene); script.follow(way)
