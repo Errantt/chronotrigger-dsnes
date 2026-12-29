@@ -58,6 +58,11 @@ An arrow under the right thumb is there while the text waits to be read. It goes
 An answer is touched itself: the hand goes to the one the finger is on, and it is taken when the finger is lifted there.
 One that slides off takes none. Move puts the window to its other place, where the game lets it be put.
 
+Where the original lets the party walk on under a text, the stick stays, and Run goes on as it was. Then a tap on the
+stick's side goes on with the text when the finger is lifted, and a thumb that steers does not. The waiting stick stands
+over a window at the foot where the picture leaves it no room beside. The prison's bridge needs this: the Chancellor, who
+lies in its gap, speaks at each step on him, so the party has to walk on while he does.
+
 ## On the world
 
 The stick has the four directions that the game has there. A place underfoot has the door over it, and Enter is under the
