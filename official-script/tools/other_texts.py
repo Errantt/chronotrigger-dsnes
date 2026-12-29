@@ -3,12 +3,12 @@
 What it has no words for, or words that need more room, stays as it is and is listed by `add_texts`.
 """
 import re, struct
-from snes_rows import OFFICIAL_ITEM, SNES_ITEM, middle_of, spots_of
+from snes_rows import middle_of, spots_of
 
 SPACE, THIN = 0xEF, 0xF5                      # F5 has no letter in the SNES font: a gap of 2 dots, for lines a little too long
 NAMES = {"NAME_CRO": 0x13, "NAME_MAR": 0x14, "NAME_LUC": 0x15, "NAME_ROB": 0x16, "NAME_FRO": 0x17, "NAME_AYL": 0x18, "NAME_MAG": 0x19}
 NAME_DOTS, LINE_DOTS, MENU_DOTS, PLACE_DOTS, TITLE_DOTS = 36, 240, 211, 128, 128      # 211: the longest help of the SNES game
-EMPTY = b"\0"
+EMPTY, CENTRED = b"\0", b"\x10"         # CENTRED: patch_script.py
 RACE_RECORDER = 0xDD
 MODE_DOTS = 188
 STORY_NAME = 24                               # letters, PAUSE_STORY_NAME
@@ -214,15 +214,10 @@ def two_lines(t, text, room=LINE_DOTS):
 
 
 def chests(t, codes):
-    """An item, money, nothing: on the window's second line, around the middle of the SNES words."""
-    old = t.game.blocks("chest_texts")
+    """An item, money, nothing: on the window's second line, in the middle, as the DS version has them."""
     s = t.read("system")
-    def of(n, line, value, dots):
+    def of(line, value):
         text = s[line].split("\\", 1)[1]
         a, b = (re.split(r"<\w+>", text) + [""])[:2]
-        a, b = (b"".join(bytes([SPACE]) if c == " " else bytes([codes[c]]) for c in x) for x in (a, b))
-        inserts = lambda x: t.dots(x) + sum(SNES_ITEM if c == 0x1F else 28 if c == 0x0E else 0 for c in x)
-        words = t.game.blocks("text_common_words")
-        middle = middle_of(spots_of(old[n], words, inserts)[0][1])
-        return b"\5" + t.gap(middle - (t.dots(a) + dots + t.dots(b)) / 2) + a + value + b + EMPTY
-    t.game.change_blocks("chest_texts", [of(0, 9, b"\x1f", OFFICIAL_ITEM), of(1, 11, b"\x0e", 28), of(2, 10, b"", 0)])
+        return b"\5" + CENTRED + codes_of(codes, a) + value + codes_of(codes, b) + EMPTY
+    t.game.change_blocks("chest_texts", [of(9, b"\x1f"), of(11, b"\x0e"), of(10, b"")])

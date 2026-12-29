@@ -29,6 +29,7 @@ for l in range(26):
                 if rows > 3: bad += 1; out.append("   TOO MANY LINES")
                 x = 8 if c & 1 else 20; row = "" if c & 1 else "  "
             elif c >= 0xA0: x += W[c]; row += CH[c]
+            elif c == 16: row += "[middle]"
             elif c in WHO: x += 40; row += WHO[c]
             elif 13 <= c <= 15: x += 28; row += "123"
             else: raise SystemExit(f"code {c} in {l} {i}")

@@ -14,8 +14,8 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "native/ct/tools"))
 from convert.field_scripts import SET_TEXT, commands_of
 from gamedat import GameDat
 from dsmsg import DsTexts
-from snes_rows import OFFICIAL_ITEM, SNES_ITEM, middle_of, spots_of
-from hand_fixes import FIXES, CHOICES, DS_BUTTONS, PLACED_PAGES, PLACED_ROWS, SIGNS, TOUCH_BYTES
+from snes_rows import SNES_ITEM, middle_of, spots_of
+from hand_fixes import FIXES, CHOICES, DS_BUTTONS, PLACED_PAGES, PLACED_ROWS, TOUCH_BYTES
 from other_texts import add_texts
 from narrow_letters import add_narrow_letters
 from light_badge import add_light_badge
@@ -25,7 +25,7 @@ FILES = ("msg04 cmes2 mesi0 mess0 mesk3 mesk2 cmes0 cmes1 cmes4 mest0 mest1 mest
 LINES, RIGHT, LEFT, INDENT = 4, 240, 8, 20      # the window: its lines, where the widest SNES line ends, the two margins
 NOTE = 0xEE
 CHOICE_COMMANDS = 0xC0, 0xC3, 0xC4
-MIDDLE = 120                                    # of the window, from the left margin on
+CENTRED = 0x10                                  # the fork's own code: the rest of the line around the middle of the window (text_codes.c)
 ENDS = (0xDE, 0xDF, 0xE8, 0xE2, 0xF1, NOTE)      # ! ? . ” … ♪
 SPACE, DASH, NAME_DOTS, ITEM_DOTS = 0xEF, 0xF4, 40, 80      # F4 has no letter in the SNES font; the dash goes there
 CODES = {**{chr(65+i): 0xA0+i for i in range(26)}, **{chr(97+i): 0xBA+i for i in range(26)}, **{str(i): 0xD4+i for i in range(10)},
@@ -80,7 +80,7 @@ class Converter:
         if len(waits) == len(official_waits): official_waits = waits      # the scenes move to the SNES game's timing
         official_waits, numbers, quote = iter(official_waits), iter(numbers), False
         pages, page, word = [], None, []
-        def new(): return {"lines": [[]], "centre": False, "answers": {}, "end": None, "wait": None}
+        def new(): return {"lines": [[]], "centre": False, "placed": False, "answers": {}, "end": None, "wait": None}
         def end_word():
             nonlocal word
             if word == [NOTE] and target()[-1]: target()[-1][-1] += [SPACE, NOTE]      # a note stays with the word before it
@@ -159,21 +159,24 @@ class Converter:
             rows += best
         return rows
 
-    def placed(self, lines, spot, sign=False):
-        """A page where the SNES game has its own: from the same row on, and to the left or around the same middle as there.
-        A sign goes around the middle of the window."""
+    def in_the_middle(self, lines, spot):
+        """A page that the DS version has centred: from the SNES game's row on, each line around the middle of the window."""
+        rows = self.centred([x for x in lines if x], RIGHT - LEFT)
+        if len(rows) > LINES: raise Cannot("a centred text is too long")
+        return [[]] * min(spot[0], LINES - len(rows)) + [[[CENTRED] + r[0]] + r[1:] for r in rows]
+
+    def placed(self, lines, spot):
+        """A page where the SNES game has its own: from the same row on, and to the left or around the same middle as there."""
         above, there = spot
         lines, room = [x for x in lines if x], RIGHT - LEFT
         starts, middle = [x for x, _ in there], middle_of(there)
         in_middle = any(x not in (0, INDENT - LEFT) for x in starts) or len(there) == 1 and starts[0] and abs(middle - room / 2) < 12
-        if sign: in_middle, middle, there = True, MIDDLE, there[:1]
         if in_middle:
-            rows, self.item = self.centred(lines, room), OFFICIAL_ITEM
+            rows = self.centred(lines, room)
             widest = max(map(self.long, rows))
             middle = min(max(middle, widest / 2), room - widest / 2)
             in_line = len(there) > 1 and len(set(starts)) == 1
             at = [middle - (widest if in_line else self.long(r)) / 2 for r in rows]
-            self.item = ITEM_DOTS
         else:
             rows = self.centred(lines, room - max(starts))
             at = [starts[0]] + [starts[min(1, len(starts) - 1)]] * (len(rows) - 1)
@@ -214,21 +217,24 @@ class Converter:
             if len(tried) == 1: return tried, lower
         return self.fit(lines, room, LINES), 0
 
-    def convert(self, text, old, answers_at, words, placed_pages=(), placed_rows=(), sign=False):
+    def convert(self, text, old, answers_at, words, placed_pages=(), placed_rows=()):
         pages, out, self.item = self.parse(text, old), [], SNES_ITEM
         spots, self.item = spots_of(old, words, self.dots), ITEM_DOTS
-        for n in placed_pages: pages[n]["centre"] = True
+        for n in placed_pages: pages[n]["placed"] = True
         self.speakers, self.answers_moved, speaks = [], None, False
         for number, page in enumerate(pages):
-            if page["lines"] and not page["centre"]: speaks = self.speaks(page["lines"][0]) or speaks
-            room = RIGHT - (INDENT if speaks and not page["centre"] else LEFT)
+            free = not page["centre"] and not page["placed"]
+            if page["lines"] and free: speaks = self.speaks(page["lines"][0]) or speaks
+            room = RIGHT - (INDENT if speaks and free else LEFT)
             answers = [page["answers"][n] for n in sorted(page["answers"])]
             if bool(answers) != bool(answers_at and number == len(pages) - 1): raise Cannot("a choice where the scripts have none, or none where they do")
             last_page = number == len(pages) - 1
             spot = spots[-1] if last_page else spots[min(number, max(0, len(spots) - 2))]
             marks = [line for n, line in placed_rows if n % len(pages) == number]
             if page["centre"]:
-                parts = [self.placed(page["lines"], spot, sign)]
+                parts = [self.in_the_middle(page["lines"], spot)]
+            elif page["placed"]:
+                parts = [self.placed(page["lines"], spot)]
             elif marks:
                 x, n = next(row for row in spot[1] if row[0] not in (0, INDENT - LEFT))      # the row that the SNES has further in
                 around = lambda row: ("alone", moved(row, x + (n - self.long(row)) / 2))
@@ -251,7 +257,7 @@ class Converter:
             else: parts = self.fit(page["lines"], room, LINES) if page["lines"] else [[]]
             for i, rows in enumerate(parts):
                 end = page["end"] if i == len(parts) - 1 else "AUTO_PAGE" if page["wait"] else "PAGE"
-                out.append((rows, end, page["wait"], speaks and not page["centre"]))
+                out.append((rows, end, page["wait"], speaks and free))
         return self.write(out)
 
     def write(self, pages):
@@ -357,7 +363,7 @@ def main():
         key = f"{l}:{n}"
         text = fixed(key, texts[l][n], FIXES.get(key, ()))
         try: lists[l][n] = conv.convert(text, lists[l][n], layout["choices"].get(key) or CHOICES.get(key), words,
-                                          PLACED_PAGES.get(key, ()), PLACED_ROWS.get(key, ()), key in SIGNS).ljust(TOUCH_BYTES.get(key, 0), b"\0"); done += 1
+                                          PLACED_PAGES.get(key, ()), PLACED_ROWS.get(key, ())).ljust(TOUCH_BYTES.get(key, 0), b"\0"); done += 1
         except Cannot as e: problems.append((FILES[l], n, str(e)))
         else:
                 if conv.answers_moved: moved_answers[key] = conv.answers_moved

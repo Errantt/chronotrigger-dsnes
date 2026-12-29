@@ -1,6 +1,6 @@
 """Where the texts of the SNES game stand in their windows, read from their codes."""
 SPACE, SPACE_DOTS, CODE_INDENT = 0xEF, 4, 12      # the codes 6, 8, 10 and 12 begin a row further in
-SNES_ITEM, OFFICIAL_ITEM = 54, 67               # how long an item's name is on average, for the lines that name one
+SNES_ITEM = 54                                  # how long an item's name is on average, for the lines that name one
 
 
 def spots_of(old, words, dots):

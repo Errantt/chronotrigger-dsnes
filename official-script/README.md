@@ -39,12 +39,14 @@ With `--snes-width` as last argument they are left out, and the names are in the
 
 ## Where the text stands
 
-Pages that the DS version marks as centred, chest messages, chapters and eras go where the SNES text has them (`snes_rows.py`, `Converter.placed`): from the
-same row on, and to the left, or around the middle of the SNES words where those are set in. Titles and signatures that it has as plain text
-are listed in `hand_fixes.py` (`PLACED_PAGES`, `PLACED_ROWS`). The unit is a blank of 4 dots. For a line with an item's name an average length counts.
+Pages that the DS version marks as centred, and chest messages, go in the middle of the window as there, from the SNES text's row on. Each such line begins
+with the code 16, which the cartridge's texts do not use: the program (`centred_start` in `world/text_codes.c`) then measures the line with the names and
+numbers it has at that moment, so that short and long names stand in the middle alike.
+
+Chapters and eras go around the middle of the SNES words (`snes_rows.py`). Titles and signatures that the DS version has as plain text, but the SNES sets
+in, are listed in `hand_fixes.py` (`PLACED_PAGES`, `PLACED_ROWS`) and go where the SNES has them, in blanks of 4 dots.
 A page on which somebody begins to speak starts at the left, with the lines below set in, as on the SNES. Where a question would be cut
 in the middle of a sentence, its answers stand lower, or on a page behind it (`Converter.question`); `move_answers` tells the event scripts.
-Signs, notices and gravestones (`SIGNS` in `hand_fixes.py`) go around the middle of the window, as in the DS version; their row is the SNES's.
 
 ## Other texts
 

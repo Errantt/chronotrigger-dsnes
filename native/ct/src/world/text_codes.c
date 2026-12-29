@@ -10,6 +10,7 @@ enum {
     CODE_NUMBER_8 = 13,
     CODE_NUMBER_16 = 14,
     CODE_NUMBER_24 = 15,
+    CODE_CENTRED = 16,                  /* not in the cartridge's texts: the rest of the line stands in the middle */
     CODE_EXTRA = 18,
     CODE_FIRST_WORD = 33
 };
@@ -41,6 +42,26 @@ static void say_number(TextWriter *writer, u8 code)
     u8 which = writer->inserts_used++ % TEXT_INSERTS;
 
     TextSayNumber(writer, writer->inserts[which] & largest[code - CODE_NUMBER_8]);
+}
+
+/* Where the rest of a line begins if it stands in the middle of the window. It is read ahead with a copy of the writer, so
+   names and numbers count as long as they are now. */
+static u16 centred_start(const TextWriter *writer)
+{
+    enum { MARGIN = 8, ROOM = 240 };
+    TextWriter ahead = *writer;
+    u32 dots = 0;
+
+    for (;;) {
+        if (TextReadOn(&ahead)) {
+            u16 letter = TextNextLetter(&ahead);
+
+            dots += letter < text_glyph_count ? text_glyph_widths[letter] : 0;
+        } else if (ahead.stop != TEXT_PAUSE || ahead.pause == 0) {
+            break;
+        }
+    }
+    return (u16)(MARGIN + (dots < ROOM ? (ROOM - dots + 1) / 2 : 0));      /* + 1: behind the last letter is a gap */
 }
 
 /*
@@ -76,6 +97,8 @@ bool TextReadOn(TextWriter *writer)
             return false;
         } else if (code <= CODE_NUMBER_24) {
             say_number(writer, code);
+        } else if (code == CODE_CENTRED) {
+            writer->dots = centred_start(writer);
         } else if (code == CODE_EXTRA) {
             u8 extra = next_byte(writer);
 

@@ -29,6 +29,7 @@ def pages(t):
         elif 5 <= c <= 8: out[-1].append("")
         elif 9 <= c <= 12: out.append([""])
         elif c == 0xEF: out[-1][-1] += " "
+        elif c == 16: pass                        # the line stands in the middle
         elif c in WHO: out[-1][-1] += "{%s}" % WHO[c]
         elif 13 <= c <= 15: out[-1][-1] += "{n}"
         else: out[-1][-1] += CH.get(c, "#")      # the common words of the SNES text
