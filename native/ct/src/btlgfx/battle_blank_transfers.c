@@ -7,6 +7,7 @@
  */
 void BattleGfxShowWindowText(WindowPage page)
 {
+    battle_names_show(page);
     for (unsigned row = 0; row < WINDOW_ROWS; row++) {
         for (unsigned column = 0; column < WINDOW_COLUMNS; column++) {
             battle_text_put(MAP_ROW_TEXT - FIELD_BATTLE_ROWS + row, column, window_text[page][row][column]);

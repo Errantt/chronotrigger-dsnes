@@ -307,6 +307,7 @@ static void show_windows(void)
     enum {
         FRAME_ROW = (MAP_ROW_FRAME - FIELD_BATTLE_ROWS) * 8,
         BAND_FRAME_ROW = (MAP_ROW_MESSAGE_FRAME - FIELD_BATTLE_ROWS) * 8,
+        TALL_FRAME_ROW = (MAP_ROW_TALL_FRAME - FIELD_BATTLE_ROWS) * 8,
         BAND_TEXT_ROW = (MAP_ROW_MESSAGE - FIELD_BATTLE_ROWS) * 8 + 6
     };
     WindowPlaces places = battle_window_places();
@@ -326,9 +327,10 @@ static void show_windows(void)
             show_shaded_line(places.windows + row, row, WINDOW_LINES, FRAME_ROW + row, text_row_of(row));
         }
     }
-    for (int row = 0; row < BAND_WINDOW_LINES && battle_screen.band_shown && !moving; row++) {
+    for (int row = 0; row < band_lines() && battle_screen.band_shown && !moving; row++) {
         if (line_is_seen(places.band + row)) {
-            show_shaded_line(places.band + row, row, BAND_WINDOW_LINES, BAND_FRAME_ROW + row, BAND_TEXT_ROW + row);
+            show_shaded_line(places.band + row, row, band_lines(),
+                             (battle_screen.band_tall ? TALL_FRAME_ROW : BAND_FRAME_ROW) + row, BAND_TEXT_ROW + row);
         }
     }
 }

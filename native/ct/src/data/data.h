@@ -51,6 +51,7 @@ u32 data_print(void);           /* a number of all its bytes: another for other 
    back in *found when it is not NULL); anything else ends the run with the section's name. */
 const void *data_section(const char *name, size_t size, u32 count, u32 *found);
 BlockSet data_blocks(const char *name, u32 count);
+bool data_there(const char *name);      /* for what only some game.dat have */
 /* One that is there for each language, of the one asked for, whichever the present one is. */
 const void *data_section_of(bool japanese, const char *name, size_t size, u32 count);
 #define DATA_BIND(pointer, name, count) ((pointer) = data_section((name), sizeof *(pointer), (count), NULL))

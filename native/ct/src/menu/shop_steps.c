@@ -120,6 +120,7 @@ static void ShopBackToCommands(u8 place)
     ShopShowMembers();
     MenuCursorSound();
     MenuCommandsRun(LIST_SHOP_COMMANDS);
+    ShopFullListAway();
     MenuShow(SHOW_LAYER_1_TEXT);
     MenuTasksStop(SLOT_BIT(SLOT_BAR));
     choice_has_arrow(true);

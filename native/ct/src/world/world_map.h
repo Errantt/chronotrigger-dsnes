@@ -104,6 +104,9 @@ void WorldGoTo(Arrival to);
 /* ---- the picture's parts (map_load.c) ---- */
 
 enum { PARTY_TILES = 256, PARTY_MEMBER_TILES = 32, PARTY_EXTRA_TILES = 352, NAME_TILES = 480, NAME_COLUMNS = 12 };
+/* With full names (world/names.h) places have longer ones too: those stand behind the original's sprite tiles. An object
+   whose tile is LONG_NAME_TILE or more has these. */
+enum { LONG_NAME_TILES = 512, LONG_NAME_TILES_COUNT = 32, LONG_NAME_COLUMNS = 16, LONG_NAME_TILE = 1024 };
 extern TileSet world_ground_tiles, world_layer_3_tiles, world_sprite_tiles;
 extern TileMap world_layer_maps[2], world_layer_3_map;
 /* The long one of layer 3 (world_long_layer_3_maps), and whether there is one: WorldShowLayers shows it in a window

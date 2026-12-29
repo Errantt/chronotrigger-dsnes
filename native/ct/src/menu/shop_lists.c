@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "menu/menu_shops.h"
+#include "world/names.h"
 
 u8 shop_wares[BAG_PLACES], shop_wares_owned[BAG_PLACES], ware_count;
 u8 buy_cursor, buy_scroll;
@@ -91,6 +92,28 @@ static void load_colours(void)
     MenuHalveColours(HALF_AS_BRIGHT);
 }
 
+/* Lines for the tails behind the last ware, and behind the last thing worn, whose rows are seen from another line on than
+   those of the lists: from their fourth, as there. */
+static void ShopNamesRoom(void)
+{
+    enum { WARES = 1, WORN = 4, LAST_RUN = 8, HIGHER = 4, FIRST_WORN = 1, LAST_WORN = 4, ARROW_NEARER = 6 };
+    RunList *worn = &menu_lines[WORN].runs;
+
+    if (menu_full_names()) {
+        MenuTailsRoom(WARES, LAST_RUN);
+        for (unsigned n = 0; n <= SHOP_ARROW; n++) {
+            hand_places[n].x -= n < SHOP_BUY || n == SHOP_COUNT ? 2 * WIDE_ASIDE : WIDE_ASIDE;
+        }
+        if (NarrowLettersThere()) {     /* "Buy" is where the original has it, "Sell" clear of the edge */
+            hand_places[SHOP_BUY].x += WIDE_ASIDE;
+            hand_places[SHOP_SELL].x += WIDE_ASIDE - NARROW_SELL_ASIDE;
+            hand_places[SHOP_ARROW].x -= ARROW_NEARER;
+        }
+        worn->run[FIRST_WORN - 1].lines -= HIGHER;
+        worn->run[LAST_WORN].lines += HIGHER;
+    }
+}
+
 /*
  * @routine C2:DACA ShopOpen
  * WHAT IT DOES: Draws the shop as it is when it opens. Its number is member_row.
@@ -109,6 +132,7 @@ void ShopOpen(void)
 
     MenuHideSprites();
     MenuCommandsRun(LIST_SHOP);
+    ShopNamesRoom();
     ShopMakeMembers();
     ShopCountWares(shop);
     ShopMakePrices();
@@ -151,11 +175,63 @@ static void ShopBarSize(u16 length, u8 *scroll)
 
 static void start_arrows(void)
 {
-    enum { LINE = 0x2A };
+    enum { LINE = 0x2A, ASIDE = 5 };
 
-    scroll_bar_column = VER(0xF0, 0xE8);
+    scroll_bar_column = (u8)(VER(0xF0, 0xE8) + (menu_spread() ? ASIDE : 0));
     scroll_bar_line = LINE;
     MenuStartScrollBar();
+}
+
+static MenuName ware_name(u8 item)
+{
+    enum { ROOM = FULL_NAME_CELLS * 8 - 1 };
+
+    return (MenuName){ .of = NAME_OF_ITEM, .number = item, .group = NAMES_PLAIN, .room = ROOM };
+}
+
+/* The wide list: the picture of the kind, the name, and the price up to the window's edge. */
+enum { WIDE_CELLS = 19, WIDE_PRICE = 1 + FULL_NAME_CELLS };
+
+/* Which line of the list a place on the page is. */
+static unsigned shop_line_of(MenuPlace at) { return (unsigned)(at - shop_row_at(0)) / (2 * MENU_ROW); }
+
+/* A line of the list with a full name, `above` the one over it. */
+static void ShopWriteFullWare(unsigned n, u8 item, u32 price, u8 above)
+{
+    enum { PALETTE = 6, DIGITS = 5, PRICE_END = 135, PRICE_CELLS = 17 };
+    MenuPlace at = shop_row_at((u8)n);
+
+    letter_look = 0;
+    MenuFill((MenuPlace)(at - MENU_ROW), WIDE_CELLS, menu_letter_cell(LETTER_BLANK, 0));
+    MenuFill(at, WIDE_CELLS, menu_letter_cell(LETTER_BLANK, 0));
+    MenuFullNamesColours(PALETTE, 1 << NAMES_PLAIN | 1 << NAMES_DULL);
+    if (n == SHOP_ROWS_IN_SIGHT && item == 0) {
+        MenuTailsDraw(n, ware_name(above));
+    } else {
+        MenuNameLineDraw(n, ware_name(item), ware_name(above));
+    }
+    if (item == 0) {
+        MenuTailsPlace((MenuPlace)(at + 1), n);
+        return;
+    }
+    if (NarrowLettersThere()) {
+        MenuNameLineNumber(n, PRICE_END, price, NAMES_PLAIN);
+        MenuNameLinePlace(MenuKindPictureWrite(at, item, 0), n, PRICE_CELLS);
+    } else {
+        (void)MenuNumberWrite((MenuPlace)(at + WIDE_PRICE), price, NUMBER_DIGITS(DIGITS));
+        MenuNameLinePlace(MenuKindPictureWrite(at, item, 0), n, FULL_NAME_CELLS);
+    }
+    letter_look = 0;
+}
+
+/* The commands that empty the list do not reach all of it. */
+void ShopFullListAway(void)
+{
+    enum { ROWS = 2 * SHOP_ROWS_IN_SIGHT + 1 };
+
+    if (menu_full_names()) {
+        MenuFillBox((MenuPlace)(shop_row_at(0) - MENU_ROW), WIDE_CELLS, ROWS, (Cell){ 0 });
+    }
 }
 
 /*
@@ -212,6 +288,13 @@ void ShopCountOwned(void)
     }
 }
 
+static u8 buy_at(unsigned row)
+{
+    unsigned n = buy_scroll + row;
+
+    return n < ware_count ? shop_wares[n] : 0;
+}
+
 /*
  * @routine C2:DD02 ShopBuyWrite
  * WHAT IT DOES: Writes the rows of the list of wares to buy that are in sight.
@@ -221,6 +304,11 @@ void ShopBuyWrite(void)
     for (u8 row = 0; row < SHOP_ROWS_IN_SIGHT; row++) {
         ShopBuyWriteRow(shop_row_at(row), row);
     }
+    if (menu_full_names()) {
+        u8 last = buy_at(SHOP_ROWS_IN_SIGHT - 1);
+
+        ShopWriteFullWare(SHOP_ROWS_IN_SIGHT, 0, 0, last);
+    }
 }
 
 /*
@@ -229,9 +317,14 @@ void ShopBuyWrite(void)
  */
 void ShopBuyWriteRow(MenuPlace at, u8 row)
 {
-    unsigned n = (unsigned)buy_scroll + row;
-    u8 item = n < ware_count ? shop_wares[n] : 0;
+    u8 item = buy_at(row);
 
+    if (menu_full_names()) {
+        u8 above = row != 0 ? buy_at(row - 1) : 0;
+
+        ShopWriteFullWare(shop_line_of(at), item, shop_prices[item], above);
+        return;
+    }
     ShopWriteWare(at, item, shop_prices[item]);
 }
 
@@ -280,6 +373,13 @@ void ShopMakeSellList(void)
     ShopBarSize(sell_count, &sell_scroll);
 }
 
+static u8 sell_at(unsigned row)
+{
+    unsigned n = sell_scroll + row;
+
+    return n < sell_count ? sell_items[n] : 0;
+}
+
 /*
  * @routine C2:DF31 ShopSellWrite
  * WHAT IT DOES: Writes the rows of the list of things to sell that are in sight.
@@ -288,6 +388,11 @@ void ShopSellWrite(void)
 {
     for (u8 row = 0; row < SHOP_ROWS_IN_SIGHT; row++) {
         ShopSellWriteRow(shop_row_at(row), row);
+    }
+    if (menu_full_names()) {
+        u8 last = sell_at(SHOP_ROWS_IN_SIGHT - 1);
+
+        ShopWriteFullWare(SHOP_ROWS_IN_SIGHT, 0, 0, last);
     }
 }
 
@@ -298,8 +403,13 @@ void ShopSellWrite(void)
  */
 void ShopSellWriteRow(MenuPlace at, u8 row)
 {
-    unsigned n = (unsigned)sell_scroll + row;
-    u8 item = n < sell_count ? sell_items[n] : 0;
+    u8 item = sell_at(row);
 
+    if (menu_full_names()) {
+        u8 above = row != 0 ? sell_at(row - 1) : 0;
+
+        ShopWriteFullWare(shop_line_of(at), item, ShopPaysFor(item), above);
+        return;
+    }
     ShopWriteWare(at, item, ShopPaysFor(item));
 }

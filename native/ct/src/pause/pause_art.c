@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "pause/pause_art.h"
+#include "world/names.h"
 
 enum { TILE = 8, GREY_MOST = 31 };
 
@@ -219,6 +220,54 @@ unsigned art_large_codes(const char *text, u8 new_line, u8 *codes, unsigned most
 
 /* ---- small ---- */
 
+/* Whether the narrow letters have all of these. */
+static bool are_narrow(const u8 *codes, unsigned count)
+{
+    if (!NarrowLettersThere()) {
+        return false;
+    }
+    for (unsigned i = 0; i < count; i++) {
+        if (codes[i] != BLANK && narrow_letter_widths[codes[i]] == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void put_narrow(ArtScreen *screen, int x, int y, Bytes text, PauseColour colour)
+{
+    static NamePicture made;
+    unsigned wide = NameDots(text);
+
+    memset(&made, 0, sizeof made);
+    (void)NarrowLettersPut(&made, 0, text);
+    for (int row = 0; row < NARROW_ROWS; row++) {
+        for (unsigned column = 0; column < wide && column < NAME_DOTS_MOST; column++) {
+            u8 dot = made.dots[1 + row][column];
+
+            if (dot != 0) {
+                art_dot(screen, x + (int)column, y + row, pause_letter_colours[colour][dot]);
+            }
+        }
+    }
+}
+
+/* A text's codes, if it is one for the narrow letters; how many. */
+static unsigned narrow_codes(const char *text, u8 *codes, unsigned most)
+{
+    unsigned count = 0;
+
+    for (u32 sign = next_sign(&text); sign != END_OF_TEXT; sign = next_sign(&text)) {
+        Letter letter = letter_of(sign);
+
+        if (count == most || letter.kana) {
+            return 0;
+        }
+        codes[count++] = letter.code;
+    }
+    return are_narrow(codes, count) ? count : 0;
+}
+
 static void put_letter(ArtScreen *screen, int x, int y, Letter letter, PauseColour colour)
 {
     const Tile *tiles = letter.kana ? pause_letters_kana : pause_letters_latin;
@@ -234,6 +283,14 @@ static void put_letter(ArtScreen *screen, int x, int y, Letter letter, PauseColo
 
 void art_text(ArtScreen *screen, int x, int y, const char *text, PauseColour colour)
 {
+    enum { MOST = 40 };
+    u8 codes[MOST];
+    unsigned narrow = narrow_codes(text, codes, MOST);
+
+    if (narrow != 0) {
+        put_narrow(screen, x, y, (Bytes){ .at = codes, .size = narrow }, colour);
+        return;
+    }
     for (u32 sign = next_sign(&text); sign != END_OF_TEXT; sign = next_sign(&text), x += LETTER_DOTS) {
         put_letter(screen, x, y, letter_of(sign), colour);
     }
@@ -245,6 +302,10 @@ void art_codes(ArtScreen *screen, int x, int y, const u8 *codes, unsigned count,
 {
     enum { VOICED = 0x40, HALF_VOICED = 0x69, OTHERS = 0x73 };
 
+    if (are_narrow(codes, count)) {
+        put_narrow(screen, x, y, (Bytes){ .at = codes, .size = count }, colour);
+        return;
+    }
     for (unsigned i = 0; i < count; i++, x += LETTER_DOTS) {
         Letter letter = { codes[i], 0, JP };
 
@@ -256,6 +317,13 @@ void art_codes(ArtScreen *screen, int x, int y, const u8 *codes, unsigned count,
         }
         put_letter(screen, x, y, letter, colour);
     }
+}
+
+void art_codes_to(ArtScreen *screen, int end, int y, const u8 *codes, unsigned count, PauseColour colour)
+{
+    int wide = are_narrow(codes, count) ? (int)NameDots((Bytes){ .at = codes, .size = count }) : (int)count * LETTER_DOTS;
+
+    art_codes(screen, end - wide, y, codes, count, colour);
 }
 
 /* ---- large ---- */

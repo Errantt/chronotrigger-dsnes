@@ -4,6 +4,7 @@
 
 Cell menu_cells[MENU_PAGES * PAGE_CELLS];
 MenuPlace menu_base;
+u8 menu_aside;
 
 static Cell *cell(unsigned at)
 {

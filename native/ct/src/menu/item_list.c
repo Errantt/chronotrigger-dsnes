@@ -1,6 +1,7 @@
 /* item_list.c: the bag's list on the item screen: moving the hand in it, turning and gliding it, and writing its
    rows. English has one thing in a row, Japanese two side by side. */
 #include "menu/menu_items.h"
+#include "world/names.h"
 
 u8 bag_cursor, bag_scroll, item_chosen, item_place;
 
@@ -43,6 +44,37 @@ static MenuPlace MenuItemListWrite(MenuPlace at, unsigned place)
     return MenuTextWrite(at, block(&menu_item_kinds, item).at, KIND_LETTERS);
 }
 
+/* The same with a name of any length (full_names.c). */
+static void write_full(unsigned place, unsigned page_row)
+{
+    enum { USABLE_LOOK = 2 * LOOK_FIRST_PALETTE, COUNT_SIGN = 0x2D, COUNT_CELLS = 3 };
+    MenuPlace at = menu_at(LAYER_1, 5, (int)(FIRST_ROW + page_row * ROWS_APART));
+    u8 item = place < BAG_PLACES ? game.bag_items[place] : 0;
+    bool there = item != 0 && item < ITEMS;
+
+    if (NarrowLettersThere()) {
+        letter_look = (u8)(there && item_usable_here(item) ? letter_look | USABLE_LOOK : letter_look);
+        MenuNarrowBagRow(at, page_row, there ? item : 0, there ? game.bag_counts[place] : 0);
+        return;
+    }
+    bool first = page_row == 0 || (page_row == BAG_ROWS_IN_SIGHT && place == bag_scroll);      /* or it comes in there */
+
+    MenuFullNameDraw(page_row, item, !first && place != 0 ? game.bag_items[place - 1] : 0);
+    if (there && item_usable_here(item)) {
+        letter_look |= USABLE_LOOK;
+    }
+    at = MenuFullNameWrite(at, item, page_row);
+    if (there) {
+        menu_cells[at++] = menu_letter_cell(COUNT_SIGN, letter_look);
+        at = MenuNumberWrite(at, game.bag_counts[place], NUMBER_DIGITS(2));
+    } else {
+        for (unsigned n = 0; n < COUNT_CELLS; n++) {
+            at = MenuLetterWrite(at, LETTER_BLANK, 0);
+        }
+    }
+    (void)MenuFullNameKindWrite(at, page_row);
+}
+
 /*
  * @routine C2:AE65 MenuItemListDrawRow
  * WHAT IT DOES: Writes one row of the list, counted from the first that is seen, into a row of the page counted the
@@ -54,6 +86,10 @@ static void MenuItemListDrawRow(unsigned row, unsigned page_row)
     unsigned place = (bag_scroll + row) * bag_places_a_row();
     MenuPlace at = menu_at(LAYER_1, VER(5, 3), (int)(FIRST_ROW + page_row * ROWS_APART));
 
+    if (menu_full_names()) {
+        write_full(place, page_row);
+        return;
+    }
     for (unsigned n = 0; n < bag_places_a_row(); n++) {
         at = MenuItemListWrite(at, place + n) + GAP;
     }
@@ -68,6 +104,10 @@ void MenuItemListDraw(void)
     for (unsigned row = 0; row < BAG_ROWS_IN_SIGHT; row++) {
         MenuItemListDrawRow(row, row);
     }
+    if (menu_full_names()) {            /* the tails of the last one */
+        MenuFullNameDraw(BAG_ROWS_IN_SIGHT, 0, game.bag_items[(bag_scroll + BAG_ROWS_IN_SIGHT - 1) % BAG_PLACES]);
+        (void)MenuFullNameWrite(menu_at(LAYER_1, 5, FIRST_ROW + BAG_ROWS_IN_SIGHT * ROWS_APART), 0, BAG_ROWS_IN_SIGHT);
+    }
     MenuShow(SHOW_LAYER_1_TEXT);
 }
 
@@ -79,6 +119,10 @@ void MenuItemListRedrawRow(void)
 {
     unsigned row = bag_cursor / bag_places_a_row();
 
+    if (menu_full_names()) {            /* the tails are in the next one */
+        MenuItemListDraw();
+        return;
+    }
     MenuItemListDrawRow(row, row);
     MenuShow(SHOW_LAYER_1_TEXT);
 }

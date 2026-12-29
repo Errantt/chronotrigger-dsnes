@@ -55,7 +55,7 @@ static void put_heading(unsigned row, unsigned which)
  */
 static void BattleGfxBuildTechLine(unsigned row)
 {
-    enum { ENGLISH_INDENT = 3 };
+    enum { ENGLISH_INDENT = 3, ROOM = 112 };
     TechniqueListEntry entry = entry_in_view(row);
     u8 number = technique_menu[battle_menu.active][entry.entry].number;
     unsigned letters = VER(11, 8);
@@ -63,6 +63,11 @@ static void BattleGfxBuildTechLine(unsigned row)
 
     if (entry.line == LINE_PAIR_HEADING || entry.line == LINE_TRIPLE_HEADING) {
         put_heading(row, entry.line == LINE_PAIR_HEADING ? 0 : 1);
+    } else if (entry.line == LINE_TECHNIQUE && number < TECHNIQUE_NAMES && FullNamesThere()) {
+        battle_name_put(PAGE_TECHNIQUES, row, FIRST_COLUMN + ENGLISH_INDENT, NAME_OF_TECHNIQUE, number, ROOM, TEXT_GREY);
+        if (technique_names[number][0] == NAME_PICTURE) {
+            put_letter(PAGE_TECHNIQUES, 2 * row + 1, FIRST_COLUMN + ENGLISH_INDENT - 1, NAME_PICTURE, TEXT_GREY);
+        }
     } else if (entry.line == LINE_TECHNIQUE && number < TECHNIQUE_NAMES) {
         name = BattleGfxSplitMarks(technique_names[number], letters);
         window_name(PAGE_TECHNIQUES, row / list_columns(), column_in_view(row) + VER(ENGLISH_INDENT, 0), &name, letters,

@@ -181,6 +181,7 @@ typedef struct BattleScreen {
     u8 windows_rows;                    /* the rows of dots that are open in LAYOUT_OPENING and LAYOUT_CLOSING, as many
                                            above the windows' middle as below: 2 to WINDOW_LINES, 0 for none */
     bool band_shown;                    /* the message's band: $7ECCEC */
+    bool band_tall;                     /* with two lines of text; not in the original */
 
     bool demo;                          /* the title's: nobody plays. SETUP_SHOW as the battle was asked for with;
                                            battle_request.setup has it only once the display stands */
@@ -196,7 +197,8 @@ extern BattleScreen battle_screen;
 
 /* Where the battle's windows stand. A window at the head goes up with the picture's upper edge and one at the foot down
    with its lower one, so that they are as far from the edge as in the original's 224 lines. */
-enum { WINDOW_LINES = 48, BAND_WINDOW_LINES = 24 };
+enum { WINDOW_LINES = 48, BAND_WINDOW_LINES = 24, BAND_TALL_LINES = 40 };
+static inline int band_lines(void) { return battle_screen.band_tall ? BAND_TALL_LINES : BAND_WINDOW_LINES; }
 typedef struct WindowPlaces { s16 windows, band; } WindowPlaces;    /* the picture's line that each begins on */
 WindowPlaces battle_window_places(void);
 

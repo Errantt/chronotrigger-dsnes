@@ -149,5 +149,5 @@ WindowPlaces battle_window_places(void)
     if (battle_screen.windows_low) {
         return (WindowPlaces){ .windows = (s16)(foot - WINDOW_LINES), .band = (s16)head };
     }
-    return (WindowPlaces){ .windows = (s16)head, .band = (s16)(foot - BAND_WINDOW_LINES) };
+    return (WindowPlaces){ .windows = (s16)head, .band = (s16)(foot - band_lines()) };
 }

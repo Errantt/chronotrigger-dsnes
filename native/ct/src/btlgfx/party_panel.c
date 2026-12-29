@@ -5,8 +5,7 @@
 #include "data/btlgfx_windows_tables.h"
 
 enum {
-    LETTER_GAUGE_LEFT = 0x5D, LETTER_GAUGE_RIGHT = 0x5E, LETTER_SIGN = 0x5F,    /* the sign behind a number */
-    LETTER_H = 0x64, LETTER_M = 0x65, LETTER_P = 0x66,
+    LETTER_GAUGE_LEFT = 0x5D, LETTER_GAUGE_RIGHT = 0x5E,
     LETTER_GAUGE_EMPTY = 0x67           /* and eight more, the last of them full */
 };
 
@@ -30,6 +29,17 @@ static void put_headings(void)
 {
     const PanelColumns *at = panel_columns();
 
+    if (FullNamesThere()) {             /* battle_party.c has the others */
+        if (battle_menu.gauges == GAUGES_NONE || (battle_menu.gauges == GAUGES_AT_THE_END && !NarrowLettersThere())) {
+            put(0, at->mp_heading, LETTER_M, TEXT_WHITE);
+            put(0, at->mp_heading + 1u, LETTER_P, TEXT_WHITE);
+        }
+        if (battle_menu.gauges == GAUGES_NONE) {
+            put(0, at->hp_heading, LETTER_H, TEXT_WHITE);
+            put(0, at->hp_heading + 1u, LETTER_P, TEXT_WHITE);
+        }
+        return;
+    }
     put(0, at->hp_heading, LETTER_H, TEXT_WHITE);
     put(0, at->hp_heading + 1u, LETTER_P, TEXT_WHITE);
     put(0, at->mp_heading, LETTER_M, TEXT_WHITE);
@@ -61,6 +71,17 @@ static void put_points(unsigned member)
     u8 colour = danger_colour(fighter);
     NumberLetters magic = BattleGfxTwoDigits(fighter->mp);
 
+    if (FullNamesThere() && battle_menu.gauges != GAUGES_NONE) {
+        NumberLetters life = BattleGfxThreeDigits(fighter->hp);
+
+        BattleGfxBlankZeros(&life);
+        BattleGfxBlankZeros(&magic);
+        battle_party_points(member, &life.digits[1], &magic.digits[2], colour);
+        if (battle_menu.gauges == GAUGES_AT_THE_END && !NarrowLettersThere()) {
+            window_letters(PAGE_PANEL, row, at->mp, &magic.digits[2], MP_CELLS, colour);
+        }
+        return;
+    }
     put_three_digits(row, at->hp, fighter->hp, colour);
     if (battle_menu.gauges == GAUGES_NONE) {
         put(row, at->hp + SIGN_AT, VER(0xE0, 0xED), colour);
@@ -98,7 +119,11 @@ static void put_member(unsigned member)
 {
     const PanelColumns *at = panel_columns();
 
-    window_name(PAGE_PANEL, member, at->name, &member_name_rows[member], MEMBER_NAME_LETTERS, TEXT_YELLOW);
+    if (FullNamesThere()) {
+        battle_party_name(member, TEXT_YELLOW);
+    } else {
+        window_name(PAGE_PANEL, member, at->name, &member_name_rows[member], MEMBER_NAME_LETTERS, TEXT_YELLOW);
+    }
     put_points(member);
     if (battle_menu.gauges != GAUGES_NONE) {
         put(2 * member + 1, at->gauge, LETTER_GAUGE_LEFT, TEXT_WHITE);
@@ -110,14 +135,26 @@ static void put_member(unsigned member)
 /* The names of up to three kinds of enemies, without gaps between them. */
 static void put_enemy_names(void)
 {
-    enum { COLUMN = 1 };
+    enum { COLUMN = 1, ROOM = 104, NARROW_DOT = 7 };    /* up to the frame (battle_panel_frame) */
     unsigned line = 0;
 
     for (unsigned n = 0; n < LISTED_KINDS; n++) {
-        if (listed_kind_counts[n] != 0) {
+        if (listed_kind_counts[n] != 0 && NarrowLettersThere()) {
+            battle_name_put_at(PAGE_PANEL, line++, NARROW_DOT, NAME_OF_ENEMY, listed_kinds[n], ROOM, TEXT_WHITE);
+        } else if (listed_kind_counts[n] != 0 && FullNamesThere()) {
+            battle_name_put(PAGE_PANEL, line++, COLUMN, NAME_OF_ENEMY, listed_kinds[n], ROOM, TEXT_WHITE);
+        } else if (listed_kind_counts[n] != 0) {
             window_name(PAGE_PANEL, line, COLUMN, &kind_name_rows[n], VER(KIND_NAME_LETTERS, 8), TEXT_WHITE);
             line++;
         }
+    }
+}
+
+/* The second command window ends one cell before the party's part: no more than a letter's half would be seen there. */
+static void clear_beside_window(void)
+{
+    for (unsigned row = 0; row < WINDOW_ROWS && !battle_menu.window_open[MEMBERS - 1]; row++) {
+        put(row, PARTY_COLUMN - 2, LETTER_BLANK, TEXT_WHITE);
     }
 }
 
@@ -132,6 +169,10 @@ static void put_enemy_names(void)
 void BattleGfxDrawPanel(void)
 {
     window_page_clear(PAGE_PANEL);
+    if (FullNamesThere()) {
+        battle_party_open(battle_menu.windows_open != 0 && !battle_menu.put_aside && battle_menu.level == LEVEL_COMMANDS
+                          && battle_menu.window_open[MEMBERS - 1]);
+    }
     put_headings();
     for (unsigned member = 0; member < MEMBERS; member++) {
         if (figures[member].present) {
@@ -159,6 +200,9 @@ void BattleGfxDrawPanel(void)
         if (battle_menu.window_open[member]) {
             BattleGfxWriteCommands(member);
         }
+    }
+    if (FullNamesThere() && battle_menu.window_open[1]) {
+        clear_beside_window();
     }
     BattleGfxDrawCommandWindows();
 }

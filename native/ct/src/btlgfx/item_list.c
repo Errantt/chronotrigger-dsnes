@@ -31,11 +31,20 @@ static void BattleGfxDrawItemLine(const BattleItem *item, unsigned line, unsigne
     if (item->count == 0 || item->item == 0 || item->item >= ITEM_NAMES) {
         return;
     }
-    name = BattleGfxSplitMarks(item_names[item->item] + VER(1, 0), letters);
-    window_name(PAGE_ITEMS, line, first, &name, letters, colour);
+    if (FullNamesThere()) {
+        battle_name_put(PAGE_ITEMS, line, first, NAME_OF_ITEM, item->item, (sign - first) * 8, colour);
+    } else {
+        name = BattleGfxSplitMarks(item_names[item->item] + VER(1, 0), letters);
+        window_name(PAGE_ITEMS, line, first, &name, letters, colour);
+    }
     count = BattleGfxTwoDigits(item->count);
     BattleGfxBlankZeros(&count);
     put_letter(PAGE_ITEMS, row, sign, LETTER_TIMES, colour);
+    if (NarrowLettersThere()) {
+        battle_count_closer(line, sign + 1, &count.digits[2], colour);
+        battle_word_closer(line, WORD_COLUMN, &command_words[WORDS_TECHNIQUE][WORD_ROW][WORD_AT], WORD_LETTERS, colour);
+        return;
+    }
     window_letters(PAGE_ITEMS, row, sign + 1, &count.digits[2], 2, colour);
     if (!JP) {
         window_letters(PAGE_ITEMS, row, WORD_COLUMN, &command_words[WORDS_TECHNIQUE][WORD_ROW][WORD_AT], WORD_LETTERS,

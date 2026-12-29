@@ -12,6 +12,7 @@ void BattleGfxLoadLetters(void)
 /* The band's letters are tiles of their own, which the text program draws: these cells show them. */
 static void make_band(void)
 {
+    static const u8 tall_rows[] = { 0, 1, 2, 3, 5 };
     enum { UPPER_ROW = MAP_ROW_MESSAGE - FIELD_BATTLE_ROWS + 1, LOWER_ROW };
 
     for (unsigned column = 0; column < MESSAGE_COLUMNS; column++) {
@@ -19,6 +20,15 @@ static void make_band(void)
         battle_text_put(LOWER_ROW, column, text_cell((u8)(MESSAGE_LOWER - FIELD_OVER_LETTERS + column), TEXT_WHITE));
         for (unsigned row = 0; row < 3; row++) {
             map_put(&field_maps[LAYER_1], column, MAP_ROW_MESSAGE_FRAME + row, message_frame[row][column]);
+        }
+        /* a second line, and its frame: rows of the items' window, which is like the band but higher */
+        for (unsigned row = 0; row < 2; row++) {
+            battle_text_put(LOWER_ROW + 1 + row, column, (Cell){
+                .tile = (u16)(BATTLE_MESSAGE_TILES + row * MESSAGE_COLUMNS + column), .palette = TEXT_WHITE, .priority = 1
+            });
+        }
+        for (unsigned row = 0; row < sizeof tall_rows; row++) {
+            map_put(&field_maps[LAYER_1], column, MAP_ROW_TALL_FRAME + row, window_frames[FRAME_ITEMS][tall_rows[row]][column]);
         }
     }
 }
@@ -37,9 +47,9 @@ void BattleGfxClearWindows(void)
             for (WindowPage page = PAGE_PANEL; page < WINDOW_PAGES; page++) {
                 window_text[page][row][column] = blank;
             }
-            window_frame[row][column] = window_frames[FRAME_PANEL][row][column];
         }
     }
+    battle_panel_frame();
     make_band();
     BattleGfxShowWindowFrame();
 }

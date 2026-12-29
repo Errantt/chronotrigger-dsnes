@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "menu/menu_tech.h"
+#include "world/names.h"
 
 u8 tech_kind;
 u8 techs_listed;
@@ -125,6 +126,69 @@ void MenuTechListChoose(void)
     MenuTechListWrite();
 }
 
+/* The list with full names begins a column further left, and with it the hand. */
+void MenuTechNamesRoom(void)
+{
+    enum { LIST_LINES = 6, LAST_RUN = 8 };
+
+    if (menu_full_names()) {
+        MenuTailsRoom(LIST_LINES, LAST_RUN);
+        for (unsigned n = 0; n < TECH_ROWS_IN_SIGHT; n++) {
+            hand_places[n].x -= 8;
+        }
+    }
+}
+
+enum { MARGIN = 8 };                    /* the cells begin a column before the names: the longest needs two dots of it */
+
+/* Names with the sign before them begin behind it, a column further right than the others. */
+static MenuName tech_name(u8 technique)
+{
+    enum { FIRST_DOT = 17 * 8, LAST_DOT = 235, SIGN = 8, EARLIER = 2 };
+    u8 sign = technique != 0 && technique_names[technique][0] == NAME_PICTURE ? SIGN : 0;
+
+    unsigned room = LAST_DOT - FIRST_DOT - sign;
+    bool longest = NameDots(FullName(NAME_OF_TECHNIQUE, technique)) > room + 2 * NAME_GAP_LESS;
+
+    return (MenuName){
+        .of = NAME_OF_TECHNIQUE, .number = technique, .room = (u16)(room + (longest ? EARLIER : 0)),
+        .column = (u8)(MARGIN + sign - (longest ? EARLIER : 0)),
+        .group = tech_next[technique] ? NAMES_NEXT
+               : tech_for_menu[technique] && !member_is_waiting ? NAMES_USABLE : NAMES_PLAIN
+    };
+}
+
+/* A row with a full name, counted from the first in sight; the one behind the last has its tails, or the row that comes
+   in. */
+void MenuTechWriteFullRow(unsigned n, u8 technique, u8 above)
+{
+    enum { COLUMN = 16, FIRST_ROW = 8, PALETTE = 6 };
+    static const u8 palettes[] = { [NAMES_USABLE] = 2, [NAMES_PLAIN] = 0, [NAMES_NEXT] = 3 };
+    MenuPlace at = menu_at(LAYER_1, COLUMN, (int)(FIRST_ROW + n * 2));
+    MenuName name = tech_name(technique);
+
+    MenuFullNamesColours(PALETTE, 1 << NAMES_USABLE | 1 << NAMES_PLAIN | 1 << NAMES_NEXT);
+    if (n == TECH_ROWS_IN_SIGHT && technique == 0) {
+        MenuTailsDraw(n, tech_name(above));
+    } else {
+        MenuNameLineDraw(n, name, tech_name(above));
+    }
+    MenuNameLinePlace(at, n, FULL_NAME_CELLS + 1);
+    if (name.column > MARGIN) {
+        menu_cells[at + 1] = menu_letter_cell(NAME_PICTURE, (u8)(palettes[name.group] * LOOK_FIRST_PALETTE));
+    }
+}
+
+/* The commands that empty the list do not reach the column that full names begin in. */
+void MenuTechFullListAway(void)
+{
+    enum { COLUMN = 16, FIRST_ROW = 7, ROWS = 2 * (TECH_ROWS_IN_SIGHT + 1) };
+
+    if (menu_full_names()) {
+        MenuFillBox(menu_at(LAYER_1, COLUMN, FIRST_ROW), FULL_NAME_CELLS + 1, ROWS, (Cell){ 0 });
+    }
+}
+
 /*
  * @routine C2:BD6B MenuTechListWrite
  * WHAT IT DOES: Writes the eight techniques of the list that are shown.
@@ -133,7 +197,13 @@ void MenuTechListWrite(void)
 {
     enum { COLUMN = 18, FIRST_ROW = 8, ROWS_APART = 2 };
 
-    for (unsigned n = 0; n < TECH_ROWS_IN_SIGHT; n++) {
+    for (unsigned n = 0; n <= TECH_ROWS_IN_SIGHT && menu_full_names(); n++) {
+        unsigned row = tech_list_scroll + n;
+
+        MenuTechWriteFullRow(n, n < TECH_ROWS_IN_SIGHT && row < techs_listed ? tech_list[row] : 0,
+                             n != 0 && row - 1 < techs_listed ? tech_list[row - 1] : 0);
+    }
+    for (unsigned n = 0; n < TECH_ROWS_IN_SIGHT && !menu_full_names(); n++) {
         unsigned row = tech_list_scroll + n;
 
         MenuTechWriteRow(menu_at(LAYER_1, COLUMN, (int)(FIRST_ROW + n * ROWS_APART)),
@@ -265,6 +335,23 @@ void MenuTechExplain(void)
     if (MenuTechStartText(tech_chosen, COLUMN, SPEED) && JP && tech_kind != TECH_SINGLE) {
         name_parts();
     }
+}
+
+bool MenuTechTwoLines(void)
+{
+    enum { NEW_LINE = 5 };
+    Bytes text;
+
+    if (JP) {
+        return tech_kind != TECH_SINGLE;
+    }
+    text = block(&menu_technique_help, help_text_shown);
+    for (u32 n = 0; n < text.size && text.at[n] != TEXT_END; n++) {
+        if (text.at[n] == NEW_LINE) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /*

@@ -94,6 +94,17 @@ static const SectionHeader *find(const char *name)
     give_up("a section is missing", name);
 }
 
+bool data_there(const char *name)
+{
+    for (u32 n = 0; n < header->sections; n++) {
+        if ((sections[n].language == FOR_BOTH || sections[n].language == language)
+            && strncmp(sections[n].name, name, NAME_BYTES) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 const void *data_section(const char *name, size_t size, u32 count, u32 *found)
 {
     const SectionHeader *section = find(name);

@@ -4,6 +4,7 @@
 
 #include "menu/menu_core.h"
 #include "menu/menu_party.h"
+#include "menu/narrow_text.h"
 
 MenuMix menu_mix;
 MenuLines menu_lines[MENU_LINES];
@@ -64,6 +65,126 @@ void MenuShow(MenuPart part)
     MenuShowRows(of->layer, of->first_row, of->rows, of->seen_row);
 }
 
+/* The wide screens (menu_wide), which the original does not have. How the windows of a row are spread: the columns of the
+   page that have its first frame, the frame at the left of its right half, and its last one; and where they are seen. */
+typedef struct Spread { u8 first, right, last, first_seen, right_seen, last_seen; } Spread;
+static const Spread gear_spread = { 2, 14, 29, 1, 15, 30 };
+static const Spread shop_spreads[] = { { 1, 13, 30, 0, 11, 31 }, { 1, 15, 30, 0, 15, 31 } };    /* the lists; equipment */
+enum { PATTERN_COLUMNS = 4 };
+static const Spread narrow_gear = { 2, 14, 29, 2, 15, 29 };     /* with narrow letters */
+
+static const Spread *gear(void) { return menu_spread() ? &gear_spread : &narrow_gear; }
+
+/* The shop's windows with narrow letters: the frames between the two halves of the lists, with a column of each window
+   beside them, two columns further left. */
+enum { SHOP_FRAMES = 12, SHOP_MOVED = 2 };
+static unsigned narrow_shop_column(unsigned seen)
+{
+    enum { FRAMES_END = SHOP_FRAMES + 3 };
+
+    return seen + SHOP_MOVED >= SHOP_FRAMES && seen + SHOP_MOVED < FRAMES_END ? seen + SHOP_MOVED
+         : seen + SHOP_MOVED >= FRAMES_END && seen < FRAMES_END ? seen + PATTERN_COLUMNS : seen;
+}
+
+/* The column whose shift a column of the screen has. In the shop those of the left half are shifted, or, without their
+   first, those of the right one. */
+static unsigned wide_column(unsigned seen)
+{
+    enum { LEFT = 2, RIGHT = 14, RIGHT_LAST = 28 };
+
+    if (menu_wide() == WIDE_SHOP && !menu_spread()) {
+        return seen < LEFT || seen > RIGHT_LAST ? seen : seen < shop_spreads[0].right_seen ? LEFT
+             : seen < RIGHT ? RIGHT : seen;
+    }
+    if (menu_wide() == WIDE_SHOP) {
+        return seen < shop_spreads[0].right_seen ? LEFT : seen == shop_spreads[0].right_seen ? RIGHT - 1
+             : seen < RIGHT ? RIGHT : seen > RIGHT_LAST ? RIGHT_LAST : seen;
+    }
+    if (seen < gear()->first_seen || seen > gear()->last_seen) {
+        return seen;
+    }
+    if (!menu_spread()) {
+        return seen + 1 < gear()->right_seen ? seen : seen - 1;
+    }
+    return seen >= gear_spread.right_seen ? seen - 1 : seen + 1 < gear_spread.right ? seen + 1 : gear_spread.right - 1u;
+}
+
+/* A tile of a frame's left side or corners, or of its right one's. */
+static bool frame_side(Cell cell, bool right)
+{
+    enum { FRAME_TILES = 12, SIDES = 4, SIDES_END = 8 };
+    unsigned tile = (unsigned)cell.tile - TILES_WINDOW;
+
+    return tile < FRAME_TILES && (tile >= SIDES && tile < SIDES_END ? tile % 2 == right : tile % 4 == (right ? 3 : 0));
+}
+
+static bool is_divided(const Cell *from, const Spread *by)
+{
+    return frame_side(from[by->right], false) || frame_side(from[by->right - 1], true);
+}
+
+/* The inside of a window, or a row of its frame: the pattern goes on where there is more room. */
+static void spread_inside(Cell *to, const Cell *from, unsigned seen, unsigned end, unsigned first, unsigned behind)
+{
+    for (; seen < end; seen++, first++) {
+        to[seen] = first < behind ? from[first] : to[seen - PATTERN_COLUMNS];
+    }
+}
+
+/* A row of the windows. Where the ground is seen it stays. */
+static void spread_windows(Cell *to, const Cell *from)
+{
+    const Spread *by = menu_wide() == WIDE_GEAR ? gear() : &shop_spreads[is_divided(from, &shop_spreads[1])];
+
+    memcpy(to, from, MENU_ROW * sizeof(Cell));
+    if (menu_wide() == WIDE_SHOP && !menu_spread()) {
+        for (unsigned seen = 0; seen < MENU_ROW && is_divided(from, &shop_spreads[0]); seen++) {
+            to[seen] = from[narrow_shop_column(seen)];
+        }
+        return;
+    }
+    if (is_divided(from, by)) {
+        if (by == &narrow_gear) {       /* the left half keeps the end of its frame */
+            spread_inside(to, from, by->first_seen, by->right_seen - 1u, by->first, by->right - 1u);
+            to[by->right_seen - 1] = from[by->right - 1];
+        } else {
+            spread_inside(to, from, by->first_seen, by->right_seen, by->first, by->right - 1u);
+        }
+        spread_inside(to, from, by->right_seen, by->last_seen, by->right, by->last);
+    } else if (frame_side(from[by->first], false)) {
+        spread_inside(to, from, by->first_seen, by->last_seen, by->first, by->last);
+    } else {
+        return;
+    }
+    to[by->last_seen] = from[by->last];
+}
+
+/* A row of the letters. Of the shop only what stands left of the lists is moved: they have their place. */
+static void spread_letters(Cell *to, const Cell *from, unsigned row)
+{
+    enum { LISTS = 4, LISTS_END = 23 };
+    enum { SHIELD_FROM = 5 };           /* in a character's window: pictures from here on go with the numbers (narrow_text.c) */
+
+    memcpy(to, from, MENU_ROW * sizeof(Cell));
+    if (menu_wide() == WIDE_GEAR) {
+        const Spread *by = gear();
+        unsigned middle = menu_spread() ? by->right : by->right_seen;
+
+        for (unsigned seen = by->first_seen; seen <= by->last_seen; seen++) {
+            to[seen] = seen + 1 == middle || seen == middle ? (Cell){ 0 } : from[wide_column(seen)];
+        }
+        for (unsigned seen = middle - 2u; seen > SHIELD_FROM && !menu_spread(); seen--) {
+            to[seen] = from[seen - 1];
+        }
+        if (!menu_spread()) {
+            to[SHIELD_FROM] = (Cell){ 0 };
+        }
+    } else if (menu_spread() && row >= LISTS && row < LISTS_END) {
+        memcpy(to, from + 1, shop_spreads[0].right_seen * sizeof(Cell));
+        to[shop_spreads[0].right_seen] = (Cell){ 0 };
+    }
+}
+
 /*
  * @routine C2:8663 MenuSendQueue
  * WHAT IT DOES: Copies the rows that were asked for to what is seen.
@@ -75,8 +196,27 @@ static void show_rows(void)
             if (row_shown[layer][row] == ROW_STAYS) {
                 continue;
             }
-            memcpy(map_at(&menu_maps[layer], 0, row),
-                   &menu_cells[menu_at((int)layer, 0, row_shown[layer][row])], MENU_ROW * sizeof(Cell));
+            const Cell *from = &menu_cells[menu_at((int)layer, 0, row_shown[layer][row])];
+            Cell *to = map_at(&menu_maps[layer], 0, row);
+
+            Cell without_letters[MENU_ROW];
+            bool narrow = MenuNarrowText((int)layer);
+
+            if (narrow) {
+                memcpy(without_letters, from, sizeof without_letters);
+                MenuNarrowTake(without_letters);
+                from = without_letters;
+            }
+            if (layer == LAYER_1 && menu_wide()) {
+                spread_letters(to, from, (unsigned)row_shown[layer][row]);
+            } else if (layer == LAYER_2 && menu_wide()) {
+                spread_windows(to, from);
+            } else {
+                memcpy(to, from, MENU_ROW * sizeof(Cell));
+            }
+            if (narrow) {
+                MenuNarrowPut((int)layer, row, (unsigned)row_shown[layer][row], to);
+            }
             map_changed(&menu_maps[layer], row, 1);
             row_shown[layer][row] = ROW_STAYS;
         }
@@ -119,6 +259,16 @@ static void maths_on_line(unsigned line, u8 maths, int light)
     }
 }
 
+/* The edges between which the windows are shaded lie further apart on the wide screens; those of the box of choices
+   stay. */
+static s16 wide_edge(s16 edge)
+{
+    enum { GEAR_LEFT = 16, SHOP_LEFT = 8, WHOLE = 255 };
+    s16 left = menu_wide() == WIDE_GEAR ? GEAR_LEFT : SHOP_LEFT;
+
+    return !menu_spread() ? edge : edge == left ? left - WIDE_ASIDE : edge == WHOLE - left ? edge + WIDE_ASIDE : edge;
+}
+
 /* What a run says for one line. */
 static void line_is(u8 kind, unsigned line, const s16 *value)
 {
@@ -143,13 +293,13 @@ static void line_is(u8 kind, unsigned line, const s16 *value)
         picture_line_set(LINE_SET_MAIN, line, (u8)value[0]);
         break;
     case LINES_EDGES:
-        picture_lines(NSHVC_LINE_WIN1_LEFT)[line] = value[0];
-        picture_lines(NSHVC_LINE_WIN1_RIGHT)[line] = value[1];
-        picture_lines(NSHVC_LINE_WIN2_LEFT)[line] = value[2];
-        picture_lines(NSHVC_LINE_WIN2_RIGHT)[line] = value[3];
+        picture_lines(NSHVC_LINE_WIN1_LEFT)[line] = wide_edge(value[0]);
+        picture_lines(NSHVC_LINE_WIN1_RIGHT)[line] = wide_edge(value[1]);
+        picture_lines(NSHVC_LINE_WIN2_LEFT)[line] = wide_edge(value[2]);
+        picture_lines(NSHVC_LINE_WIN2_RIGHT)[line] = wide_edge(value[3]);
         break;
     case LINES_SECOND_RIGHT:
-        picture_lines(NSHVC_LINE_WIN2_RIGHT)[line] = value[0];
+        picture_lines(NSHVC_LINE_WIN2_RIGHT)[line] = wide_edge(value[0]);
         break;
     case LINES_MATHS:
         maths_on_line(line, (u8)value[0], -1);
@@ -302,6 +452,14 @@ static ShiftRow shift_row(const s32 *mode, const s32 *front_scroll, unsigned lin
 static void shift_lines(ShiftRow row, bool across, unsigned first, unsigned end)
 {
     const ShiftedColumn *columns = shifted[row][across];
+    ShiftedColumn spread[SCREEN_COLUMNS];
+
+    if (menu_wide()) {
+        for (unsigned column = 0; column < SCREEN_COLUMNS; column++) {
+            spread[column] = columns[wide_column(column)];
+        }
+        columns = spread;
+    }
 
     for (unsigned column = 0, next; column < SCREEN_COLUMNS; column = next) {
         for (next = column + 1; next < SCREEN_COLUMNS && columns[next].layers == columns[column].layers
@@ -337,7 +495,9 @@ static void show_mix(void)
 {
     memcpy(picture.window_use, menu_mix.window_use, sizeof picture.window_use);
     for (unsigned n = 0; n < COUNT(picture.window); n++) {
-        picture.window[n] = (nshvc_window){ .left = menu_mix.window[n][0], .right = menu_mix.window[n][1] };
+        picture.window[n] = (nshvc_window){
+            .left = wide_edge(menu_mix.window[n][0]), .right = wide_edge(menu_mix.window[n][1])
+        };
     }
     picture.main = menu_mix.main;
     picture.sub = menu_mix.sub;

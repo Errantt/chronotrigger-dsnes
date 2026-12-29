@@ -66,8 +66,12 @@ u8 MenuTechPart(u8 technique);          /* the own technique that the one in the
 void MenuTechListChoose(void);
 void MenuTechListWrite(void);           /* the rows that are seen, from tech_list_scroll on */
 void MenuTechWriteRow(MenuPlace at, u8 technique);
+void MenuTechNamesRoom(void);           /* the same with full names (full_names.c): behind LIST_TECH_CHOOSE */
+void MenuTechFullListAway(void);        /* before LIST_TECH_CLOSED */
+void MenuTechWriteFullRow(unsigned n, u8 technique, u8 above);
 void MenuTechShowMark(void);
 void MenuTechExplain(void);
+bool MenuTechTwoLines(void);             /* whether what stands at the foot has two lines: the parts' names, or a long text */
 void MenuTechNameKind(void);
 
 void MenuTechMarkKind(void);

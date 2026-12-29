@@ -61,7 +61,7 @@ typedef enum TextMargin {               /* $7E0214 */
     TEXT_MARGIN_NONE                    /* 2: one line, at the edge */
 } TextMargin;
 
-enum { TEXT_INSERTS = 8, TEXT_WORD_MOST = 16 };
+enum { TEXT_INSERTS = 8, TEXT_WORD_MOST = 16, TEXT_NAME_MOST = 24 };
 
 typedef struct TextWriter {
     /* set before the start, and between steps */
@@ -83,7 +83,7 @@ typedef struct TextWriter {
     u16 number;                         /* $7E020C */
     u32 at;                             /* $7E0231: where in the text it reads on */
     u8 inserts_used;                    /* $7E023D */
-    u16 word[TEXT_WORD_MOST];           /* $7E0237: the letters of a word, a name or a number that the text puts in */
+    u16 word[TEXT_NAME_MOST];           /* $7E0237: the letters of a word, a name or a number that the text puts in */
     u8 word_letters, word_at;           /* $7E023A: how many, and the next */
 } TextWriter;
 

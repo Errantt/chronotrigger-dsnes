@@ -55,7 +55,9 @@ enum {
     FIELD_GROUND_TILES = FIELD_SIDE_TILES + 8192,
     FIELD_FRAME_TILES = 0x0F0,          /* the first of the 16 of the window's frame; and four more */
     FIELD_FRAME_TILES_MORE = 0x3FC,
-    FIELD_OVER_TILES = FIELD_SIDE_TILES + 8192,     /* of 4 colours, for layer 3: its scenery at the sides from there on too */
+    FIELD_OVER_BATTLE_TILES = FIELD_SIDE_TILES + 8192,      /* of 4 colours, for layer 3: its scenery at the sides from there on
+                                           too; and here what a battle has more (btlgfx_art.h) */
+    FIELD_OVER_TILES = FIELD_OVER_BATTLE_TILES + 0x40,
     FIELD_OVER_POINTER = 0x0FC,         /* the four of the pointer of a choice */
     FIELD_OVER_LETTERS = 0x100,         /* from here on the dialogue's letters, in a battle the font */
     FIELD_FIGURE_TILES = 0x200,         /* sprite tiles, of 16 colours: in front of these the small sprites and the

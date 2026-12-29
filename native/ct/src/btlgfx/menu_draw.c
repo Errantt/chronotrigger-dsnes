@@ -94,6 +94,9 @@ static void draw_techniques(void)
     find_technique_at_hand();
     put_side();
     put_costs(technique_at_hand());
+    for (unsigned line = 0; line < WINDOW_LIST_LINES && NarrowLettersThere(); line++) {
+        battle_points_closer(line, POINTS_COLUMN);
+    }
     BattleGfxClearTechHand();
     if (!battle_targets.picking && row < list_rows_in_view()) {
         window_hand(PAGE_TECHNIQUES, row / list_columns(), HAND_COLUMN + row % list_columns() * TECHNIQUES_APART);

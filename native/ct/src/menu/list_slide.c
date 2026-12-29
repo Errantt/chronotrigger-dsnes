@@ -42,7 +42,8 @@ void MenuListSlideStart(void)
  * @routine C2:EB1F MenuListSlideStep
  * WHAT IT DOES: Shows a sliding list at its present distance.
  * HOW: Of the first row only the lines are there that have not gone past, or have come in, and the last one has what is
- * left. One that has gone past wholly is not there any more.
+ * left. One that has gone past wholly is not there any more. What the last row has beside its 12 lines (MenuTailsRoom, not in
+ * the original) it keeps: else all that is below the list would move up.
  */
 void MenuListSlideShow(void)
 {
@@ -51,7 +52,13 @@ void MenuListSlideShow(void)
     unsigned entry = list_slide.first_entry, at = list_slide.first_run;
     unsigned lines_first = list_slide.distance < 0 ? (unsigned)-list_slide.distance
                                                    : (unsigned)(ROW_LINES - list_slide.distance);
+    unsigned more = 0;
 
+    if (list_slide.rows != 0 && list_slide.first_run + list_slide.rows <= before->count) {
+        unsigned last = before->run[list_slide.first_run + list_slide.rows - 1].lines;
+
+        more = last > ROW_LINES ? last - ROW_LINES : 0;
+    }
     if (lines_first == 0) {
         entry++;
         lines_first = ROW_LINES;
@@ -60,7 +67,7 @@ void MenuListSlideShow(void)
         LineRun run = rows_kept[entry + n];
 
         run.value[0] = (s16)(run.value[0] + list_slide.distance);
-        run.lines = (u8)(n == 0 ? lines_first : n == list_slide.rows ? ROW_LINES - lines_first : ROW_LINES);
+        run.lines = (u8)(n == 0 ? lines_first : n == list_slide.rows ? ROW_LINES - lines_first + more : ROW_LINES);
         if (run.lines != 0) {
             to->run[at++] = run;
         }

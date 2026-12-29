@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "menu/menu_items.h"
+#include "world/names.h"
 #include "menu/menu_party.h"
 
 /* The steps, by menu_step. */
@@ -32,6 +33,7 @@ void MenuItemsShowPanel(void)
     enum { HELP_ROW = 2, HELP_ROWS = 8, FRONT_SCROLL = 1 };
 
     MenuCommandsRun(LIST_ITEM_PANEL);
+    MenuFullNamesRoom();
     letter_look = 0;
     help_text_anew = true;
     MenuColours(FIRST_COLOUR, menu_choice_colours[ITEMS_COLOURS], COLOURS);
@@ -67,17 +69,18 @@ void MenuItemsReturnToPanel(void)
  */
 void MenuItemsOpen(void)
 {
-    enum { BAR_LINES = 0x6800, BAR_COLUMN = 0xE8, BAR_LINE = 0x50 };
+    enum { BAR_LINES = 0x6800, BAR_COLUMN = 0xE8, BAR_LINE = 0x50, ASIDE = 2 };
 
     MenuHideBag();
     MenuCommandsRun(LIST_ITEM_SCREEN);
+    MenuFullNamesRoom();
     MenuShiftsOff(SHIFTS_THIRD, false);
     MenuShiftsOff(SHIFTS_THIRD, true);
     letter_look = 0;
     list_first_cursor = 0;
     MenuListSize(BAG_ROWS_IN_SIGHT, (u16)(BAG_PLACES / bag_places_a_row()), BAR_LINES);
     list_last_cursor = (u8)((BAG_ROWS_IN_SIGHT - 1) * bag_places_a_row());
-    scroll_bar_column = BAR_COLUMN;
+    scroll_bar_column = (u8)(BAR_COLUMN + (FULL_NAME_KINDS && menu_full_names() && !NarrowLettersThere() ? ASIDE : 0));
     scroll_bar_line = BAR_LINE;
     scroll_bar_position = bag_scroll;
     MenuStartScrollBar();

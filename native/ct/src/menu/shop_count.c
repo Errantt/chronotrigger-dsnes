@@ -1,6 +1,7 @@
 /* shop_count.c: how many of a ware: opening and closing that window, and counting up and down with the sum that belongs
    to it. */
 #include "menu/menu_shops.h"
+#include "world/names.h"
 
 /* The columns in which the line with the facts of the ware comes into sight, under the list. */
 enum { FACTS_COLUMN = 14 };
@@ -15,7 +16,9 @@ static u8 facts_columns(void)
  */
 static void ShopCountWrite(void)
 {
+    menu_aside = menu_full_names() && !NarrowLettersThere();
     MenuCommandsRun(LIST_SHOP_COUNT);
+    menu_aside = 0;
     MenuShow(SHOW_LAYER_1_LOWER);
 }
 
@@ -48,6 +51,24 @@ void ShopCountMove(void)
     ShopCountWrite();
 }
 
+/* The ware's full name has no room between the hand and the number, so it begins two columns further left, a column
+   behind the names of the list, and the numbers stand one further right: up to the window's edge, as the prices. */
+static void ShopCountName(MenuPlace at)
+{
+    enum { LINE = 9, PALETTE = 6, CELLS = 18, ROWS = 10, ROOM = 104 };
+    static const MenuName none;
+    MenuName name = { .of = NAME_OF_ITEM, .number = shop_ware, .group = NAMES_PLAIN, .room = ROOM };
+
+    MenuFillBox((MenuPlace)(at - MENU_ROW), CELLS, ROWS, menu_letter_cell(LETTER_BLANK, 0));
+    MenuFullNamesColours(PALETTE, 1 << NAMES_PLAIN | 1 << NAMES_DULL);
+    MenuNameLineDraw(LINE, name, none);
+    MenuTailsDraw(LINE + 1, name);
+    at = MenuKindPictureWrite(at, shop_ware, 0);
+    MenuNameLinePlace(at, LINE, FULL_NAME_CELLS);
+    MenuTailsPlace((MenuPlace)(at + 2 * MENU_ROW), LINE + 1);
+    letter_look = 0;
+}
+
 /*
  * @routine C2:DF76 ShopCountOpen
  * WHAT IT DOES: Opens the window in which it is chosen how many: the ware's name, the number, the sum, and what the
@@ -60,7 +81,11 @@ void ShopCountOpen(void)
     text_count = item_facts[shop_ware].strength;
     menu_cursor = SHOP_COUNT;
     MenuShiftColumns(SHIFTS_SECOND, false, FACTS_COLUMN, facts_columns(), SHOW_1, FACTS_LINE);
-    (void)MenuItemNameWrite(menu_at(LAYER_1, NAME_COLUMN, NAME_ROW), shop_ware);
+    if (menu_full_names()) {
+        ShopCountName(menu_at(LAYER_1, NAME_COLUMN - 2, NAME_ROW));
+    } else {
+        (void)MenuItemNameWrite(menu_at(LAYER_1, NAME_COLUMN, NAME_ROW), shop_ware);
+    }
     ShopCountWrite();
     MenuCommandsRun((MenuList)(LIST_SHOP_FACTS + MenuItemClass(shop_ware)));
 }

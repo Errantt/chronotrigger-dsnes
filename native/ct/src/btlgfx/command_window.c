@@ -12,6 +12,10 @@ enum { WINDOW_CELLS = 7, WINDOWS_APART = 6 };
 
 void window_page_clear(WindowPage page)
 {
+    battle_names_clear(page);
+    if (page == PAGE_PANEL) {
+        battle_party_clear();
+    }
     for (unsigned row = 0; row < WINDOW_ROWS; row++) {
         for (unsigned column = 0; column < WINDOW_COLUMNS; column++) {
             put_letter(page, row, column, LETTER_BLANK, TEXT_WHITE);
@@ -66,7 +70,7 @@ void window_frame_put(unsigned frame)
  */
 void BattleGfxClearWindowLayer(void)
 {
-    memcpy(window_frame, window_frames[FRAME_PANEL], sizeof window_frame);
+    battle_panel_frame();
 }
 
 /* ---- the windows ---- */
@@ -173,6 +177,10 @@ void BattleGfxWhitenName(u8 fighter)
     unsigned column = battle_menu.gauges == GAUGES_WITH_NAMES ? NAME_BEHIND_GAUGE : NAME;
 
     if (!is_member(fighter)) {
+        return;
+    }
+    if (FullNamesThere()) {
+        battle_party_name(fighter, TEXT_WHITE);
         return;
     }
     window_colour(PAGE_PANEL, 2 * fighter, column, MEMBER_NAME_LETTERS, TEXT_WHITE);

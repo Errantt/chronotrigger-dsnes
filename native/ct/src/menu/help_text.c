@@ -105,7 +105,7 @@ void MenuHelpShow(u8 item)
     }
     help_text_shown = item;
     help_text_anew = false;
-    MenuHelpStart(&menu_item_help, item, menu_at(LAYER_3, COLUMN, ROW), ROWS, ROW);
+    MenuHelpStart(&menu_item_help, item, menu_at(LAYER_3, COLUMN - menu_spread(), ROW), ROWS, ROW);
 }
 
 /* ---- the settings ---- */

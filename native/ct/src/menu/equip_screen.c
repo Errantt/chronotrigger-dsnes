@@ -340,7 +340,11 @@ Flow MenuEquipScrollItems(void)
             wearable_scroll--;
             row--;
         }
-        MenuEquipDrawRow(menu_at(LAYER_3, COLUMN, ROW_BEHIND), wearable_items[row], wearable_counts[row]);
+        if (menu_full_names()) {
+            MenuEquipDrawFullRow(ROWS, wearable_items[row], list_slide.step > 0 ? wearable_items[row - 1] : 0);
+        } else {
+            MenuEquipDrawRow(menu_at(LAYER_3, COLUMN, ROW_BEHIND), wearable_items[row], wearable_counts[row]);
+        }
         MenuShow(SHOW_LAYER_3_SCREEN);
         MenuCursorSound();
         if (repeat_afresh) {

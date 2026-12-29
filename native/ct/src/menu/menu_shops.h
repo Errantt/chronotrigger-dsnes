@@ -59,12 +59,13 @@ void ShopBuyWriteRow(MenuPlace at, u8 row);
 void ShopMakeSellList(void);
 void ShopSellWrite(void);
 void ShopSellWriteRow(MenuPlace at, u8 row);
+void ShopFullListAway(void);            /* behind LIST_SHOP_COMMANDS: what full names have left */
 static inline MenuPlace shop_row_at(u8 row)     /* the row that comes in when a list slides is the one behind the last
                                                    in sight */
 {
-    enum { COLUMN = 14, FIRST_ROW = 5, ROWS_APART = 2 };
+    enum { COLUMN = 14, WIDE_COLUMN = 12, FIRST_ROW = 5, ROWS_APART = 2 };
 
-    return menu_at(LAYER_1, COLUMN, FIRST_ROW + row * ROWS_APART);
+    return menu_at(LAYER_1, menu_wide() ? WIDE_COLUMN : COLUMN, FIRST_ROW + row * ROWS_APART);
 }
 
 void ShopCountMove(void);               /* shop_count.c */

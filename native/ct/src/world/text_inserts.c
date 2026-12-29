@@ -2,6 +2,7 @@
    */
 #include "data/text_tables.h"
 #include "system/game.h"
+#include "world/names.h"
 #include "world/text.h"
 
 enum { GIVEN_NAME_LETTERS = NAME_LETTERS - 1 };
@@ -10,6 +11,17 @@ enum { GIVEN_NAME_LETTERS = NAME_LETTERS - 1 };
 static u8 next_insert(TextWriter *writer)
 {
     return (u8)writer->inserts[writer->inserts_used++ % TEXT_INSERTS];
+}
+
+/* A name in full, with blanks behind it up to the length that the cartridge's have if `filled`. */
+static void say_full_name(TextWriter *writer, NameOf of, u8 number, bool filled)
+{
+    Bytes name = FullName(of, number);
+
+    TextSayWord(writer, name.at, name.size, TEXT_NAME_MOST);
+    while (filled && writer->word_letters < NAME_ROW) {
+        writer->word[writer->word_letters++] = NAME_END;
+    }
 }
 
 /*
@@ -23,6 +35,10 @@ static void say_technique(TextWriter *writer)
     const u8 *name;
 
     if (technique >= TECHNIQUE_NAMES) {
+        return;
+    }
+    if (FullNamesThere()) {
+        say_full_name(writer, NAME_OF_TECHNIQUE, technique, false);
         return;
     }
     name = technique_names[technique];
@@ -41,7 +57,9 @@ static void say_enemy(TextWriter *writer)
 {
     u8 enemy = next_insert(writer);
 
-    if (enemy < ENEMY_NAMES) {
+    if (enemy < ENEMY_NAMES && FullNamesThere()) {
+        say_full_name(writer, NAME_OF_ENEMY, enemy, true);
+    } else if (enemy < ENEMY_NAMES) {
         TextSayWord(writer, enemy_names[enemy], VER(11, 8), VER(11, 8));
     }
 }
@@ -118,7 +136,9 @@ void TextPutIn(TextWriter *writer, u8 code)
     } else if (code == CODE_SECOND_NICKNAME) {
         say_second_nickname(writer);
     } else if (code == CODE_ITEM) {
-        if (writer->item < ITEM_NAMES) {
+        if (writer->item < ITEM_NAMES && FullNamesThere()) {
+            say_full_name(writer, NAME_OF_ITEM, writer->item, false);
+        } else if (writer->item < ITEM_NAMES) {
             TextSayName(writer, item_names[writer->item] + 1, NAME_END, VER(10, 8));
         }
     } else if (code == CODE_EPOCH) {

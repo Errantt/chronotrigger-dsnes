@@ -140,6 +140,7 @@ void ShopMembersClose(void)
     menu_cursor = choice_place;
     menu_step = STEP_COMMAND;
     MenuCommandsRun(LIST_SHOP_COMMANDS);
+    ShopFullListAway();
     MenuShow(SHOW_LAYER_1_TEXT);
 }
 
@@ -177,6 +178,7 @@ static void show_equipment(void)
 {
     (void)MenuCopyChosenMember();
     MenuCommandsRun(LIST_SHOP_EQUIPMENT);
+    MenuWornHands();
     ShopDrawWorn();
 }
 
@@ -237,7 +239,7 @@ void ShopEquipmentList(void)
     enum { ARROWS_COLUMN = 0x68, ARROWS_LINE = 0x2A };
 
     ShopEquipmentMark();
-    scroll_bar_column = ARROWS_COLUMN;
+    scroll_bar_column = (u8)(ARROWS_COLUMN + (menu_wide() ? WIDE_ARROWS_ASIDE : 0));
     scroll_bar_line = ARROWS_LINE;
     MenuEquipMakeList();
     MenuShow(SHOW_LAYER_1_MIDDLE);

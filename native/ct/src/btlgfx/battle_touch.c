@@ -109,7 +109,7 @@ static bool on_windows(s16 column, s16 line)
 static bool on_band(s16 column, s16 line)
 {
     return battle_screen.band_shown && windows_there()
-        && on_rows(column, line, battle_window_places().band, BAND_WINDOW_LINES);
+        && on_rows(column, line, battle_window_places().band, band_lines());
 }
 
 /* The lines of text in a window lie closer together than their cells do (screen_frame.c). */
@@ -143,10 +143,10 @@ static u8 command_window_at(s16 column)
    gauges are shown. */
 static u8 panel_member_at(s16 column, s16 line)
 {
-    enum { PARTY_LEFT = 13 * CELL };
+    s16 party_left = (FullNamesThere() ? PARTY_COLUMN : 13) * CELL;
     u8 member = text_line_at(line);
 
-    return column >= PARTY_LEFT && figures[member].present ? member : FIGHTER_NONE;
+    return column >= party_left && figures[member].present ? member : FIGHTER_NONE;
 }
 
 /* ---- the fighters ---- */
@@ -929,7 +929,7 @@ static void say_free_lines(TouchGame *say)
     WindowPlaces places = battle_window_places();
 
     if (battle_screen.windows_low) {
-        say->free_from = (s16)(places.band + BAND_WINDOW_LINES);
+        say->free_from = (s16)(places.band + band_lines());
         say->free_to = places.windows;
     } else {
         say->free_from = (s16)(places.windows + WINDOW_LINES);

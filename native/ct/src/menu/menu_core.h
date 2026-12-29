@@ -43,6 +43,7 @@ static inline MenuPlace menu_at(int layer, int column, int row)
 /* What the columns and rows of window commands and of a text's own codes are counted from. Only COMMAND_PLACE and the
    screens themselves change it. */
 extern MenuPlace menu_base;
+extern u8 menu_aside;                   /* columns that the lists of commands stand further right than they say */
 
 /* How a cell looks: all of it but its tile, whose lowest eight bits a text writes beside it. */
 enum {
@@ -98,7 +99,11 @@ enum {                                  /* where in it what is */
     TILES_MODE = TILES_SHOP_NUMBERS + SHOP_NUMBER_TILES,
     TILES_QUESTION = TILES_MODE + MODE_TILES,           /* a line or two of letters that a screen writes with
                                                            MenuTextDraw */
-    MENU_TILES = TILES_QUESTION + 128
+    TILES_FULL_NAMES = TILES_QUESTION + 128,            /* lines of letters with the items' names (full_names.c) */
+    FULL_NAME_LINES = 18, FULL_NAME_CELLS = 13, FULL_NAME_KIND_CELLS = 8,
+    FULL_NAME_KINDS = 1,                                /* whether the kind of thing stands behind the count */
+    TILES_NARROW = TILES_FULL_NAMES + FULL_NAME_LINES * 64,     /* a row of tiles for each of a page (narrow_text.c) */
+    MENU_TILES = TILES_NARROW + PAGE_CELLS
 };
 extern TileSet menu_front_tiles;        /* 4 colours: layer 3 */
 enum {
@@ -110,7 +115,10 @@ enum {
     FRONT_ERA = FRONT_SLOT_NUMBERS + 3 * 64,            /* a line */
     FRONT_NOTICE = FRONT_ERA + 64,                      /* two lines of the choices of names, modes and files */
     FRONT_EXCHANGE = FRONT_NOTICE + 128,                /* the waving picture */
-    MENU_FRONT_TILES = FRONT_EXCHANGE + EXCHANGE_TILES
+    FRONT_FULL_NAMES = FRONT_EXCHANGE + EXCHANGE_TILES, /* lines of names as in menu_tiles, FRONT_NAME_LINES */
+    FRONT_NAME_LINES = 9,
+    FRONT_NARROW = FRONT_FULL_NAMES + FRONT_NAME_LINES * 64,    /* as TILES_NARROW */
+    MENU_FRONT_TILES = FRONT_NARROW + PAGE_CELLS
 };
 extern TileSet menu_sprite_tiles;       /* 16 colours */
 enum {
@@ -388,6 +396,54 @@ enum {
 MenuPlace MenuNumberWrite(MenuPlace at, u32 number, u8 how);
 MenuPlace MenuTimeWrite(MenuPlace at, const PlayTime *time);
 MenuPlace MenuItemNameWrite(MenuPlace at, u8 item);             /* an item's whole name, with its picture */
+
+/* ---- full names (full_names.c): not in the original ---- */
+
+bool menu_full_names(void);             /* whether there are any */
+
+/* With full names two screens are two columns wider than the original's: their windows begin a column further left and end
+   one further right, and one frame divides the left half from the right. In the shop, whose windows then reach the
+   screen's edges, the list also begins two columns further left. The pages' windows are drawn as ever, and spread when
+   they are shown (picture_transfers.c); sprites, layer 3 and the shop's list are placed by whoever draws them. */
+typedef enum MenuWide { WIDE_NOT, WIDE_GEAR, WIDE_SHOP } MenuWide;
+/* With narrow letters the windows end where the original's do. The equipment's right half begins a
+   column further right, and the left one's windows are a column wider; in the shop the frames between the left windows and
+   the lists stand two columns further left. menu_wide() says which of the two screens it is all the same, menu_spread() whether the windows are wider. */
+MenuWide menu_wide(void);
+bool menu_spread(void);
+enum { WIDE_ASIDE = 8, WIDE_ARROWS_ASIDE = 10 };        /* dots: of a hand to the left or right; of a list's arrows */
+unsigned menu_arrows_aside(void);        /* of the lists of the equipment, whose windows end elsewhere with narrow letters */
+enum { NARROW_SELL_ASIDE = 5 };         /* of the shop's "Sell" and its hand, to the left, as its letters are narrower */
+enum { NARROW_GEAR_ASIDE = 3 };         /* of what is worn and the hand before it, clear of the longest name in the list */
+
+/* The colours a name can have, all in one palette of a screen, which MenuFullNamesColours makes of those of the menus. */
+typedef enum MenuNameGroup { NAMES_USABLE, NAMES_DULL, NAMES_PLAIN, NAMES_NEXT, LETTER_COLOURS_EACH } MenuNameGroup;
+void MenuFullNamesColours(u8 palette, unsigned groups);         /* a bit for each group that is wanted */
+
+/* A name, or none for number 0. One wider than `room` dots is written as the cartridge has it. */
+typedef struct MenuName { u8 of, number, group, column; u16 room; } MenuName;
+                                        /* NameOf (world/names.h), MenuNameGroup; `column` is in dots */
+/* The tiles for a line of a list are drawn first, with the tails of the name above it, and then placed: `at` is the
+   letters' row. The upper row is always FULL_NAME_CELLS wide, for the tails; the lower one can be shorter, where a number
+   follows. Behind the last line there is one for its tails. The lines from FRONT_NAMES_LINE on are layer 3's, which have
+   the colours of the plain letters there. */
+enum { FRONT_NAMES_LINE = 0x80 };
+void MenuNameLineDraw(unsigned line, MenuName name, MenuName above);
+void MenuNameLinePicture(unsigned line, unsigned column, u8 item, MenuNameGroup group);  /* of the item, into a line */
+void MenuTailsDraw(unsigned line, MenuName above);              /* for the one behind the last */
+void MenuNameLinePlace(MenuPlace at, unsigned line, unsigned cells);
+void MenuNameLineNumber(unsigned line, unsigned end, u32 number, MenuNameGroup group);  /* narrow, up to the dot `end` */
+void MenuTailsPlace(MenuPlace at, unsigned line);
+MenuPlace MenuKindPictureWrite(MenuPlace at, u8 item, u8 look);         /* the picture before an item's name */
+void MenuTailsRoom(unsigned lines, unsigned run);       /* menu_lines[lines], whose run is the last row in sight: longer */
+
+/* The bag's: a row of the page, with the tails of the item above it; then its cells: the name with its picture,
+   FULL_NAME_CELLS + 1, and what kind of thing it is, FULL_NAME_KIND_CELLS. */
+void MenuFullNameDraw(unsigned row, u8 item, u8 above);
+void MenuNarrowBagRow(MenuPlace at, unsigned row, u8 item, unsigned count);     /* all of it, with narrow letters */
+void MenuFullNamesRoom(void);           /* behind the window commands of the item screen */
+MenuPlace MenuFullNameWrite(MenuPlace at, u8 item, unsigned row);
+MenuPlace MenuFullNameKindWrite(MenuPlace at, unsigned row);
 MenuPlace MenuTechNameWrite(MenuPlace at, u8 technique, bool picture);  /* `picture`: with the sign some have before
                                                                            it */
 

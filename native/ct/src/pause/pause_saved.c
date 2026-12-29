@@ -1,6 +1,9 @@
 /* pause_saved.c: the quick save as the menu shows a saved game (pause_saved.h). */
+#include <string.h>
+
 #include "pause/pause_saved.h"
 #include "system/language.h"
+#include "world/names.h"
 
 /* ---- letters ---- */
 
@@ -26,19 +29,28 @@ static void put_word(ArtScreen *screen, int column, int row, const MenuWord *wor
     art_codes(screen, at(column), at(row), VER(word->english, word->japanese), word->count, COLOUR_WHITE);
 }
 
-enum { BLANK = 0xFF, MOST_DIGITS = 7 };
+enum { BLANK = 0xFF, MOST_DIGITS = 7, MOST_SIGNS = 1 };
 
-/* A number with blanks before it, but always a last digit. */
-static void put_number(ArtScreen *screen, int column, int row, u32 number, unsigned digits)
+/* A number with blanks before it, but always a last digit, and what is right behind it. */
+static void put_number_and(ArtScreen *screen, int column, int row, u32 number, unsigned digits, const MenuWord *behind)
 {
     const u8 zero = VER(0xD4, 0x73);
-    u8 codes[MOST_DIGITS];
+    unsigned signs = behind != NULL ? behind->count : 0;
+    u8 codes[MOST_DIGITS + MOST_SIGNS];
 
     for (unsigned i = digits; i > 0; i--) {
         codes[i - 1] = number == 0 && i < digits ? BLANK : (u8)(zero + number % 10);
         number /= 10;
     }
-    art_codes(screen, at(column), at(row), codes, digits, COLOUR_WHITE);
+    if (behind != NULL) {
+        memcpy(&codes[digits], VER(behind->english, behind->japanese), signs);
+    }
+    art_codes_to(screen, at(column + (int)(digits + signs)), at(row), codes, digits + signs, COLOUR_WHITE);
+}
+
+static void put_number(ArtScreen *screen, int column, int row, u32 number, unsigned digits)
+{
+    put_number_and(screen, column, row, number, digits, NULL);
 }
 
 /* ---- the party ---- */
@@ -110,12 +122,24 @@ static unsigned chapter_of(const Game *saved)
     return chapter;
 }
 
-/* From a hundred hours on the clock stands. */
+/* From a hundred hours on the clock stands. In narrow letters the hours, the colon and the minutes are one piece, as in
+   the menu. */
 static void put_time(ArtScreen *screen, int row, const PlayTime *time)
 {
     enum { HOURS = 8, COLON = 10, MINUTES = 11, MOST_HOURS = 99, MOST_MINUTES = 59 };
     static const u8 colon = 0x2D;
     bool over = time->past_hundred_hours;
+
+    if (NarrowLettersThere()) {
+        const u8 zero = 0xD4, nine = 9, five = 5;
+        const u8 codes[] = {
+            (u8)(zero + (over ? nine : time->hour_tens)), (u8)(zero + (over ? nine : time->hour_ones)), colon,
+            (u8)(zero + (over ? five : time->minute_tens)), (u8)(zero + (over ? nine : time->minute_ones))
+        };
+
+        art_codes_to(screen, at(MINUTES + 2), at(row), codes, COUNT(codes), COLOUR_WHITE);
+        return;
+    }
 
     put_number(screen, HOURS, row, over ? MOST_HOURS : time->hour_tens * 10u + time->hour_ones, 2);
     art_codes(screen, at(COLON), at(row), &colon, 1, COLOUR_WHITE);
@@ -126,7 +150,7 @@ static void put_time(ArtScreen *screen, int row, const PlayTime *time)
    story the menu says that there is no money (MenuSlotKeep). */
 static void put_figures(ArtScreen *screen, const Game *saved)
 {
-    enum { WORDS = 3, TIME_ROW = 20, MONEY_ROW = 22, SAVES_ROW = 24, MONEY = 5, MONEY_WORD = 12, SAVES = 10 };
+    enum { WORDS = 3, TIME_ROW = 20, MONEY_ROW = 22, SAVES_ROW = 24, MONEY = 5, SAVES = 10, SIGN = 5 };
     enum { ERA_X = 32, ERA_Y = 140, MOST_SAVES = 999 };
     enum { MONEY_MARK_AT = 0x190, NO_MONEY = 0x80 };
     u32 money = saved->story[MONEY_MARK_AT] & NO_MONEY ? 0 : saved->money;
@@ -135,9 +159,13 @@ static void put_figures(ArtScreen *screen, const Game *saved)
     art_story_name(screen, ERA_X, ERA_Y, pause_eras[era % PAUSE_ERAS]);
     put_word(screen, WORDS, TIME_ROW, &word_time);
     put_time(screen, TIME_ROW, &saved->time);
-    put_number(screen, MONEY, MONEY_ROW, money, MOST_DIGITS);
-    put_word(screen, MONEY_WORD, MONEY_ROW, &word_money);
-    put_word(screen, WORDS, SAVES_ROW, &word_saves);
+    put_number_and(screen, MONEY, MONEY_ROW, money, MOST_DIGITS, &word_money);
+    if (NarrowLettersThere()) {                 /* the sign for a number keeps its place */
+        art_codes(screen, at(WORDS), at(SAVES_ROW), word_saves.english, SIGN, COLOUR_WHITE);
+        art_codes(screen, at(WORDS + SIGN), at(SAVES_ROW), &word_saves.english[SIGN], 1, COLOUR_WHITE);
+    } else {
+        put_word(screen, WORDS, SAVES_ROW, &word_saves);
+    }
     put_number(screen, SAVES, SAVES_ROW, saved->times_saved > MOST_SAVES ? MOST_SAVES : saved->times_saved, 3);
 }
 

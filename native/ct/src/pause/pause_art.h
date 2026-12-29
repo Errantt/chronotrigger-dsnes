@@ -36,6 +36,8 @@ unsigned art_letters(const char *text);                 /* how many */
 /* So many of the game's own letter codes, as the present language has them: a character's name, a number. 0xFF and
    what is below the first letter are blank. */
 void art_codes(ArtScreen *screen, int x, int y, const u8 *codes, unsigned count, PauseColour colour);
+void art_codes_to(ArtScreen *screen, int end, int y, const u8 *codes, unsigned count, PauseColour colour); /* up to there */
+/* With the menus' narrow letters (NarrowLettersThere) all of these have them too. */
 
 /* ---- large letters, 12 lines high ---- */
 

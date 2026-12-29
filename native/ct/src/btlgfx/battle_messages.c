@@ -13,12 +13,23 @@
 
 /* The band's letters stand in both sets of tiles that layer 3 can have. */
 enum { CANVASES = 2, CANVAS_ROW = MESSAGE_LOWER - MESSAGE_UPPER };
+_Static_assert(2 * (int)MESSAGE_COLUMNS <= (int)BATTLE_MESSAGE_TILES_COUNT, "the second line's tiles");
 static TextCanvas canvas(unsigned n)
 {
     return (TextCanvas){
         .tiles = n == 0 ? &field_over_tiles : &effect_layer_tiles,
         .first = MESSAGE_UPPER, .row_apart = CANVAS_ROW, .columns = MESSAGE_COLUMNS
     };
+}
+
+/* The second line, for what enemies say and explanations of techniques in the official script. */
+static TextCanvas second_canvas(unsigned n)
+{
+    TextCanvas one = canvas(n);
+
+    one.first = BATTLE_MESSAGE_TILES;
+    one.row_apart = MESSAGE_COLUMNS;
+    return one;
 }
 
 /*
@@ -28,21 +39,25 @@ static TextCanvas canvas(unsigned n)
 void BattleGfxClearMessage(void)
 {
     for (unsigned n = 0; n < CANVASES; n++) {
-        TextCanvas one = canvas(n);
+        TextCanvas one = canvas(n), second = second_canvas(n);
 
         TextCanvasClear(&one);
+        TextCanvasClear(&second);
     }
 }
 
 /*
  * @routine CD:025E BattleGfxPrepareMessage
- * WHAT IT DOES: Writes a text into the band's tiles, the whole of it.
+ * WHAT IT DOES: Writes a text into the band's tiles, the whole of it. The band is as high as its lines are.
  */
 static void BattleGfxPrepareMessage(const BlockSet *texts, u8 number, const u32 inserts[TEXT_INSERTS], u8 item)
 {
     enum { WHOLE_LINE = 64 };
 
+    bool two_lines = (texts == &enemy_speeches || texts == &technique_helps) && FullNamesThere();
+
     BattleGfxClearMessage();
+    battle_screen.band_tall = false;
     for (unsigned n = 0; n < CANVASES; n++) {
         TextWriter writer = {
             .canvas = canvas(n), .margin = TEXT_MARGIN_WINDOW, .letters_a_step = WHOLE_LINE, .item = item
@@ -53,6 +68,13 @@ static void BattleGfxPrepareMessage(const BlockSet *texts, u8 number, const u32 
         do {
             TextStep(&writer);
         } while (writer.stop == TEXT_STEP_DONE);
+        if (writer.stop == TEXT_LINE_ENDS && two_lines) {
+            battle_screen.band_tall = true;
+            writer.canvas = second_canvas(n);
+            do {
+                TextStep(&writer);
+            } while (writer.stop == TEXT_STEP_DONE);
+        }
     }
 }
 

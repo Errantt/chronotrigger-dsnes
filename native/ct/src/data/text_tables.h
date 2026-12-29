@@ -11,6 +11,7 @@
 #include "data/data.h"
 
 enum { GLYPH_ROWS = 12, GLYPH_COLUMNS = 12 };
+typedef struct Glyph8 { u8 dots[8][8]; } Glyph8;
 typedef struct Glyph { u8 dots[GLYPH_ROWS][GLYPH_COLUMNS]; } Glyph;     /* 0 to 3 */
 
 extern const Glyph *text_glyphs;
@@ -25,6 +26,13 @@ enum { ITEM_NAMES = 242, TECHNIQUE_NAMES = 117, ENEMY_NAMES = 251, NAME_ROW = 11
 #define NAME_END VER(0xEF, 0xFF)
 enum { NAME_PICTURE = 0x2F };           /* the sign before the names of some techniques, which texts leave out */
 extern const u8 (*item_names)[NAME_ROW];
+/* Of any length, ended by 0, without what stands before a name; count 0 where there are none (world/names.h). */
+extern BlockSet item_full_names, technique_full_names, enemy_full_names;
+/* The menus' letters cut narrower, by the menus' letter codes: dots 0 to 3 as in their tiles, and how far it is to the next
+   letter, 0 where there is none. NULL without them. */
+enum { NARROW_LETTERS = 256, NARROW_ROWS = 8 };
+extern const Glyph8 *narrow_letters;
+extern const u8 *narrow_letter_widths;
 extern const u8 (*technique_names)[NAME_ROW];
 extern const u8 (*enemy_names)[NAME_ROW];
 

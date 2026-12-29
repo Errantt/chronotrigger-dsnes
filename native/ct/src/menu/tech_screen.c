@@ -57,6 +57,7 @@ void MenuTechClose(void)
 {
     menu_lines_on = TECH_LINES_PANEL;
     MenuFiguresTaskStart();
+    MenuTechFullListAway();
     MenuCommandsRun(LIST_TECH_CLOSED);
     MenuShow(SHOW_LAYER_1_TEXT);
 }
@@ -72,6 +73,7 @@ void MenuTechOpen(void)
     enum { WORN = 0x80 };
 
     MenuCommandsRun(LIST_TECH_CHOOSE);
+    MenuTechNamesRoom();
     menu_cursor = tech_member_cursor + TECH_MEMBER_PLACES;
     place_and_member_before = NO_ROW;
     help_text_anew = true;
@@ -116,8 +118,13 @@ static bool MenuTechListScroll(void)
         list_slide.frames = 1;
     }
     tech_list_scroll += down ? 1 : -1;
-    MenuTechWriteRow(menu_at(LAYER_1, COLUMN, NEW_ROW),
-                     tech_list[tech_list_scroll + (down ? TECH_ROWS_IN_SIGHT - 1 : 0)]);
+    if (menu_full_names()) {
+        MenuTechWriteFullRow(TECH_ROWS_IN_SIGHT, tech_list[tech_list_scroll + (down ? TECH_ROWS_IN_SIGHT - 1 : 0)],
+                             down ? tech_list[tech_list_scroll + TECH_ROWS_IN_SIGHT - 2] : 0);
+    } else {
+        MenuTechWriteRow(menu_at(LAYER_1, COLUMN, NEW_ROW),
+                         tech_list[tech_list_scroll + (down ? TECH_ROWS_IN_SIGHT - 1 : 0)]);
+    }
     MenuShow(SHOW_LAYER_1_TEXT);
     MenuCursorSound();
     return true;

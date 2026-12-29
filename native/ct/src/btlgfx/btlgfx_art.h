@@ -64,7 +64,15 @@ static inline u16 *battle_palette(unsigned palette) { return &picture.more_colou
 enum {
     EFFECT_LAYER_TILES = 0,             /* 256, by the numbers of effect_maps */
     EFFECT_LAYER_LETTERS = FIELD_OVER_LETTERS,      /* the font again, by the numbers it has in field_over_tiles */
-    EFFECT_LAYER_TILES_COUNT = 512,
+    BATTLE_NAME_TILES = 0x200, BATTLE_NAME_TILES_COUNT = 0x180,     /* in both: the lines with full names
+                                                                       (battle_names.c) */
+    BATTLE_PARTY_TILES = BATTLE_NAME_TILES + BATTLE_NAME_TILES_COUNT, BATTLE_PARTY_TILES_COUNT = 0x50,  /* and the
+                                                                       party's lines with them (battle_party.c) */
+    BATTLE_CLOSER_TILES = BATTLE_PARTY_TILES + BATTLE_PARTY_TILES_COUNT, BATTLE_CLOSER_TILES_COUNT = 0x30, /* and what
+                                                                       is beside the lists (battle_closer.c) */
+    /* Behind the scenery at the sides, in both again: the second line of the band. */
+    BATTLE_MESSAGE_TILES = FIELD_OVER_BATTLE_TILES, BATTLE_MESSAGE_TILES_COUNT = 0x40,
+    EFFECT_LAYER_TILES_COUNT = BATTLE_MESSAGE_TILES + BATTLE_MESSAGE_TILES_COUNT,
     EFFECT_MAP_CELLS = 256,             /* across: 2048 dots, laid out about the middle of the screen, so that it goes
                                            on for 896 dots beside the screen at each side. An effect's own picture is
                                            64 cells wide and as high, its four quarters 32 */

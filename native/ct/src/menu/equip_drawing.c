@@ -92,6 +92,9 @@ static void hand_on_members(void)
     if (hand_place_count == 0) {
         hand_place_count = 1;
     }
+    for (u8 n = 0; n < hand_place_count && menu_spread(); n++) {
+        hand_places[n].x -= WIDE_ASIDE;
+    }
     last = hand_place_count - 1;
     hand_places[last].down = last | HAND_EDGE;
 }
@@ -162,7 +165,7 @@ void MenuMemberScrollBar(void)
     }
     scroll_bar_end = member_last_scroll * STEPS;
     scroll_bar_step = BAR_LINES / scroll_bar_end;
-    scroll_bar_column = BAR_COLUMN;
+    scroll_bar_column = (u8)(BAR_COLUMN + menu_arrows_aside());
     scroll_bar_line = BAR_LINE;
     scroll_bar_position = member_scroll * STEPS;
     MenuStartScrollBar();

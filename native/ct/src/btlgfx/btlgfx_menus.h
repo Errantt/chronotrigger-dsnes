@@ -15,6 +15,7 @@
 #include "btlgfx/btlgfx_art.h"
 #include "field/field_video.h"
 #include "system/flow.h"
+#include "world/names.h"
 
 /* ---- the cells ---- */
 
@@ -26,6 +27,7 @@ enum {
     MAP_ROW_FRAME = FIELD_BATTLE_ROWS + 16,     /* layer 1 */
     MAP_ROW_MESSAGE = FIELD_BATTLE_ROWS + 24,   /* layer 3: the band's letters; layer 1 has its frame from row 28 on */
     MAP_ROW_MESSAGE_FRAME = FIELD_BATTLE_ROWS + 28,
+    MAP_ROW_TALL_FRAME = FIELD_BATTLE_ROWS + 22,    /* layer 1: the frame of a band of two lines, 5 rows */
     MAP_ROW_EMPTY = FIELD_BATTLE_ROWS + 12      /* nothing in any layer */
 };
 
@@ -38,6 +40,8 @@ enum { TEXT_WHITE = 2, TEXT_YELLOW = 3, TEXT_GREY = 3 };
 enum {
     LETTER_BLANK = 0xFF,
     LETTER_HAND = 0x60,                 /* four: two and two below them */
+    LETTER_SIGN = 0x5F,                 /* behind a number */
+    LETTER_H = 0x64, LETTER_M = 0x65, LETTER_P = 0x66,
     LETTER_ZERO = 0x73, LETTER_ARROW = 0x7F     /* upwards; turned over it points down */
 };
 static inline Cell text_cell(u8 letter, u8 colour)
@@ -53,6 +57,30 @@ void BattleGfxShowWindowText(WindowPage page);      /* battle_blank_transfers.c:
                                                        */
 void BattleGfxShowWindowFrame(void);                /* and the transfer of the panel's map */
 void BattleGfxClearWindowLayer(void);               /* command_window.c: the panel's frame without any window over it */
+
+/* Full names (battle_names.c; not in the original), where FullNamesThere(): a line of a page has one from `column` on,
+   which is the same for all of the page. One wider than `room` dots is written as the cartridge has it. */
+void battle_name_put(WindowPage page, unsigned line, unsigned column, NameOf of, u8 number, unsigned room, u8 colour);
+void battle_name_put_at(WindowPage page, unsigned line, unsigned dot, NameOf of, u8 number, unsigned room, u8 colour);
+void battle_names_clear(WindowPage page);           /* with the page itself: window_page_clear */
+void battle_names_show(WindowPage page);            /* BattleGfxShowWindowText's part */
+
+/* The party's part of the panel with full names (battle_party.c), from PARTY_COLUMN on. `covered`: the third command window
+   is to lie over it. The points are letters of the font. */
+enum { PARTY_COLUMN = 15 };
+void battle_party_open(bool covered);
+void battle_party_clear(void);                      /* with the page itself */
+void battle_party_name(unsigned member, u8 colour);
+void battle_party_points(unsigned member, const u8 *hp, const u8 *mp, u8 colour);
+bool battle_party_tails(unsigned column, Cell *cell);       /* what is seen of the names under the panel's rows */
+
+/* With narrow letters (NarrowLettersThere) the battle's own digits stand this far from one to the next, not 8 dots; and so
+   does what is beside the lists (battle_closer.c). */
+enum { BATTLE_DIGIT_DOTS = 7 };
+void battle_count_closer(unsigned line, unsigned column, const u8 *digits, u8 colour);      /* two digits */
+void battle_word_closer(unsigned line, unsigned column, const u8 *word, unsigned letters, u8 colour);
+void battle_points_closer(unsigned line, unsigned column);          /* from the first of the points to the cost */
+void battle_panel_frame(void);                      /* window_frame without any window: the original's or the wider one */
 
 /* A name in two rows. */
 enum { NAME_LETTERS_MOST = 16, MEMBER_NAME_LETTERS = 5, KIND_NAME_LETTERS = 11, LISTED_KINDS = 3 };
@@ -201,6 +229,8 @@ extern BattleMessages message_band;
    MESSAGE_UPPER and from MESSAGE_LOWER on. Both sets that layer 3 can have need them: a canvas for each
    (field_over_tiles, effect_layer_tiles). */
 enum { MESSAGE_COLUMNS = 32, MESSAGE_UPPER = FIELD_OVER_LETTERS, MESSAGE_LOWER = FIELD_OVER_LETTERS + 0x30 };
+/* The band's second line, which the original has not, has its tiles at BATTLE_MESSAGE_TILES, its rows one behind the
+   other. */
 
 /* setting up (battle_start_records.c, battle_start_vram.c); in another language again (battle_language.c) */
 void BattleGfxMakeNames(void);                      /* the members' and the listed kinds' */

@@ -1,6 +1,7 @@
 /* place_name_banner.c: the name of the place that the party stands on, or flies over. */
 #include "data/world_figures_tables.h"
 #include "system/state.h"
+#include "world/names.h"
 #include "world/world_craft.h"
 #include "world/world_map.h"
 #include "world/world_people.h"
@@ -11,6 +12,17 @@ STATE_LINK(world_name_writer.canvas.tiles);
 
 enum { NAME_ROW_APART = 16 };
 
+/* Where the name is written. */
+static TextCanvas name_canvas(void)
+{
+    bool is_long = FullNamesThere();
+
+    return (TextCanvas){
+        .tiles = &world_sprite_tiles, .first = is_long ? LONG_NAME_TILES : NAME_TILES, .row_apart = NAME_ROW_APART,
+        .columns = is_long ? LONG_NAME_COLUMNS : NAME_COLUMNS
+    };
+}
+
 /*
  * @routine C2:5798 WorldPlaceNameClear
  *
@@ -18,9 +30,9 @@ enum { NAME_ROW_APART = 16 };
  */
 void WorldPlaceNameClear(void)
 {
-    TextCanvasClear(&(TextCanvas){
-        .tiles = &world_sprite_tiles, .first = NAME_TILES, .row_apart = NAME_ROW_APART, .columns = NAME_COLUMNS
-    });
+    TextCanvas canvas = name_canvas();
+
+    TextCanvasClear(&canvas);
 }
 
 /*
@@ -31,9 +43,7 @@ static void begin_name(void)
     TextWriter *writer = &world_name_writer;
 
     WorldPlaceNameClear();
-    writer->canvas = (TextCanvas){
-        .tiles = &world_sprite_tiles, .first = NAME_TILES, .row_apart = NAME_ROW_APART, .columns = NAME_COLUMNS
-    };
+    writer->canvas = name_canvas();
     writer->margin = TEXT_MARGIN_NONE;
     writer->letters_a_step = 1;
     TextStart(writer, &world_place_names, world_map.place_name);
@@ -59,6 +69,20 @@ static unsigned place_name(WorldObject *banner)
     return world_name_sprites[letters];
 }
 
+/* The picture has sprites for a name of the original's length: a longer one takes it twice. */
+static void show_long_name(const WorldObject *banner, u16 number, unsigned parts)
+{
+    WorldObject part = *banner;
+
+    part.tile = LONG_NAME_TILE;
+    WorldShowPictureParts(&part, number, parts);
+    if (world_name_writer.dots > NAME_COLUMNS * 8) {
+        part.tile = LONG_NAME_TILE + NAME_COLUMNS;
+        part.x += NAME_COLUMNS * 8 * WORLD_DOT;
+        WorldShowPictureParts(&part, number, (LONG_NAME_COLUMNS - NAME_COLUMNS) / 2);
+    }
+}
+
 /*
  * @routine C2:56F9 WorldPlaceNameShow
  * @routine C2:5775 WorldPlaceNameBuildPicture
@@ -72,6 +96,10 @@ static void show_name(WorldObject *banner)
         return;
     }
     parts = place_name(banner);
+    if (FullNamesThere()) {
+        show_long_name(banner, number, parts);
+        return;
+    }
     WorldShowPictureParts(banner, number, parts < world_pictures[number].count ? parts : world_pictures[number].count);
 }
 

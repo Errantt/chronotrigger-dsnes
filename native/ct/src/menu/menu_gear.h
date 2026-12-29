@@ -102,12 +102,16 @@ void MenuEquipPreviewList(void);
 void MenuEquipMakeList(void);
 void MenuEquipDrawList(void);
 void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count);
+void MenuEquipDrawFullRow(unsigned n, u8 item, u8 above);
 void MenuEquipTryItem(void);
 void MenuEquipCompare(void);            /* the values with what the copy wears, beside those of his record */
 void MenuEquipHandPlaces(bool on_list); /* which of LIST_EQUIP_PLACES the hand has: the four places, 0 to 3, or the
                                            rows of the list, from 4 on, as many as there are; the others lead
                                            nowhere */
 void MenuDrawWorn(MenuPlace at);        /* the names of what the copy wears, two rows apart */
+/* Full names begin further left, and with them the hand (full_names.c). */
+enum { WORN_NAMES_ASIDE = 2 };
+void MenuWornHands(void);               /* the hand's four places, which a list of commands has just set */
 Flow MenuEquipOpenList(void);
 
 Flow MenuEquipListIn(void);

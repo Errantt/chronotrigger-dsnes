@@ -22,7 +22,7 @@ void TextSayWord(TextWriter *writer, const u8 *letters, u32 bytes, u32 most)
 {
     writer->word_letters = 0;
     writer->word_at = 0;
-    for (u32 at = 0; at < bytes && writer->word_letters < most && writer->word_letters < TEXT_WORD_MOST; at++) {
+    for (u32 at = 0; at < bytes && writer->word_letters < most && writer->word_letters < TEXT_NAME_MOST; at++) {
         u16 letter = letters[at];
 
         if ((letter == 1 || letter == 2) && at + 1 < bytes) {

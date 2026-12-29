@@ -114,7 +114,7 @@ static void set_up(const MenuCommand *command)
 
     switch (command->kind) {
     case COMMAND_PLACE:
-        menu_base = command->number;
+        menu_base = (MenuPlace)(command->number + menu_aside);
         break;
     case COMMAND_LINES:
         menu_lines[command->column] = (MenuLines){ .kind = command->row, .runs = *runs };
