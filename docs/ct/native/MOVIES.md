@@ -37,9 +37,12 @@ beforehand.
 
 ## Drawn larger
 
-The picture is 320 by 178 dots. On all GPU renderers, **Pause → Cinematics** changes Cinematic Quality.
+The picture is 320 by 178 dots. On all GPU renderers, **Pause → Cinematics** chooses how it is drawn, or
+turns the movies off.
 High uses a 160-channel model and Medium uses 96 channels. Original shows the decoded picture
-without smoothing, neural enlargement, sharpening or grain. Changes take effect when playback resumes.
+without smoothing, neural enlargement, sharpening or grain. Off plays no movie, and the game goes on as it does without
+the disc. Changes take effect when playback resumes; a movie that is turned off while it shows fades out as if skipped.
+A net that the device cannot have is passed over.
 
 **First launch with the movies installed.** The game tries High first, then Medium. It warms up on frame 60
 of the opening and times frames 61 through 66, including unpacking, smoothing, inference and colour conversion.
@@ -197,8 +200,8 @@ frame, the sound is held, the movie plays, and then picture and sound are as the
 it: it fades out in half a second. The touch controls show the arrow that goes on with a dialogue meanwhile. The pause
 screen stops a movie, and a quick save goes on in the middle of it.
 
-It is over at once, in the same frame, when the movie's file is not there, and in the scenes that the title runs by itself
-while nobody touches it (story byte 0x62 counts those), except for the opening.
+It is over at once, in the same frame, when the movie's file is not there, when Cinematics is Off, and in the scenes that
+the title runs by itself while nobody touches it (story byte 0x62 counts those), except for the opening.
 
 ## Where each belongs
 

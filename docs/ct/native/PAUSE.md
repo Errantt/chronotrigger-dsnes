@@ -48,9 +48,9 @@ picture. Nothing is blurred and the picture is not darkened.
   is passed over when the game's data has none of it ([RESTORED.md](RESTORED.md)).
 - **Filter** is Off or Cathode Ray: the picture as a television with a tube shows it, by the engine's CRT filter. It is
   Off until the player chooses otherwise, and is saved for later launches. An engine without the filter leaves the item out.
-- **Cinematics** cycles Cinematic Quality through Original, Medium and High on all GPU renderers with the movies
-  installed. The foot shows the current choice. The [first-launch test](MOVIES.md#drawn-larger) sets the
-  default. A change applies when playback resumes and is saved for later launches.
+- **Cinematics** cycles through Off, Original, Medium and High on all GPU renderers with the movies installed. Off plays
+  none of them; the other three are how they are drawn. The foot shows the current choice. The
+  [first-launch test](MOVIES.md#drawn-larger) sets the default. A change applies when playback resumes and is saved for later launches.
 - **Add Files** is there only in a download that was set up without the disc or without the DS cartridge. The setup asks for
   them at the next start ([release/README.md](../../../release/README.md)).
 - **A key or a button** is chosen anew by choosing the action and pressing it. What had it before gets the other's.
