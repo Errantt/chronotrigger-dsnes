@@ -1,4 +1,4 @@
-# Chrono Trigger: DSNES
+# Chrono Trigger: (D)SNES
 
 The SNES version of Chrono Trigger, running natively on PC, with the newer English translation from the DS. The DS version's extra areas, bosses and ending are in too, as an **option you choose when you start a new game**.
 
