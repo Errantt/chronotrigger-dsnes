@@ -157,8 +157,12 @@ static void bind(void)
     touch_texts_make();
 }
 
+/* The DS version's own places come from its English release: with them there is nothing in Japanese for what they add. */
 bool data_has(Language of)
 {
+    if (of == LANGUAGE_JAPANESE) {
+        return !data_there("event_colours");
+    }
     return of == LANGUAGE_RESTORED ? restored_there : of < LANGUAGES;
 }
 

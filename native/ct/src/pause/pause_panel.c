@@ -128,6 +128,9 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item <= ITEM_DEFAULTS) {
         return controls_can_change();
     }
+    if (item == ITEM_LANGUAGE) {
+        return data_has(LANGUAGE_JAPANESE) || data_has(LANGUAGE_RESTORED);
+    }
     if (item == ITEM_FILTER) {
         return settings_has_filter();
     }
