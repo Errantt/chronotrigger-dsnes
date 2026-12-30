@@ -11,8 +11,7 @@ OwnFile *own_file_open(const char *name);       /* NULL: it is not there */
 size_t own_file_read(OwnFile *file, void *to, size_t bytes);    /* onwards only; fewer at the end */
 void own_file_close(OwnFile *file);
 
-/* Whether the player can add files that this game has not been given: the disc with the movies, the DS version's cartridge
- * with the restored script. Then they are asked for at the next start; false if that cannot be noted. */
+/* Whether the player can add files that this game has not been given: the disc with the movies. Then it is asked for at the next start; false if that cannot be noted. */
 bool own_files_can_be_added(void);
 bool own_files_ask(void);
 

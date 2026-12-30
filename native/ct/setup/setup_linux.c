@@ -1,8 +1,8 @@
 /* setup_linux.c: the first launch's window on Linux (GTK 3), on a desktop or a Steam Deck in its desktop mode; the work is
  * setup.c.
  *
- *   1 the ROMs of the player's two cartridges and, for those who have them, the disc with the movies and the DS version's
- *     cartridge, each checked by MD5
+ *   1 the ROMs of the player's two cartridges and the DS version's and, for those who have it, the disc with the movies,
+ *     each checked by MD5
  *   2 the data made of them, with progress
  *   3 ready: the files can be put away; the game can be added to the desktop's applications, where Steam's Add a Non-Steam
  *     Game finds it; Play
@@ -12,9 +12,11 @@
  *
  * GTK is the system's, and is loaded only here: the game runs without it. Where there is none the files are taken from the
  * game's own folder, and a text in it says so. CT_SNAPSHOT=DIR shows no window, but writes each page to DIR as a PNG and
- * goes on by itself. */
+ * goes on by itself. Built with SETUP_NO_WINDOW it knows no GTK at all, and is always as where there is none. */
+#ifndef SETUP_NO_WINDOW
 #include <dlfcn.h>
 #include <gtk/gtk.h>
+#endif
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,6 +26,7 @@
 #include "files.h"
 #include "setup.h"
 
+#ifndef SETUP_NO_WINDOW
 /* ---- GTK, by name ---- */
 #define GTK_NAMES(F) \
     F(g_free) F(g_idle_add) F(g_markup_printf_escaped) F(g_object_unref) F(g_set_prgname) F(g_signal_connect_data) \
@@ -128,21 +131,30 @@ static bool gtk_there(void)
 enum { P_ASK = 1, P_WORK, P_RESULT };
 
 static GtkWidget *s_win, *s_box, *s_scroll, *s_content, *s_bar, *s_status, *s_go, *s_cancel_btn, *s_line[SETUP_FILES];
-static int s_page, s_todo, s_leaving, s_answer;             /* s_answer: -1 while it is open */
-static char s_file[SETUP_FILES][SU_PATH];                   /* empty: not chosen */
-static SetupChoice s_choice;
+static int s_page, s_leaving, s_answer;                     /* -1 while it is open */
 static volatile gint s_read[SETUP_FILES];                   /* of the one being read, in hundredths */
 static volatile int s_cancel;
+static const char *s_snapshots;
+#endif
+
+static int s_todo;
+static char s_file[SETUP_FILES][SU_PATH];                   /* empty: not chosen */
+static SetupChoice s_choice;
 static char s_error[1024];
 static bool s_ok;
-static const char *s_snapshots;
 
 /* ---- the folders ---- */
 bool setup_host_beside(char *out, size_t bytes)
 {
-    ssize_t n = readlink("/proc/self/exe", out, bytes - 1);
+    const char *named = getenv("PORT_RESDIR");  /* (a launcher may run a copy of the program from elsewhere) */
+    ssize_t n;
     char *s;
 
+    if (named && named[0] == '/' && strlen(named) < bytes) {
+        strcpy(out, named);
+        return true;
+    }
+    n = readlink("/proc/self/exe", out, bytes - 1);
     if (n <= 0 || (size_t)n >= bytes - 1)
         return false;
     out[n] = 0;
@@ -178,6 +190,7 @@ bool setup_host_system(char *out, size_t bytes)
 
 void setup_host_playing(void) { setenv("PORT_SAVEDIR", setup_saves(), 0); }
 
+#ifndef SETUP_NO_WINDOW
 static const char *base(const char *p) { return strrchr(p, '/') ? strrchr(p, '/') + 1 : p; }
 
 /* ---- layout ---- */
@@ -567,7 +580,7 @@ static bool add_apps(void)
     if (!file[0] || !setup_host_beside(here, sizeof here))
         return false;
     su_join(dir, sizeof dir, file, "applications");
-    su_join(file, sizeof file, dir, "com.strutb.chronotrigger.desktop");
+    su_join(file, sizeof file, dir, SETUP_ID ".desktop");
     q += sprintf(q, "[Desktop Entry]\nType=Application\nName=" SETUP_GAME "\nExec=\"");
     for (p = here; *p; p++) {                   /* (as the entry's rules have it) */
         if (*p == '\n')
@@ -625,7 +638,7 @@ static gboolean done(gpointer p)
         setup_saves_text(saves, sizeof saves);
         text(saves);
         text(SETUP_KEYS_TEXT " F11 or Alt+Enter switches to full screen and back.");
-        if (!setup_has(SETUP_DISC) || !setup_has(SETUP_DS))
+        if (!setup_has(SETUP_DISC))
             text(SETUP_MORE_TEXT);
         text("Add to Applications puts it in your desktop's menu, where Steam's Add a Non-Steam Game finds it. On a Steam Deck it then "
              "plays in Gaming Mode.");
@@ -654,6 +667,8 @@ static void leave(void)
 }
 
 static gboolean on_close(void) { leave(); return TRUE; }
+
+#endif
 
 /* ---- without GTK ---- */
 #define NO_GTK "How to set up.txt"
@@ -685,14 +700,17 @@ static void plain_main(void *ctx)
 static bool without_gtk(int todo)
 {
     static const char how[] =
-        "The first start of " SETUP_GAME " asks for your files in a window that needs GTK 3, which this system does not have.\n"
-        "Either install it (the package is libgtk-3-0, or gtk3), or put your files into this folder, beside chronotrigger:\n"
-        "the ROMs of both cartridges (.sfc or .smc) and, if you have them, the disc image with the movies (.bin) and the\n"
-        "DS version's ROM (.nds). Then start the game again. The files can go once it plays.\n";
+        "The game's data is not included: the first start makes it from your own copies of the game.\n"
+        "Put them into this folder, beside chronotrigger, not zipped:\n"
+        "  Chrono Trigger (USA) for the Super Nintendo (.sfc or .smc)\n"
+        "  Chrono Trigger (Japan) for the Super Famicom (.sfc or .smc)\n"
+        "  Chrono Trigger (USA) (En,Fr) for the Nintendo DS (.nds)\n"
+        "  and, if you have it, the Chrono Trigger disc of Final Fantasy Chronicles (USA, Rev 1) (.bin), for the movies.\n"
+        "Then start the game again. The files can go once it plays.\n";
     char here[SU_PATH], text[SU_PATH];
 
     s_todo = todo;
-    snprintf(s_error, sizeof s_error, "GTK 3 and a display are needed to choose the files");
+    snprintf(s_error, sizeof s_error, "the files are not all there, or not the right ones (see \"" NO_GTK "\")");
     if (!setup_host_beside(here, sizeof here))
         return false;
     su_join(text, sizeof text, here, NO_GTK);
@@ -707,12 +725,30 @@ static bool without_gtk(int todo)
         return true;
     }
     fprintf(stderr, "setup: %s\n", todo == SETUP_STUCK ? setup_trouble() : s_error);
-    if (todo == SETUP_ASK)
-        su_write_file(text, how, sizeof how - 1);
+    if (todo == SETUP_ASK) {                    /* how it is done, and what was found of it */
+        char say[8192];
+        int f, n = snprintf(say, sizeof say, "%s\nThe last start found:\n", how);
+
+        for (f = 0; f < SETUP_FILES; f++) {
+            const char *name = strrchr(s_file[f], '/');
+
+            n += snprintf(say + n, sizeof say - (size_t)n, "  %-60s %s%s%s\n", setup_file_title(f),
+                          s_choice.chosen[f] ? (s_choice.check[f].ok ? "found: " : "NOT the right copy: ") : setup_has(f) ? "here already"
+                          : setup_file_needed(f) ? "MISSING" : "not there, and not needed",
+                          s_choice.chosen[f] && name ? name + 1 : "", s_choice.chosen[f] && !s_choice.check[f].ok ? " (it may be damaged or changed)" : "");
+            if (n >= (int)sizeof say)
+                n = (int)sizeof say - 1;
+        }
+        fprintf(stderr, "%s", say);
+        su_write_file(text, say, (size_t)n);
+    }
     return false;
 }
 
 /* ---- the window ---- */
+#ifdef SETUP_NO_WINDOW
+bool setup_host_screens(int todo) { return without_gtk(todo); }
+#else
 bool setup_host_screens(int todo)
 {
     char icon[SU_PATH], here[SU_PATH], arg[4096];
@@ -767,3 +803,4 @@ bool setup_host_screens(int todo)
         gtk_main_iteration_do(FALSE);
     return s_answer == 1;
 }
+#endif

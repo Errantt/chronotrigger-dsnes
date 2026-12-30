@@ -9,7 +9,7 @@
 #include "convert/movies.h"
 #include "files.h"
 #include "places.h"
-#include "sums.h"               /* made with a release: GAME_MD5, GAME_RESTORED_MD5 (release/data.sh) */
+#include "sums.h"               /* made with a release: GAME_MD5, with the DS version's script (release/modernscript) */
 
 enum { ROM_BYTES = CONVERT_ROM_BYTES, ROM_HEADER = 512, PART = 1 << 20 };
 
@@ -22,25 +22,25 @@ enum { ROM_BYTES = CONVERT_ROM_BYTES, ROM_HEADER = 512, PART = 1 << 20 };
 #define GAME_DAT "game.dat"
 #define STAMP "setup.txt"
 #define WANTED "add-files.txt"          /* the player wants to add files */
-static const char *const kept_name[SETUP_FILES] = { "american.rom", "japanese.rom", NULL, "ds.texts" };
+static const char *const kept_name[SETUP_FILES] = { "american.rom", "japanese.rom", "ds.texts", NULL };
 
 /* ---- the player's files ---- */
 
 static const struct { const char *name, *title, *adds, *md5; } k_file[SETUP_FILES] = {
     { "Chrono Trigger (USA)", "Chrono Trigger (USA): cartridge ROM",
-      "Needed: the game itself, and English.", "a2bc447961e52fd2227baed164f729dc" },
+      "Needed: the game itself.", "a2bc447961e52fd2227baed164f729dc" },
     { "Chrono Trigger (Japan)", "Chrono Trigger (Japan): cartridge ROM",
       "Needed: Japanese, which the pause screen switches to while playing.", "9d56fb54af198d43dcd62550767999df" },
+    { "Chrono Trigger (USA) (En,Fr) for the Nintendo DS", "Chrono Trigger DS (USA) (En,Fr): cartridge ROM",
+      "Needed (.nds): the English script.", "cb379392a800e236f80b55c84f123e99" },
     { "Final Fantasy Chronicles: Chrono Trigger (USA) (Rev 1)", "Final Fantasy Chronicles (USA, Rev 1): the Chrono Trigger disc",
       "If you have it (.bin): adds the movies of the PlayStation version, 290 MB.", "ea9a248a933657f72641eccb5b372413" },
-    { "Chrono Trigger (USA) (En,Fr) for the Nintendo DS", "Chrono Trigger DS (USA) (En,Fr): cartridge ROM",
-      "If you have it (.nds): adds Restored, English made anew after the Japanese.", "cb379392a800e236f80b55c84f123e99" },
 };
 
 const char *setup_file_title(int file) { return k_file[file].title; }
 const char *setup_file_adds(int file) { return k_file[file].adds; }
 const char *setup_file_md5(int file) { return k_file[file].md5; }
-bool setup_file_needed(int file) { return file == SETUP_US || file == SETUP_JP; }
+bool setup_file_needed(int file) { return file != SETUP_DISC; }
 
 /* The MD5 of a whole file; false: it cannot be read, or this was cancelled. */
 static bool md5_of_file(const char *path, char hex[33], void (*progress)(void *, double), void *ctx, volatile int *cancel)
@@ -308,7 +308,7 @@ static const struct { const char *name; uint32_t sectors; } k_movie[MOVIES] = {
 
 typedef struct Found {
     bool ready;                         /* it is whole, and this version's */
-    bool game, restored;                /* game.dat is this version's; with the restored script */
+    bool game;                          /* game.dat is this version's */
     bool has[SETUP_FILES];              /* what each of the player's files gave, whole */
     bool had[SETUP_FILES];              /* it was there, whole or not */
 } Found;
@@ -317,10 +317,9 @@ static Found own;                       /* setup_look's */
 static char other_data[SU_PATH];        /* another copy's data that is to be taken, "" */
 static bool wanted;
 
-static const char *stamp_text(bool restored, bool movies, char out[256])
+static const char *stamp_text(bool movies, char out[256])
 {
-    snprintf(out, 256, "chrono-trigger 1\ngame.dat %s\nrestored %s\nmovies %s\n", restored ? GAME_RESTORED_MD5 : GAME_MD5,
-             restored ? "yes" : "no", movies ? "yes" : "no");
+    snprintf(out, 256, SETUP_ID " 1\ngame.dat %s\nmovies %s\n", GAME_MD5, movies ? "yes" : "no");
     return out;
 }
 
@@ -377,7 +376,7 @@ static Found examine(const char *folder)
         said[n] = 0;
         free(stamp);
     }
-    stamped = strncmp(said, "chrono-trigger ", 15) == 0;
+    stamped = strncmp(said, SETUP_ID " ", sizeof SETUP_ID) == 0;
 
     for (i = 0; i < SETUP_FILES; i++) {
         if (kept_name[i] != NULL) {
@@ -386,7 +385,6 @@ static Found examine(const char *folder)
             f.has[i] = f.had[i] && md5_is(folder, kept_name[i], i == SETUP_DS ? DS_TEXTS_MD5 : k_file[i].md5);
         }
     }
-    f.had[SETUP_DS] |= strstr(said, "restored yes") != NULL;
     for (i = 0; i < MOVIES; i++) {
         su_join(path, sizeof path, folder, k_movie[i].name);
         there += su_exists(path);
@@ -395,17 +393,15 @@ static Found examine(const char *folder)
     f.had[SETUP_DISC] = there != 0 || strstr(said, "movies yes") != NULL;
     f.has[SETUP_DISC] = right == MOVIES && (strstr(said, "movies yes") != NULL || movies_are_right(folder));
 
-    f.restored = md5_is(folder, GAME_DAT, GAME_RESTORED_MD5);
-    f.game = f.restored || md5_is(folder, GAME_DAT, GAME_MD5);
-    f.ready = stamped && f.game && strcmp(said, stamp_text(f.restored, f.has[SETUP_DISC], text)) == 0;
+    f.game = md5_is(folder, GAME_DAT, GAME_MD5);
+    f.ready = stamped && f.game && strcmp(said, stamp_text(f.has[SETUP_DISC], text)) == 0;
     return f;
 }
 
 /* Data can be made of it, with all that it had. */
 static bool makes_all(const Found *f)
 {
-    return f->has[SETUP_US] && f->has[SETUP_JP] && (f->has[SETUP_DISC] || !f->had[SETUP_DISC])
-        && (f->has[SETUP_DS] || !f->had[SETUP_DS]);
+    return f->has[SETUP_US] && f->has[SETUP_JP] && f->has[SETUP_DS] && (f->has[SETUP_DISC] || !f->had[SETUP_DISC]);
 }
 
 int setup_look(void)
@@ -555,7 +551,7 @@ static int drop_new(void *ctx, const char *path, const char *name)
     return 1;
 }
 
-static bool finish(Job *job, bool restored, bool movies)
+static bool finish(Job *job, bool movies)
 {
     char path[SU_PATH], text[256];
     int i;
@@ -580,12 +576,8 @@ static bool finish(Job *job, bool restored, bool movies)
         setup_data_path(k_movie[i].name, path, sizeof path);
         su_rmtree(path);
     }
-    if (!restored) {
-        setup_data_path(kept_name[SETUP_DS], path, sizeof path);
-        su_rmtree(path);
-    }
     setup_want_no_files();
-    stamp_text(restored, movies, text);
+    stamp_text(movies, text);
     return write_new(job, STAMP, text, strlen(text)) && put_in_place(job, STAMP);
 }
 
@@ -642,7 +634,7 @@ static bool make_game(Job *job, const uint8_t *us, const uint8_t *jp, const uint
         return false;
     }
     su_md5_of(data, n, is);
-    if (strcmp(is, ds != NULL ? GAME_RESTORED_MD5 : GAME_MD5) != 0) {
+    if (strcmp(is, GAME_MD5) != 0) {
         su_err(job->error, job->bytes, "The data came out wrong (%s). Please report this.", is);
     } else {
         ok = write_new(job, GAME_DAT, data, n);
@@ -688,9 +680,9 @@ static bool make(Job *job, const char *const *files, double from)
     ok = jp != NULL;
     if (ok) {
         ds = source(job, files, SETUP_DS, &ds_bytes);
-        ok = ds != NULL || job->error[0] == 0;
+        ok = ds != NULL;
     }
-    if (ok && !(own.game && own.restored == (ds != NULL))) {
+    if (ok && !own.game) {
         ok = make_game(job, us, jp, ds, ds_bytes);
     }
     free(us);
@@ -703,7 +695,7 @@ static bool make(Job *job, const char *const *files, double from)
             ok = false;
         }
     }
-    ok = ok && !cancelled(job) && finish(job, ds != NULL, disc != NULL || own.has[SETUP_DISC]);
+    ok = ok && !cancelled(job) && finish(job, disc != NULL || own.has[SETUP_DISC]);
     free(ds);
     return ok;
 }

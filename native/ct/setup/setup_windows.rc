@@ -14,9 +14,8 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Strut B, LLC"
-      VALUE "FileDescription", "Chrono Trigger"
-      VALUE "ProductName", "Chrono Trigger"
+      VALUE "FileDescription", "Chrono Trigger: Modern Script (unofficial fork)"
+      VALUE "ProductName", "Chrono Trigger: Modern Script"
       VALUE "FileVersion", CT_VERSION
       VALUE "ProductVersion", CT_VERSION
       VALUE "InternalName", "chronotrigger"
