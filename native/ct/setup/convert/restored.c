@@ -230,6 +230,7 @@ static void put_ds(Bytes *out, const u8 *ds, size_t bytes)
 
 /* ---- the sections ---- */
 
+/* A place behind the end of `from` is one in what has been made so far: that can be a run that goes on into itself. */
 static void put_steps(Bytes *out, Reader *r, size_t bytes, const Bytes *from)
 {
     while (out->n < bytes) {
@@ -241,6 +242,12 @@ static void put_steps(Bytes *out, Reader *r, size_t bytes, const Bytes *from)
         if (step & 1) {
             u32 at = number_of(r);
 
+            if (at >= from->n && at - from->n < out->n) {
+                for (at -= (u32)from->n; n != 0; n--) {
+                    put_u8(out, out->p[at++]);
+                }
+                continue;
+            }
             if (at > from->n || n > from->n - at) {
                 fail("the restored script's recipe takes what is not there");
             }
@@ -343,7 +350,7 @@ void restored_build(const Pack *english, const u8 *ds, size_t ds_bytes, Pack *ou
  * as a word; how many of its lists say where texts begin, as a word, and for each where it lies in the file and how many
  * numbers it has; and steps until all bytes are there. Those lists come as the texts' lengths and are added up here. What is taken from is `plain`, the American version's dialogue with its common
  * words written out, and the DS version's texts, one behind the other. */
-Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, const u8 *ds, size_t ds_bytes)
+Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, const u8 *ds, size_t ds_bytes, Bytes *texts_of)
 {
     Pack *pack = (Pack *)english;               /* (it is only read) */
     Reader r = { official_recipe, official_recipe_bytes, 0 };
@@ -365,6 +372,7 @@ Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, c
         }
     }
     put_ds(&from, ds, ds_bytes);
+    put_bytes(texts_of, from.p + plain_bytes, from.n - plain_bytes);
     r.at += 8 * (size_t)lists;
     put_steps(&out, &r, bytes, &from);
     r.at = begins;
@@ -381,5 +389,37 @@ Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, c
             p[0] = (u8)sum, p[1] = (u8)(sum >> 8), p[2] = (u8)(sum >> 16), p[3] = (u8)(sum >> 24);
         }
     }
+    return out;
+}
+
+/* ---- the DS version's own places ---- */
+
+/* A whole game.dat again. The recipe: how many bytes the file has as a word, and steps until all are there. What is taken from is
+ * `official`, the texts, and the parts of the cartridge, of which a picture's are a byte for each dot here. */
+Bytes extra_build(const Bytes *official, const Bytes *texts, const u8 *extra, size_t extra_bytes)
+{
+    Reader r = { extra_recipe, extra_recipe_bytes, 0 };
+    Bytes from = { 0 }, out = { 0 };
+    u32 bytes = word_of(&r);
+    size_t at = 0, i, k;
+
+    put_bytes(&from, official->p, official->n);
+    put_bytes(&from, texts->p, texts->n);
+    for (i = 0; i < ds_extra_count; at += ds_extra_parts[i++].bytes) {
+        size_t n = ds_extra_parts[i].bytes;
+
+        if (n > extra_bytes - at) {
+            fail("what is there of the DS version is cut short");
+        }
+        if (ds_extra_parts[i].kind != DS_DOTS) {
+            put_bytes(&from, extra + at, n);
+            continue;
+        }
+        for (k = 0; k < n; k++) {
+            put_u8(&from, extra[at + k] & 15);
+            put_u8(&from, extra[at + k] >> 4);
+        }
+    }
+    put_steps(&out, &r, bytes, &from);
     return out;
 }

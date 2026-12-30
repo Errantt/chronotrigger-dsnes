@@ -4,7 +4,7 @@
 #   release/modernscript/build.sh OUT [data] [windows] [linux] [pack]      (none named: all four)
 #
 #   data      what the first start makes the game's data by (OUT/data), and what it has to come to; it stops if the setup's
-#             converter and official-script/tools/patch_script.py do not give the same file
+#             converter and official-script/tools (patch_script.py, add_extra.py) do not give the same file
 #   windows   the program, in OUT/windows        linux   the same for 64-bit Linux, in OUT/linux
 #   pack      OUT/packed, looked through for game data, and the downloads in OUT/dist
 #
@@ -40,18 +40,34 @@ if want data; then
         x86_64-w64-mingw32-gcc "$D"/o/*.o -o "$D/o/data.exe" -static -lm -lpthread
     }
     # first with an empty recipe, for the file that the real one takes from
-    printf '#include "restored.h"\nconst u8 official_recipe[] = { 0, 0, 0, 0, 0, 0, 0, 0 };\nconst size_t official_recipe_bytes = 8;\n' > "$D/official_recipe.c"
+    printf '%s\n' '#include "restored.h"' 'const u8 official_recipe[] = { 0, 0, 0, 0, 0, 0, 0, 0 };' 'const size_t official_recipe_bytes = 8;' \
+        'const u8 extra_recipe[] = { 0, 0, 0, 0 };' 'const size_t extra_recipe_bytes = 4;' 'const DsPart ds_extra_parts[] = { { 0, 0, 0, 0 } };' \
+        'const size_t ds_extra_count = 0;' > "$D/official_recipe.c"
     converter
-    "$D/o/data.exe" "$US" - "$DS" "$D/made/plain.dat" plain > /dev/null
-    rm -f "$D/made/official.dat"            # (it stops here too if a question leads elsewhere than in the SNES version: check_answers)
-    python -I "$TREE/official-script/tools/patch_script.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" > "$D/script.log" || die "patch_script.py"
-    tail -4 "$D/script.log"
-    python -I "$TREE/official-script/tools/setup_recipe.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" "$D/official_recipe.c"
+    x86_64-w64-mingw32-gcc -std=gnu11 -O2 "$CT/setup/tools/recipe_match.c" -o "$D/o/recipe_match.exe" -static
+    # both forms of the data: as it is made, and with the Japanese picture of THE END, of who set up 0.1.1 or before
+    # (it stops here too if a question leads elsewhere than in the SNES version: check_answers)
+    T=$TREE/official-script/tools
+    by_hand() {                             # what is made there, the Japanese ROM or -, a name's end
+        rm -f "$D"/made/{plain,official,extra}"$2".dat
+        "$D/o/data.exe" "$US" "$1" "$DS" "$D/made/plain$2.dat" plain
+        python -I "$T/patch_script.py" "$DS" "$D/made/plain$2.dat" "$D/made/official$2.dat"
+        python -I "$T/add_extra.py" "$DS" "$D/made/official$2.dat" "$D/made/extra$2.dat"
+    }
+    by_hand - "" > "$D/script.log" & ONE=$!
+    by_hand "$JP" -japanese > "$D/script-japanese.log" & OTHER=$!
+    wait $ONE && wait $OTHER || die "patch_script.py or add_extra.py ($D/script.log)"
+    grep "answers\|too long" "$D/script.log" || true
+    python -I "$T/setup_recipe.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" "$D/official_recipe.c"
+    python -I "$T/extra_recipe.py" "$DS" "$D/official_recipe.c" "$D/o/recipe_match.exe" "$D/made" "$D"/made/{plain,official,extra}.dat \
+        "$D"/made/{plain,official,extra}-japanese.dat
     converter
     MADE=$("$D/o/data.exe" "$US" - "$DS" "$D/made/game.dat")
     OLDER=$("$D/o/data.exe" "$US" "$JP" "$DS" "$D/made/game-japanese.dat")
-    cmp "$D/made/official.dat" "$D/made/game.dat" || die "the setup's converter makes another game.dat than patch_script.py"
-    printf '#define GAME_MD5 "%s"\n#define GAME_JAPANESE_MD5 "%s"\n' "$(echo "$MADE" | head -1 | cut -d' ' -f1)" "$(echo "$OLDER" | head -1 | cut -d' ' -f1)" > "$D/sums.h"
+    cmp "$D/made/extra.dat" "$D/made/game.dat" || die "the setup's converter makes another game.dat than add_extra.py"
+    cmp "$D/made/extra-japanese.dat" "$D/made/game-japanese.dat" || die "the same with the Japanese picture"
+    printf '#define GAME_MD5 "%s"\n#define GAME_JAPANESE_MD5 "%s"\n#define DS_EXTRA_MD5 "%s"\n' "$(echo "$MADE" | head -1 | cut -d' ' -f1)" \
+        "$(echo "$OLDER" | head -1 | cut -d' ' -f1)" "$(echo "$MADE" | sed -n '4s/ .*//p')" > "$D/sums.h"
     grep -q "DS_TEXTS_MD5 \"$(echo "$MADE" | sed -n '2s/ .*//p')\"" "$CT/setup/setup.c" || die "setup.c has another DS_TEXTS_MD5"
     grep -q "DS_PICTURE_MD5 \"$(echo "$MADE" | sed -n '3s/ .*//p')\"" "$CT/setup/setup.c" || die "setup.c has another DS_PICTURE_MD5"
     cat "$D/sums.h"
@@ -106,6 +122,6 @@ if want pack; then
     cp "$OUT/linux/icon.png" "$OUT/linux/icon.argb" "$L/"
     cp "$HERE/Chrono Trigger Modern Script.sh" "$L/"
     papers "$L" README.linux.txt
-    python -I "$TREE/release/check_payload.py" --data "$US" "$JP" "$DS" "$W/data/made/official.dat" --in "$W/packed/windows" "$W/packed/linux"
+    python -I "$TREE/release/check_payload.py" --data "$US" "$JP" "$DS" "$W/data/made/game.dat" --in "$W/packed/windows" "$W/packed/linux"
     python -I "$HERE/pack.py" "$W/packed" "$W/dist" "$NAME"
 fi

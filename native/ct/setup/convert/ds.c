@@ -1,4 +1,4 @@
-/* ds.c: the files with the texts out of the DS version's cartridge (ds.py). They have names there (NitroFS). */
+/* ds.c: the files with the texts out of the DS version's cartridge (ds.py), and what else is taken from it. They have names there (NitroFS). */
 #include <stdlib.h>
 #include <string.h>
 
@@ -248,5 +248,157 @@ uint8_t *ds_end_picture(FILE *rom)
         free(out);
         return NULL;
     }
+    return out;
+}
+
+/* ---- the parts ---- */
+enum { PROGRAM_AT = 0x20, OVERLAYS_AT = 0x50, OVERLAY_ROW = 32, OVERLAY_FILE = 24, OVERLAY_FLAGS = 31, TAIL = 8 };
+
+/* The program's own packing: from the end to the front, with a part at the front that is left as it is. The last eight
+ * bytes say how much is packed, how long that tail is, and how much longer all is unpacked. It is unpacked where it is. */
+static uint8_t *unpacked_backwards(uint8_t *p, size_t n, size_t *bytes)
+{
+    uint32_t packed, tail, more;
+    size_t from, to, end;
+    uint8_t *wider;
+    int flags = 0, left = 0;
+
+    if (n < TAIL) {
+        return NULL;
+    }
+    packed = word(p + n - 8) & 0xFFFFFF, tail = p[n - 5], more = word(p + n - 4);
+    if (packed > n || tail > packed || more > MOST_BYTES || (more != 0 && tail < TAIL) || (wider = realloc(p, n + more + 1)) == NULL) {
+        return NULL;
+    }
+    p = wider;
+    *bytes = more != 0 ? n + more : n - 4;
+    end = n - packed;
+    from = n - tail;
+    to = n + more;
+    while (more != 0 && to > end) {
+        if (left-- == 0) {
+            left = 7;
+            if (from <= end) {
+                break;
+            }
+            flags = p[--from];
+        }
+        if (flags & 0x80) {
+            size_t count, back;
+
+            if (from < end + 2) {
+                break;
+            }
+            from -= 2;
+            count = (p[from + 1] >> 4) + 3u;
+            back = ((p[from + 1] & 15u) << 8 | p[from]) + 3u;
+            for (; count != 0 && to > end; count--) {
+                to--;
+                if (to + back >= n + more) {
+                    return p;                   /* (what is not right is told by its sum) */
+                }
+                p[to] = p[to + back];
+            }
+        } else {
+            if (from <= end) {
+                break;
+            }
+            p[--to] = p[--from];
+        }
+        flags <<= 1;
+    }
+    return p;
+}
+
+static uint8_t *numbered_file(FILE *rom, const uint8_t *head, uint32_t number, size_t *bytes)
+{
+    uint8_t place[8], *out;
+    uint32_t from, size;
+
+    if ((number + 1) * 8 > word(head + FILE_NAMES_AT + 12) || !read_at(rom, word(head + FILE_NAMES_AT + 8) + number * 8, place, sizeof place)) {
+        return NULL;
+    }
+    from = word(place);
+    size = word(place + 4) - from;
+    if (word(place + 4) <= from || size > MOST_BYTES || (out = malloc(size)) == NULL) {
+        return NULL;
+    }
+    if (!read_at(rom, from, out, size)) {
+        free(out);
+        return NULL;
+    }
+    *bytes = size;
+    return out;
+}
+
+/* All of what a part is of. */
+static uint8_t *whole_of(FILE *rom, const uint8_t *head, const DsPart *part, size_t *bytes)
+{
+    uint8_t *p = NULL, *out, row[OVERLAY_ROW];
+
+    switch (part->kind) {
+    case DS_FILE:
+        return numbered_file(rom, head, part->number, bytes);
+    case DS_UNPACKED:
+    case DS_DOTS:
+        p = numbered_file(rom, head, part->number, bytes);
+        if (p == NULL || p[0] != PACKED) {
+            return p;
+        }
+        out = unpacked(p, *bytes, bytes);
+        free(p);
+        return out;
+    case DS_OVERLAY:
+        if (!read_at(rom, word(head + OVERLAYS_AT) + part->number * (uint32_t)OVERLAY_ROW, row, sizeof row)
+            || (p = numbered_file(rom, head, word(row + OVERLAY_FILE), bytes)) == NULL || !(row[OVERLAY_FLAGS] & 1)) {
+            return p;
+        }
+        break;
+    default:
+        *bytes = word(head + PROGRAM_AT + 12);
+        if (*bytes > MOST_BYTES || (p = malloc(*bytes + 1)) == NULL) {
+            return NULL;
+        }
+        if (!read_at(rom, word(head + PROGRAM_AT), p, *bytes)) {
+            free(p);
+            return NULL;
+        }
+    }
+    out = unpacked_backwards(p, *bytes, bytes);
+    if (out == NULL) {
+        free(p);
+    }
+    return out;
+}
+
+uint8_t *ds_extra(FILE *rom, const DsPart *parts, size_t count, size_t *bytes)
+{
+    uint8_t head[OVERLAYS_AT + 8], *out, *whole = NULL;
+    size_t total = 0, at = 0, n = 0, i;
+
+    for (i = 0; i < count; i++) {
+        total += parts[i].bytes;
+    }
+    if (total == 0 || total > MOST_BYTES || (out = malloc(total)) == NULL) {
+        return NULL;
+    }
+    if (!read_at(rom, 0, head, sizeof head)) {
+        free(out);
+        return NULL;
+    }
+    for (i = 0; i < count; at += parts[i++].bytes) {
+        if (i == 0 || parts[i].kind != parts[i - 1].kind || parts[i].number != parts[i - 1].number) {
+            free(whole);
+            whole = whole_of(rom, head, &parts[i], &n);
+        }
+        if (whole == NULL || parts[i].from > n || parts[i].bytes > n - parts[i].from) {
+            free(whole);
+            free(out);
+            return NULL;
+        }
+        memcpy(out + at, whole + parts[i].from, parts[i].bytes);
+    }
+    free(whole);
+    *bytes = total;
     return out;
 }

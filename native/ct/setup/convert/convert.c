@@ -177,7 +177,7 @@ static uint8_t *written(const Pack *english, const Pack *japanese, const Pack *r
 static Pack packs[3];                           /* the American version's, the Japanese one's, the restored script's: here only the first */
 
 uint8_t *convert_cartridges(const uint8_t *american, const uint8_t *japanese, const uint8_t *ds, size_t ds_bytes,
-                            const uint8_t *ds_picture, size_t *bytes,
+                            const uint8_t *ds_picture, const uint8_t *ds_extra, size_t ds_extra_bytes, size_t *bytes,
                             convert_progress progress, void *ctx, char *why, size_t why_bytes)
 {
     const Rom roms[2] = { { american, false }, { japanese, true } };
@@ -203,9 +203,14 @@ uint8_t *convert_cartridges(const uint8_t *american, const uint8_t *japanese, co
         }
         file = written(&packs[0], &packs[1], &packs[2], bytes);
         if (ds != NULL) {                       /* the DS version's script takes the place of the American one's */
-            Bytes ours = official_build(file, *bytes, &packs[0], ds, ds_bytes);
-            uint8_t *own = malloc(ours.n);
+            Bytes texts = { 0 }, ours = official_build(file, *bytes, &packs[0], ds, ds_bytes, &texts);
+            uint8_t *own;
 
+            if (ds_extra != NULL) {             /* and its own places come behind the American one's */
+                breathe();
+                ours = extra_build(&ours, &texts, ds_extra, ds_extra_bytes);
+            }
+            own = malloc(ours.n);
             if (own == NULL) {
                 fail("there is not enough memory");
             }

@@ -28,10 +28,7 @@ def era_of(place):
     return MIDDLE_AGES if place in MIDDLE_AGES_TOO else PREHISTORY if 532 <= place < 588 or place == 653 else UNKNOWN
 
 
-def main():
-    if len(sys.argv) != 4: sys.exit(__doc__)
-    dump, original, target = sys.argv[1:4]
-    if Path(target).exists() and Path(target).samefile(original): sys.exit("the new file would replace the original")
+def made(dump, original):
     ds, game = DsTexts(dump), GameDat(original)
     program, items = DsProgram(ds), Items()
     places = Places(game, program, items)
@@ -47,7 +44,14 @@ def main():
         old = game.data(name, 0); game.change(name, old + bytes(era_of(place) for place in range(len(old), len(old) + new)), 0)
     for s in game.sections:
         if s[1] in ("place_records", "place_layouts", "place_colours", "place_moving_colours", "ground_sheet_sets"): print(" ", s[1], s[2], s[3])
-    Path(target).write_bytes(game.to_bytes()); print("written:", target)
+    return game.to_bytes()
+
+
+def main():
+    if len(sys.argv) != 4: sys.exit(__doc__)
+    dump, original, target = sys.argv[1:4]
+    if Path(target).exists() and Path(target).samefile(original): sys.exit("the new file would replace the original")
+    Path(target).write_bytes(made(dump, original)); print("written:", target)
 
 
 if __name__ == "__main__": main()

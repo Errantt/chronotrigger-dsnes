@@ -6,13 +6,15 @@
  *   game.dat                  what the game loads, the same bytes on every system (convert/)
  *   opening.str ...           the PlayStation version's movies, if its disc was given
  *   american.rom              the cartridge, and
- *   ds.texts ds.picture       of the DS version's its texts and one picture: what game.dat is made of
+ *   ds.texts ds.picture       of the DS version's its texts, one picture,
+ *   ds.extra                  and what its own places are made of: with the cartridge all that game.dat is made of
  *   japanese.rom              only from versions up to 0.1.1, which asked for that cartridge too. It stays, and that picture is
- *                             taken from it instead, so nobody who has set the game up is asked for anything again
+ *                             taken from it instead
  *   setup.txt                 which game.dat it is and what else is there: written last, so a folder without it is not whole
  *
  * The player's files are not needed after that. A later version of the game that wants another game.dat makes it from
- * what is kept, with nothing asked, and so does one whose game.dat was damaged.
+ * what is kept, with nothing asked, and so does one whose game.dat was damaged. Versions up to 0.1.1 kept no ds.extra: who has set
+ * up one of those is asked for the DS version once more, and for nothing else, also if the new version is in another folder.
  *
  * Where the folders "saves" and "data" are:
  *   Windows, Linux   beside the program
@@ -105,6 +107,10 @@ bool setup_work(const char *const files[SETUP_FILES], SetupProgress progress, vo
 #define SETUP_ADD_TITLE   "Add to your game"
 #define SETUP_ADD_TEXT    "Choose what you want to add. What is here already need not be chosen again."
 #define SETUP_LOST_TEXT   "Some of the game's data is damaged or gone, and has to be made again from your files."
+#define SETUP_OLDER_TITLE "Your DS ROM is needed once more"
+#define SETUP_OLDER_TEXT  "This version adds the extra content of the DS version. The version you set up before kept only the script of " \
+                          "your DS ROM (.nds), so please choose that ROM again. Until you do, nothing is changed: your saved games and " \
+                          "the game's data stay as they are."
 #define SETUP_WORK_TITLE  "Setting up " SETUP_GAME
 #define SETUP_AGAIN_TITLE "Updating " SETUP_GAME
 #define SETUP_DONE_TITLE  SETUP_GAME " is ready"
