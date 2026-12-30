@@ -120,8 +120,8 @@ static void search_chest(void)
         dialogue.writer.inserts[0] = chest->what;
         show_chest_text(CHEST_TEXT_MONEY);
     } else if (chest->holds == CHEST_ITEM) {
-        BattleAddItem((u8)chest->what);
-        dialogue.writer.item = (u8)chest->what;
+        BattleAddItem(chest->what);
+        dialogue.writer.item = chest->what;
         show_chest_text(CHEST_TEXT_ITEM);
     }
 }
