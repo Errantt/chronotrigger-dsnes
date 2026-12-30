@@ -221,7 +221,9 @@ class Places:
                 (n, [{low: row for row, low in moved}.get(row, row) for row in range(1, 8)]) for n, _, moved in self.rows]:
             name = f"Map/Bg/BgPlt_{number:04d}_ncl.bin"
             data = self.program.unpacked(name)[HEAD:] if self.program.has(name) else bytes(512)
-            out += b"".join(data[32 * row + 2:32 * row + 32] for row in rows)
+            # Of an old palette the SNES game's own rows, which its other places show; the DS version has them in other shades.
+            of_snes = self.game.data("place_colours", 0)[210 * number:210 * number + 210] if number < OLD_COLOURS else b""
+            out += b"".join(of_snes[30 * row - 30:30 * row] if of_snes and row < 8 else data[32 * row + 2:32 * row + 32] for row in rows)
         self.extend("place_colours", out)
         # What moves of them: only number 90 is new, and has nothing but turns, two bytes less than what takes pictures.
         rows = [(0,) * 7] * 6
