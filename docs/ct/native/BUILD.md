@@ -6,7 +6,7 @@
 
 ## 1. The game's data, from your own cartridges
 
-The data is copyrighted and never committed. `convert.py` checks both ROMs and writes `native/ct/assets/game.dat`, which the build puts beside the
+The data is copyrighted and never committed. `convert.py` checks the ROM and writes `native/ct/assets/game.dat`, which the build puts beside the
 program. It holds data only, in the form the game uses: no program code, no addresses of the console.
 
 ```bash
@@ -16,12 +16,12 @@ python3 native/ct/tools/convert.py
 | Version | File in `references/` | SHA-1 |
 |---|---|---|
 | Chrono Trigger (USA) | `Chrono Trigger (USA).sfc` | `de5822f4f2f7a55acb8926d4c0eaa63d5d989312` |
-| Chrono Trigger (Japan) | `Chrono Trigger (Japan).sfc` | `a82f0fba9bb111ffd0a878853a4563917d9b67bb` |
 
-Both are needed: one program has both languages, and the player changes from one to the other while playing.
+The Japanese cartridge is not needed in this fork, and the game is in English only. The picture over THE END, which the American cartridge
+lacks, is the DS version's: `official-script/tools/patch_script.py` puts it in.
 
 With the DS version in `references/` as well, `Chrono Trigger (USA) (En,Fr).nds` (SHA-1 `11f9e8204e484eab42181b210c9f214584be75bf`), the restored
-English script is made too, and is what a new player sees ([RESTORED.md](RESTORED.md)). Without it the game has the two original languages.
+English script is made too, and is what a new player sees ([RESTORED.md](RESTORED.md)). Without it the game has the original English.
 
 With the disc of *Final Fantasy Chronicles* (Rev 1) in `references/` as well, its movies are put beside `game.dat` ([MOVIES.md](MOVIES.md)).
 Without it the game is whole without them.
