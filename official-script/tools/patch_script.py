@@ -7,11 +7,11 @@
 With --snes-width behind it all, the menus' letters stay as wide as on the SNES (names then in the dialogue's letters).
 The originals are only read. All the files are the player's own; the result holds Square's text, so never share it.
 """
-import json, re, sys
+import json, re, struct, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "native/ct/tools"))
-from convert.field_scripts import SET_TEXT, commands_of
+from convert.field_scripts import BACK, FORWARD, FUNCTIONS, JUMP_AT, SET_TEXT, commands_of, length
 from gamedat import GameDat
 from dsmsg import DsTexts
 from snes_rows import SNES_ITEM, middle_of, spots_of
@@ -25,6 +25,7 @@ FILES = ("msg04 cmes2 mesi0 mess0 mesk3 mesk2 cmes0 cmes1 cmes4 mest0 mest1 mest
 LINES, RIGHT, LEFT, INDENT = 4, 240, 8, 20      # the window: its lines, where the widest SNES line ends, the two margins
 NOTE = 0xEE
 CHOICE_COMMANDS = 0xC0, 0xC3, 0xC4
+TEST, OTHER_RESULTS = 0x1A, (0x19, 0x1C)        # goes on if the answer stands on this line; what else a script can test there (event_values.c)
 CENTRED = 0x10                                  # the fork's own code: the rest of the line around the middle of the window (text_codes.c)
 ENDS = (0xDE, 0xDF, 0xE8, 0xE2, 0xF1, NOTE)      # ! ? . ” … ♪
 SPACE, DASH, NAME_DOTS, ITEM_DOTS = 0xEF, 0xF4, 40, 80      # F4 has no letter in the SNES font; the dash goes there
@@ -291,22 +292,86 @@ def official_texts(ds):
     return [[re.sub("<BTN_[A-Z]+>", lambda m: DS_BUTTONS.get(m[0], m[0]), x) for x in ds.lines(f)] for f in FILES]
 
 
+def tests_of(script, objects):
+    """{where a script tests an answer: {where the questions are whose answer it can be, None for another value}}.
+
+    The game keeps an answer as the line it stands on, with the object that asked (EventStartAsking), and the command TEST
+    compares it with a line. So a question's answers and its tests have to move together."""
+    found = {}
+    for thing in range(objects):
+        head = thing * FUNCTIONS * 2
+        starts = {struct.unpack_from("<H", script, at)[0] for at in range(head, min(head + FUNCTIONS * 2, len(script) & ~1), 2)}
+        kept, before = set(), None                          # what any function of the object can leave for the others
+        while kept != before:
+            before, seen, ways = set(kept), {}, [(at, frozenset(kept)) for at in starts]
+            while ways:
+                at, answers = ways.pop()
+                while at < len(script) and (at not in seen or not answers <= seen[at]):
+                    answers = seen[at] = seen.get(at, frozenset()) | answers
+                    command = script[at]
+                    if command == FORWARD: at += 1 + script[at + 1]; continue
+                    if command == BACK: at += 1 - script[at + 1]; continue
+                    if command == TEST: found.setdefault(at, set()).update(answers)
+                    elif command in CHOICE_COMMANDS: answers = frozenset([at])
+                    elif command in OTHER_RESULTS: answers = frozenset([None])
+                    kept |= answers
+                    if command in JUMP_AT:
+                        jump = at + JUMP_AT[command]
+                        ways.append((jump + script[jump], answers))
+                    at += length(script, at)
+    return found
+
+
 def move_answers(game, moved_answers):
-    """Tells the event scripts on which lines the answers stand now."""
+    """Tells the event scripts on which lines the answers stand now: the questions, and the tests behind them."""
     scripts, left = game.blocks("place_scripts"), set(moved_answers)
     for n, b in enumerate(scripts):
         if not b: continue
         s, at = bytearray(b), 1
-        lists = {s[at + a + 1] for a in commands_of(b[1:], b[0]) if s[at + a] == SET_TEXT}
-        for a in commands_of(b[1:], b[0]):
+        commands = commands_of(b[1:], b[0])
+        lists = {s[at + a + 1] for a in commands if s[at + a] == SET_TEXT}
+        moves = {}
+        for a in commands:
             if s[at + a] in CHOICE_COMMANDS and len(lists) == 1:
                 key = f"{min(lists)}:{s[at + a + 1]}"
                 if key in moved_answers:
                     head, last = moved_answers[key]
+                    moves[a] = head - (s[at + a + 2] >> 2 & 3)
                     s[at + a + 2] = s[at + a + 2] & 0xF0 | head << 2 | last; left.discard(key)
+        if not moves: continue
+        for a, questions in tests_of(b[1:], b[0]).items():
+            by = {moves.get(q, 0) for q in questions}
+            if len(by) > 1: raise SystemExit(f"script {n}: the test at {a} is for questions that moved differently")
+            s[at + a + 1] += by.pop() if by else 0
         scripts[n] = bytes(s)
     if left: raise SystemExit(f"no script asks {left}")
     game.change_blocks("place_scripts", scripts)
+
+
+def check_answers(original, game):
+    """Every question still leads where it did: the first answer to what the first led to, and so on. Returns how many questions and
+    tests there are; stops at the first that is wrong."""
+    questions = tests = 0
+    for n, (a, b) in enumerate(zip(original.blocks("place_scripts"), game.blocks("place_scripts"))):
+        if len(a) != len(b): raise SystemExit(f"script {n} has another length")
+        if not a: continue
+        a, b, objects = a[1:], b[1:], a[0]
+        commands, wanted, now = commands_of(a, objects), tests_of(a, objects), tests_of(b, objects)
+        if commands != commands_of(b, objects) or wanted != now: raise SystemExit(f"script {n} goes other ways")
+        may_differ = {k + 2 for k in commands if a[k] in CHOICE_COMMANDS} | {k + 1 for k in wanted}
+        if any(x != y and k not in may_differ for k, (x, y) in enumerate(zip(a, b))): raise SystemExit(f"script {n}: something else has changed")
+        lines = lambda s, q: (s[q + 2] >> 2 & 3, s[q + 2] & 3)
+        for q in commands:
+            if a[q] in CHOICE_COMMANDS:
+                questions += 1
+                (head, last), (head_now, last_now) = lines(a, q), lines(b, q)
+                if last - head != last_now - head_now: raise SystemExit(f"script {n}: the question at {q} has another number of answers")
+        for t, asked in wanted.items():
+            tests += 1
+            for q in asked:
+                before, after = (a[t + 1], b[t + 1]) if q is None else (a[t + 1] - lines(a, q)[0], b[t + 1] - lines(b, q)[0])
+                if before != after: raise SystemExit(f"script {n}: the test at {t} looks for answer {before + 1} of the question at {q}, and now finds answer {after + 1}")
+    return questions, tests
 
 
 def add_dash(game):
@@ -372,6 +437,7 @@ def main():
     print("  answers moved:", *(f"{k} to line {a + 1}" for k, (a, _) in moved_answers.items()))
     if dry: return
     move_answers(game, moved_answers)
+    print("  %d questions and %d tests of their answers: all as they were" % check_answers(GameDat(original), game))
     for l in {l for l, _ in wanted}: game.change_blocks(f"dialogue_texts_{l:02d}", lists[l])
     add_dash(game)
     if not opening:

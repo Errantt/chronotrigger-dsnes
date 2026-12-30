@@ -42,7 +42,9 @@ if want data; then
     printf '#include "restored.h"\nconst u8 official_recipe[] = { 0, 0, 0, 0, 0, 0, 0, 0 };\nconst size_t official_recipe_bytes = 8;\n' > "$D/official_recipe.c"
     converter
     "$D/o/data.exe" "$US" "$JP" - "$D/made/plain.dat"
-    python -I "$TREE/official-script/tools/patch_script.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" | tail -1
+    rm -f "$D/made/official.dat"            # (it stops here too if a question leads elsewhere than in the SNES version: check_answers)
+    python -I "$TREE/official-script/tools/patch_script.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" > "$D/script.log" || die "patch_script.py"
+    tail -4 "$D/script.log"
     python -I "$TREE/official-script/tools/setup_recipe.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" "$D/official_recipe.c"
     converter
     MADE=$("$D/o/data.exe" "$US" "$JP" "$DS" "$D/made/game.dat")

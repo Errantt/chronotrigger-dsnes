@@ -46,7 +46,9 @@ numbers it has at that moment, so that short and long names stand in the middle 
 Chapters and eras go around the middle of the SNES words (`snes_rows.py`). Titles and signatures that the DS version has as plain text, but the SNES sets
 in, are listed in `hand_fixes.py` (`PLACED_PAGES`, `PLACED_ROWS`) and go where the SNES has them, in blanks of 4 dots.
 A page on which somebody begins to speak starts at the left, with the lines below set in, as on the SNES. Where a question would be cut
-in the middle of a sentence, its answers stand lower, or on a page behind it (`Converter.question`); `move_answers` tells the event scripts.
+in the middle of a sentence, its answers stand lower, or on a page behind it (`Converter.question`). The scripts know an answer by its line, so `move_answers` moves
+the question and every test of its answer. `check_answers` then follows all the ways through both sets of scripts and stops the build if any
+answer leads elsewhere than in the SNES version.
 
 ## Other texts
 
