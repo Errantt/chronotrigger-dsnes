@@ -137,7 +137,10 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item == ITEM_FILES) {
         return own_files_can_be_added();
     }
-    if (item == ITEM_WINDOW || item == ITEM_CRT || item == ITEM_QUIT) {
+    if (item == ITEM_CRT) {
+        return settings_has_crt_output();
+    }
+    if (item == ITEM_WINDOW || item == ITEM_QUIT) {
         return settings_has_window();
     }
     /* at the title there is no game to save or to leave */
