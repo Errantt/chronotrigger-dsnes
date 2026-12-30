@@ -726,7 +726,8 @@ static bool without_gtk(int todo)
     fprintf(stderr, "setup: %s\n", todo == SETUP_STUCK ? setup_trouble() : s_error);
     if (todo == SETUP_ASK) {                    /* how it is done, and what was found of it */
         char say[8192];
-        int f, n = snprintf(say, sizeof say, "%s\nThe last start found:\n", how);
+        bool older = strcmp(setup_ask_title(), SETUP_OLDER_TITLE) == 0;
+        int f, n = snprintf(say, sizeof say, "%s%s\nThe last start found:\n", older ? SETUP_OLDER_TEXT "\n\n" : "", how);
 
         for (f = 0; f < SETUP_FILES; f++) {
             const char *name = strrchr(s_file[f], '/');

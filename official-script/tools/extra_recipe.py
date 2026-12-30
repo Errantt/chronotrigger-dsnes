@@ -46,6 +46,11 @@ class Noted:
         return add_extra.made(dump, official)
 
 
+# Lists of numbers of ours, where something lies or which one it is: how long a row is, the columns, and the bytes of a number.
+ROWS = {"figure_animations": (6, (0, 4), 2), "effect_layouts": (4, (0,), 2), "script_parts": (6, (0, 2), 2), "enemy_scripts": (4, (0,), 2),
+        "enemy_attack_looks": (28, range(0, 28, 2), 2), "action_script_heads": (4, (0,), 4)}
+
+
 def climbing(official, extra):
     """The numbers in the new part of `extra` that only go up, as where something begins: the recipe has how much each is more than the one
     before it, and restored.c adds them up. Of each list the place in the file, how many, how far apart, and of how many bytes."""
@@ -53,7 +58,7 @@ def climbing(official, extra):
     new, now, _ = setup_recipe.places_of(extra)
     was, lists = {name: old[at:at + size] for _, name, at, size in was}, []
     for _, name, at, size in now:
-        columns, step, width = ([0], 4, 4) if name.endswith(".starts") else ([0, 4], 6, 2) if name == "figure_animations" else ([], 1, 1)
+        step, columns, width = (4, (0,), 4) if name.endswith(".starts") else ROWS.get(name, (1, (), 1))
         before, data = was.get(name, b""), new[at:at + size]
         same = next((n for n in range(0, size, step) if before[n:n + step] != data[n:n + step]), size)
         first = max(same, step)

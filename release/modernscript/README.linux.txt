@@ -20,7 +20,8 @@ HOW TO START
   2. Copy your files into it, beside "chronotrigger", not zipped. Their names do not matter.
   3. Open "chronotrigger". If your file manager does not start it, open a terminal in the folder and type  ./chronotrigger
      The first start takes a little longer, with no window until it is done.
-  4. Once it plays, you can take your files out of the folder again.
+  4. Once it plays, you can take your files out of the folder again. Keep a copy: a later version may ask for one again.
+     If you have set up 0.1.1 or before, only the DS ROM is needed once more.
   If nothing opens, look for "How to set up.txt" in the folder: it says which file is missing or not the right one. If it is
   not there, start the game in a terminal, or look into log.txt in "saves".
   For Steam, choose Add a Non-Steam Game and pick "chronotrigger".
@@ -31,7 +32,8 @@ ON BATOCERA (optional)
   1. Copy the folder ChronoTriggerModernScript into the "ports" folder of your ROMs.
   2. Copy your files into it, beside "chronotrigger", not zipped.
   3. Update the game lists and start "Chrono Trigger Modern Script" from Ports.
-  4. Once it plays, you can take your files out of the folder again.
+  4. Once it plays, you can take your files out of the folder again. Keep a copy: a later version may ask for one again.
+     If you have set up 0.1.1 or before, only the DS ROM is needed once more.
   If it goes back to the menu, "How to set up.txt" in the folder says which file is missing or not the right one, and
   chronotrigger-log.txt has the rest.
   Your saves are in /userdata/saves/ports/chrono-trigger-modernscript there, and the game's data in "data" in this folder.
