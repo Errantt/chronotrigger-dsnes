@@ -6,6 +6,7 @@
 #include "data/data.h"
 #include "field/field.h"
 #include "menu/menu.h"
+#include "menu/menu_saves.h"
 #include "movie/movie.h"
 #include "nshvc/nshvc.h"
 #include "sound/message.h"
@@ -18,7 +19,8 @@
 #include "video/picture.h"
 #include "world/world.h"
 
-/* What any build can read. FILE_VERSION goes up when anything in it changes, Game too. */
+/* What any build can read. FILE_VERSION goes up when anything in it changes; one with the Game from before the DS version's
+   own places has the same number and another size. */
 enum { FILE_VERSION = 1 };
 typedef struct QuickSave {
     u32 version, size;                  /* FILE_VERSION, and that of this record */
@@ -45,16 +47,43 @@ static bool same_build;                 /* it has a state, which this build can 
 static bool wanted;                     /* its place is to be loaded as the game starts */
 static u32 program, game_data;          /* this run's prints */
 
-static u32 sum_of(const QuickSave *save)
+static u32 sum_of(const void *save, size_t size)
 {
     enum { PRIME = 16777619 };
     const u8 *bytes = (const u8 *)save;
     u32 sum = 2166136261u;
 
-    for (size_t i = offsetof(QuickSave, check) + sizeof save->check; i < sizeof *save; i++) {
+    for (size_t i = offsetof(QuickSave, check) + sizeof(u32); i < size; i++) {
         sum = (sum ^ bytes[i]) * PRIME;
     }
     return sum;
+}
+
+/* One made before the DS version's own places were there (menu/save_old.c) becomes one of today's. Its state is another
+   build's, so the place is what is left. */
+static void renew_old(int bytes_read)
+{
+    typedef struct OldQuick {
+        u32 version, size, check;
+        bool has_place;
+        u8 last_saved_place;
+        _Alignas(u32) u8 game[OLD_GAME_BYTES];
+    } OldQuick;
+    static OldQuick old;
+    QuickSave *quick = &head.quick;
+
+    memcpy(&old, &head, sizeof old);
+    if (bytes_read < (int)sizeof old || old.version != FILE_VERSION || old.size != sizeof old
+        || old.check != sum_of(&old, sizeof old)) {
+        return;
+    }
+    memset(&head, 0, sizeof head);
+    quick->version = FILE_VERSION;
+    quick->size = sizeof *quick;
+    quick->has_place = old.has_place;
+    quick->last_saved_place = old.last_saved_place;
+    saved_game_from_old(&quick->game, old.game);
+    quick->check = sum_of(quick, sizeof *quick);
 }
 
 static void read_head(void)
@@ -64,8 +93,9 @@ static void read_head(void)
 
     memset(&head, 0, sizeof head);
     bytes = nshvc_save_read(quick_file, &head, sizeof head);
+    renew_old(bytes);
     there = bytes == (int)sizeof head && quick->version == FILE_VERSION && quick->size == sizeof *quick
-        && quick->check == sum_of(quick);
+        && quick->check == sum_of(quick, sizeof *quick);
     same_build = there && head.state.state_bytes != 0 && head.state.program == program && head.state.data == game_data;
 }
 
@@ -99,7 +129,7 @@ static void note_game(QuickSave *quick)
         quick->has_place = true;
         WorldQuickNote(&quick->game);
     }
-    quick->check = sum_of(quick);
+    quick->check = sum_of(quick, sizeof *quick);
 }
 
 /* All of a new file; gives back how many bytes it has, 0 if it cannot be made. */
@@ -126,10 +156,44 @@ static size_t make_file(u8 *file)
     return STATE_AT + state + sound;
 }
 
+/* A file that this version cannot read, damaged or a later version's, gets a name of its own (quick-kept1.sav and so on):
+   the pause screen shows none and does not ask. Nothing here ever deletes one. */
+static bool keep_unreadable(void)
+{
+    enum { MOST = 1 << 26, KEPT = 99 };
+    u8 first, *bytes, *back;
+    int size;
+    char name[32];
+    bool kept = false;
+
+    if (there || nshvc_save_read(quick_file, &first, 1) <= 0) {
+        return true;
+    }
+    bytes = malloc(MOST);
+    size = bytes != NULL ? nshvc_save_read(quick_file, bytes, MOST) : 0;
+    back = size > 0 && size < MOST ? malloc((size_t)size + 1) : NULL;
+    for (int n = 1; back != NULL && n <= KEPT; n++) {
+        snprintf(name, sizeof name, "quick-kept%d.sav", n);
+        if (nshvc_save_read(name, back, 1) < 0) {
+            kept = nshvc_save_write(name, bytes, (u32)size) == 0 && nshvc_save_read(name, back, (u32)size + 1) == size
+                && memcmp(back, bytes, (size_t)size) == 0;
+            break;
+        }
+    }
+    free(back);
+    free(bytes);
+    return kept;
+}
+
 /* What stands in the file afterwards is looked at, as that is what will be loaded. One that could not be written leaves
    the older one as it was. */
 bool quick_save_make(void)
 {
+    if (!keep_unreadable()) {
+        fprintf(stderr, "quick save: %s cannot be read, and could not be kept\n", quick_file);
+        return false;
+    }
+
     u8 *file = calloc(1, STATE_AT + state_copy_size() + sound_state_size());
     size_t bytes = file != NULL ? make_file(file) : 0;
     bool written = bytes != 0 && nshvc_save_write(quick_file, file, (u32)bytes) == 0;

@@ -19,7 +19,7 @@ const Game *quick_save_game(void);      /* the game in it; NULL for none */
 
 /* ---- for the pause screen, while the sound is paused and before anything of the frame ---- */
 
-bool quick_save_make(void);             /* over the one there is. False if it could not be written */
+bool quick_save_make(void);             /* over the one there is; one that cannot be read is kept. False if not written */
 bool quick_save_can_load(void);         /* false: there is none, or it is another build's and has no place */
 /* The game is that one from the next frame on. False if the file is not good, and then nothing has changed. */
 bool quick_save_load(void);
