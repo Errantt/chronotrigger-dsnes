@@ -41,7 +41,7 @@ if want data; then
     }
     # first with an empty recipe, for the file that the real one takes from
     printf '%s\n' '#include "restored.h"' 'const u8 official_recipe[] = { 0, 0, 0, 0, 0, 0, 0, 0 };' 'const size_t official_recipe_bytes = 8;' \
-        'const u8 extra_recipe[] = { 0, 0, 0, 0 };' 'const size_t extra_recipe_bytes = 4;' 'const DsPart ds_extra_parts[] = { { 0, 0, 0, 0 } };' \
+        'const u8 extra_recipe[] = { 0, 0, 0, 0, 0, 0, 0, 0 };' 'const size_t extra_recipe_bytes = 8;' 'const DsPart ds_extra_parts[] = { { 0, 0, 0, 0 } };' \
         'const size_t ds_extra_count = 0;' > "$D/official_recipe.c"
     converter
     x86_64-w64-mingw32-gcc -std=gnu11 -O2 "$CT/setup/tools/recipe_match.c" -o "$D/o/recipe_match.exe" -static

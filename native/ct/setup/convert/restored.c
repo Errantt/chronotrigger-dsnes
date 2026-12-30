@@ -394,14 +394,16 @@ Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, c
 
 /* ---- the DS version's own places ---- */
 
-/* A whole game.dat again. The recipe: how many bytes the file has as a word, and steps until all are there. What is taken from is
+/* A whole game.dat again. The recipe: how many bytes the file has as a word; how many of its lists have numbers that go up, as a word, and for
+ * each where it lies in the file, how many numbers it has, how far apart they are, and how many bytes each has; and steps until
+ * all bytes are there. Those numbers come as how much more each is than the one before, and are added up here. What is taken from is
  * `official`, the texts, and the parts of the cartridge, of which a picture's are a byte for each dot here. */
 Bytes extra_build(const Bytes *official, const Bytes *texts, const u8 *extra, size_t extra_bytes)
 {
     Reader r = { extra_recipe, extra_recipe_bytes, 0 };
     Bytes from = { 0 }, out = { 0 };
-    u32 bytes = word_of(&r);
-    size_t at = 0, i, k;
+    u32 bytes = word_of(&r), lists = word_of(&r);
+    size_t at = 0, begins = r.at, i, k;
 
     put_bytes(&from, official->p, official->n);
     put_bytes(&from, texts->p, texts->n);
@@ -420,6 +422,24 @@ Bytes extra_build(const Bytes *official, const Bytes *texts, const u8 *extra, si
             put_u8(&from, extra[at + k] >> 4);
         }
     }
+    r.at += 16 * (size_t)lists;
     put_steps(&out, &r, bytes, &from);
+    r.at = begins;
+    for (i = 0; i < lists; i++) {
+        u32 place = word_of(&r), numbers = word_of(&r), step = word_of(&r), width = word_of(&r), n;
+
+        if (step == 0 || width > step || width > 4 || place < step || place > out.n || numbers > (out.n - place + step - width) / step) {
+            fail("the recipe of the places is not of this form");
+        }
+        for (n = 0; n < numbers; n++, place += step) {
+            u32 carry = 0;
+
+            for (k = 0; k < width; k++) {
+                carry += (u32)out.p[place + k] + out.p[place - step + k];
+                out.p[place + k] = (u8)carry;
+                carry >>= 8;
+            }
+        }
+    }
     return out;
 }

@@ -114,8 +114,8 @@ bool setup_work(const char *const files[SETUP_FILES], SetupProgress progress, vo
 #define SETUP_WORK_TITLE  "Setting up " SETUP_GAME
 #define SETUP_AGAIN_TITLE "Updating " SETUP_GAME
 #define SETUP_DONE_TITLE  SETUP_GAME " is ready"
-#define SETUP_DONE_TEXT   "Your ROMs and disc image are no longer needed, for playing or for updates. You can archive them or remove " \
-                          "them from this device."
+#define SETUP_DONE_TEXT   "Your ROMs and disc image are no longer needed for playing. You can remove them from this device, but keep " \
+                          "a copy of each: a later version may ask for one again."
 #define SETUP_MORE_TEXT   "Add Files on the pause screen asks for what is not here yet."
 #define SETUP_OPEN_TEXT   "Keep the app open until this is done."
 #define SETUP_FAIL_TITLE  "The setup did not finish"

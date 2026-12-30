@@ -46,11 +46,40 @@ class Noted:
         return add_extra.made(dump, official)
 
 
+def climbing(official, extra):
+    """The numbers in the new part of `extra` that only go up, as where something begins: the recipe has how much each is more than the one
+    before it, and restored.c adds them up. Of each list the place in the file, how many, how far apart, and of how many bytes."""
+    old, was, _ = setup_recipe.places_of(official)
+    new, now, _ = setup_recipe.places_of(extra)
+    was, lists = {name: old[at:at + size] for _, name, at, size in was}, []
+    for _, name, at, size in now:
+        columns, step, width = ([0], 4, 4) if name.endswith(".starts") else ([0, 4], 6, 2) if name == "figure_animations" else ([], 1, 1)
+        before, data = was.get(name, b""), new[at:at + size]
+        same = next((n for n in range(0, size, step) if before[n:n + step] != data[n:n + step]), size)
+        first = max(same, step)
+        if first < size: lists += [(at + first + column, (size - first) // step, step, width) for column in columns]
+    return lists
+
+
+def as_steps(data, lists):
+    """`data` with those numbers as what is more each time."""
+    out = bytearray(data)
+    for at, count, step, width in lists:
+        for place in range(at, at + count * step, step):
+            here, last = (int.from_bytes(data[p:p + width], "little") for p in (place, place - step))
+            out[place:place + width] = (here - last & (1 << 8 * width) - 1).to_bytes(width, "little")
+    return bytes(out)
+
+
 def main(dump, recipe_c, match, folder, plain, official, extra, plain_2, official_2, extra_2):
     folder = Path(folder)
     noted = Noted(dump)
     with contextlib.redirect_stdout(io.StringIO()): again = noted.run(dump, official)
     if again != Path(extra).read_bytes(): raise SystemExit("add_extra.py makes another file than the one given")
+    lists = climbing(official, extra)
+    if lists != climbing(official_2, extra_2): raise SystemExit("the two have not their lists in the same places")
+    again = as_steps(again, lists)
+    (folder / "given.bin").write_bytes(again); (folder / "given-2.bin").write_bytes(as_steps(Path(extra_2).read_bytes(), lists))
     ds_files.DsCartridge.__init__.__defaults__ = (dump,)
     def letters(plain):
         dat = GameDat(plain); words = dat.blocks("text_common_words")
@@ -63,7 +92,7 @@ def main(dump, recipe_c, match, folder, plain, official, extra, plain_2, officia
     def steps_from(parts):
         own = b"".join(dots(d) if kind == DOTS else d for kind, _, _, d in parts)
         (folder / "source.bin").write_bytes(base + own); (folder / "source-2.bin").write_bytes(base_2 + own)
-        ran = subprocess.run([Path(match).resolve(), folder / "source.bin", extra, folder / "source-2.bin", extra_2, folder / "steps.bin"], capture_output=True, text=True)
+        ran = subprocess.run([Path(match).resolve(), folder / "source.bin", folder / "given.bin", folder / "source-2.bin", folder / "given-2.bin", folder / "steps.bin"], capture_output=True, text=True)
         if ran.returncode: raise SystemExit(ran.stderr)
         return (folder / "steps.bin").read_bytes(), ran.stdout.split(), base + own
 
@@ -82,7 +111,7 @@ def main(dump, recipe_c, match, folder, plain, official, extra, plain_2, officia
             parts.append((kind, number, a, data[a:b]))
     steps, (written, longest), source = steps_from(parts)
     if played(steps, source, len(again)) != again: raise SystemExit("the recipe does not give the same file")
-    recipe_bytes = struct.pack("<I", len(again)) + steps
+    recipe_bytes = struct.pack("<II", len(again), len(lists)) + b"".join(struct.pack("<4I", *x) for x in lists) + steps
     with open(recipe_c, "a", newline="\n") as f:
         f.write("\n/* made by official-script/tools/extra_recipe.py */\nconst DsPart ds_extra_parts[] = {\n")
         for kind, number, a, d in parts: f.write(f"{{{kind},{number},{a},{len(d)}}},\n")

@@ -13,7 +13,8 @@ It has no game data in it. The first start makes the data from your own copies o
 
 HOW TO START
   Unpack the whole folder to a place of your own, such as a Games folder, and open chronotrigger.exe. It asks for your files
-  the first time. After that they are no longer needed.
+  the first time. After that they are not needed for
+  playing, but keep a copy: a later version may ask for one again. If you had 0.1.1 or before, it asks for the DS ROM once more.
   The program is not signed, so Windows may warn you about it the first time.
 
 SAVES
