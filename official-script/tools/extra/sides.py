@@ -125,9 +125,13 @@ def turned(look):
 
 def out_of_doors(maps, place):
     left, right, top, foot = maps.limits(place)
-    side = Side(maps, place, [layer for layer in (0, 1) if maps.goes_along(place, layer)], left, right, top, foot - top + 1,
+    side = Side(maps, place, [layer for layer in ((0, 1, 2) if place == side_scenery.GLOWING else (0, 1)) if maps.goes_along(place, layer)], left, right, top, foot - top + 1,
                 (COLUMNS - (right - left + 1) + 1) // 2)
-    return side_scenery.lay(maps, place, side, turned)
+    return (side_scenery.lay if place in side_scenery.LAID else side_scenery.lay_pieces)(maps, place, side, turned)
+
+
+def has_scenery(place):
+    return place in side_scenery.LAID or place in side_scenery.PIECES or place in side_scenery.AS_PIECES
 
 
 def rooms_of(place, old):
@@ -144,10 +148,10 @@ def add(game, first, places):
     laid, sides = Counter(), []                   # Written knows a side by its place in memory, so all of them stay
     for place in range(first, places):
         side = None if place in ROOMS or place in AS_OLD else (
-            out_of_doors(maps, place) if place in side_scenery.LAID else field_sides.of_one_colour(maps, place) or dark_round(maps, place))
+            side_scenery.PAINTED[place](maps, place) if place in side_scenery.PAINTED else out_of_doors(maps, place) if has_scenery(place) else field_sides.of_one_colour(maps, place) or dark_round(maps, place))
         sides.append(side)
-        numbers.append(numbers[AS_OLD[place]] if place in AS_OLD else 0xFFFF if side is None else len(sets) + written.number_of([side]))
-        laid["as an old place" if place in AS_OLD else "rooms" if place in ROOMS else "scenery" if place in side_scenery.LAID else "the dark" if side else "nothing"] += 1
+        numbers.append(numbers[AS_OLD[place]] if place in AS_OLD else 0xFFFF if side is None else len(sets) + written.number_of(side if isinstance(side, list) else [side]))
+        laid["as an old place" if place in AS_OLD else "rooms" if place in ROOMS else "scenery" if has_scenery(place) or place in side_scenery.PAINTED else "the dark" if side else "nothing"] += 1
     game.change("side_set_of_place", struct.pack("<%dH" % places, *numbers), 0)
     record = struct.Struct("<6BHI")
     new = [b"".join(record.pack(*r[:-1], r[-1] + before) for r in record.iter_unpack(rows)) for rows in written.sets]
