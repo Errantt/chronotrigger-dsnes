@@ -1,8 +1,8 @@
 Chrono Trigger: Modern Script @VERSION@
 
-An unofficial fan project. It is not made, supported or endorsed by Square Enix, nor by the author of the project it is made
-from, https://github.com/jeff-strutb/chronotrigger. Please report problems here and not there:
-https://github.com/Errantt/chronotrigger-modernscript
+An experimental release of an unofficial fan project, based on version 1.3 of https://github.com/jeff-strutb/chronotrigger.
+It is not made, supported or endorsed by Square Enix, nor by the author of that project. Please report problems here and not
+there: https://github.com/Errantt/chronotrigger-modernscript
 
 It has no game data in it. The first start makes the data from your own copies of the game:
 

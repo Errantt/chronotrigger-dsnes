@@ -21,8 +21,8 @@ die() { echo "build.sh: $*" >&2; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 TREE=$(cd "$HERE/../.." && pwd)
 CT=$TREE/native/ct
-VERSION=$(cat "$TREE/release/VERSION") NUMBER=$(cat "$HERE/NUMBER")
-NAME=ChronoTrigger-ModernScript-$VERSION-$NUMBER
+VERSION=$(cat "$HERE/VERSION")          # this fork's own, not the original's that it is based on (release/VERSION)
+NAME=ChronoTrigger-ModernScript-$VERSION
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); W=$(cygpath -m "$OUT")
 OLD=$PATH
 export PYTHONDONTWRITEBYTECODE=1
@@ -86,7 +86,7 @@ if want pack; then
         cp "$TREE/LICENSE" "$1/licences/chronotrigger-LICENSE.txt"
         cp "$NSHVC/LICENSE" "$1/licences/nativeshvc-LICENSE.txt"
         cp "$NSHVC/NOTICE" "$1/licences/nativeshvc-NOTICE.txt"
-        sed "s/@VERSION@/$VERSION-$NUMBER/; s/@FORK@/$(git -C "$TREE" rev-parse HEAD)/; s/@ENGINE@/$(git -C "$NSHVC" rev-parse HEAD)/" "$HERE/$2" > "$1/README.txt"
+        sed "s/@VERSION@/$VERSION/; s/@FORK@/$(git -C "$TREE" rev-parse HEAD)/; s/@ENGINE@/$(git -C "$NSHVC" rev-parse HEAD)/" "$HERE/$2" > "$1/README.txt"
     }
     D="$OUT/packed/windows/Chrono Trigger Modern Script"
     mkdir -p "$D/shaders"
