@@ -14,10 +14,14 @@ bool ObjectReachedLowerEdge(const FieldObject *object)
 /*
  * @routine C0:5B71 ObjectReachedUpperEdge
  * WHAT IT DOES: Tells whether an object stands at or above the row under the scrolling's upper limit.
+ * HOW: The DS version lets one row more be walked on, and some of the exits of its own places lie there. Its rule is
+ *   for those places only.
  */
 bool ObjectReachedUpperEdge(const FieldObject *object)
 {
-    return field_map.limits.top + 1 >= object_row(object);
+    int last_row = field_map.limits.top + (game.arrival.place < SNES_PLACES ? 1 : 0);
+
+    return last_row >= object_row(object);
 }
 
 /*
