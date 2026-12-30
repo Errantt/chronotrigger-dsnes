@@ -90,16 +90,15 @@ Flow EndingGoesOn(bool *world)
         if (dream && MoviePlay(MOVIE_ENDING_LAST) == FLOW_WAITS) {
             return FLOW_WAITS;
         }
-        if (!MenuCompletionBegin(dream)) {
+        if (!MenuCompletionPossible(dream)) {
             break;
         }
         step->at = SAVES;
         // fall through
     default:
-        if (MenuOpen(MENU_SAVE, 0, &k->answer) == FLOW_WAITS) {
+        if (MenuOpen(MENU_NOTE_FINISHED, 0, &k->answer) == FLOW_WAITS) {
             return FLOW_WAITS;
         }
-        MenuCompletionEnd();
     }
     game.extra[EXTRA_ENDING] = 0;
     system_restart();

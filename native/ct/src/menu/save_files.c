@@ -317,22 +317,30 @@ bool MenuSaveWrite(unsigned place)
  * WHAT IT DOES: Notes in a saved game that it was played to its end, as the DS version does: the vortexes are open in it
  *   from now on, and behind the Dream Devourer there is the Dreamseeker, unless it is there already.
  */
-static bool completed;                  /* the save screen is open for that */
+static bool completed;                  /* the menus that were opened last are the save screen for that */
 static bool with_dream;
 static bool written;
 
-bool MenuCompletionBegin(bool dream)
+bool MenuCompletionPossible(bool dream)
 {
+    bool possible = false;
+
     read_files();
     for (unsigned place = 0; place < SAVED_PLACES; place++) {
-        completed = completed || (states[place] == SAVED_GOOD && saved[place].game.extra[EXTRA_CHOSEN] != 0);
+        possible = possible || (states[place] == SAVED_GOOD && saved[place].game.extra[EXTRA_CHOSEN] != 0);
     }
     with_dream = dream;
-    written = false;
-    return completed;
+    return possible;
 }
 
-void MenuCompletionEnd(void) { completed = false; }
+/* The player can leave that screen by the title or a quick save too, and then nobody comes by who could say that it is
+   over. So it is said anew whenever the menus open: any other save screen saves the game that is played. */
+void MenuCompletionOpens(bool for_that)
+{
+    completed = for_that;
+    written = false;
+}
+
 bool MenuCompletionOpen(void) { return completed; }
 bool MenuCompletionDone(void) { return written; }
 

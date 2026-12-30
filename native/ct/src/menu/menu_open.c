@@ -159,10 +159,12 @@ static void open_screen(MenuCode code)
     static const u8 screens[] = {
         [MENU_START] = SCREEN_FILES, [MENU_MAIN] = SCREEN_MAIN, [MENU_SHOP] = SCREEN_SHOP,
         [MENU_NAMING] = SCREEN_NAMING, [MENU_NEW_GAME_PLUS] = SCREEN_LEAVE,
-        [MENU_EXCHANGE] = SCREEN_EXCHANGE, [MENU_SAVE] = SCREEN_SAVE_ALONE
+        [MENU_EXCHANGE] = SCREEN_EXCHANGE, [MENU_SAVE] = SCREEN_SAVE_ALONE,
+        [MENU_NOTE_FINISHED] = SCREEN_SAVE_ALONE
     };
 
     menu_closed = false;
+    MenuCompletionOpens(code == MENU_NOTE_FINISHED);
     callers_work = system_frame_work(&menu_frame_work);
     menu_screen = screens[code];
     MenuSetUp();

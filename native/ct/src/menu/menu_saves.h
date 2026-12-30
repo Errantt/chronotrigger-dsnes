@@ -14,6 +14,7 @@ typedef enum SavedState { SAVED_GOOD, SAVED_NEVER, SAVED_SPOILED } SavedState;
 SavedState MenuSaveCheck(unsigned place);
 bool MenuSaveWrite(unsigned place);     /* false: it could not be written, and the place is as it was */
 void MenuSaveRead(unsigned place);
+void MenuCompletionOpens(bool for_that);        /* as every menu opens: whether it is MENU_NOTE_FINISHED */
 bool MenuCompletionOpen(void);          /* the save screen is there to note that a saved game was finished */
 bool MenuCompletionWrite(unsigned place);
 bool MenuCompletionDone(void);
