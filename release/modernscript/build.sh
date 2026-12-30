@@ -1,5 +1,5 @@
 #!/bin/bash
-# build.sh: this fork's ready-made downloads for Windows and Linux (Batocera), made on Windows in Git Bash. Nothing is published.
+# build.sh: this fork's ready-made downloads for Windows and Linux (Batocera too), made on Windows in Git Bash. Nothing is published.
 #
 #   release/modernscript/build.sh OUT [data] [windows] [linux] [pack]      (none named: all four)
 #

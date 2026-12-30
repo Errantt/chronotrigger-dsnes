@@ -1,4 +1,4 @@
-Chrono Trigger: Modern Script @VERSION@, for Batocera and other 64-bit Linux
+Chrono Trigger: Modern Script @VERSION@ for Linux
 
 An unofficial fan project. It is not made, supported or endorsed by Square Enix, nor by the author of the project it is made
 from, https://github.com/jeff-strutb/chronotrigger. Please report problems here and not there:
@@ -12,18 +12,30 @@ It has no game data in it. The first start makes the data from your own copies o
   Final Fantasy Chronicles (USA, Rev 1), the Chrono Trigger disc, only for the movies
                                                  .bin           MD5 ea9a248a933657f72641eccb5b372413
 
-ON BATOCERA
-  1. Copy the folder ChronoTriggerModernScript into the "ports" folder of your ROMs.
+WHAT IT NEEDS
+  A 64-bit PC (x86_64) with glibc 2.27 or later, as most systems since 2018 have, a graphics card with Vulkan, X11 or
+  XWayland, and ALSA for the sound (PipeWire and PulseAudio both offer it). Nothing has to be installed for it otherwise.
+
+HOW TO START
+  1. Unpack the whole folder to a place of your own, somewhere you can write.
   2. Copy your files into it, beside "chronotrigger", not zipped. Their names do not matter.
-  3. Update the game lists and start "Chrono Trigger Modern Script" from Ports. The first start takes a little longer.
+  3. Open "chronotrigger". If your file manager does not start it, open a terminal in the folder and type  ./chronotrigger
+     The first start takes a little longer, with no window until it is done.
+  4. Once it plays, you can take your files out of the folder again.
+  If nothing opens, look for "How to set up.txt" in the folder: it says which file is missing or not the right one. If it is
+  not there, start the game in a terminal, or look into log.txt in "saves".
+  For Steam, choose Add a Non-Steam Game and pick "chronotrigger".
+  Your saves are in "saves" in this folder, and the game's data in "data". Deleting this folder deletes both, so keep a copy of
+  "saves". If the folder cannot be written, both are in ~/.local/share/chrono-trigger-modernscript instead.
+
+ON BATOCERA (optional)
+  1. Copy the folder ChronoTriggerModernScript into the "ports" folder of your ROMs.
+  2. Copy your files into it, beside "chronotrigger", not zipped.
+  3. Update the game lists and start "Chrono Trigger Modern Script" from Ports.
   4. Once it plays, you can take your files out of the folder again.
   If it goes back to the menu, "How to set up.txt" in the folder says which file is missing or not the right one, and
-  chronotrigger-log.txt has the rest. It needs a graphics card with Vulkan.
-  Your saves are in /userdata/saves/ports/chrono-trigger-modernscript, and the game's data in "data" in this folder.
-
-ON ANOTHER LINUX
-  Put your files beside "chronotrigger" and start it. Saves are then in "saves" in this folder. If the folder cannot be
-  written, saves and data are in ~/.local/share/chrono-trigger-modernscript.
+  chronotrigger-log.txt has the rest.
+  Your saves are in /userdata/saves/ports/chrono-trigger-modernscript there, and the game's data in "data" in this folder.
 
 SAVES
   Beside each game1.sav there is a game1.bak: the game as it was when you last started the program. If a save turns out damaged,
@@ -31,6 +43,13 @@ SAVES
   game1-kept1.sav. "Can't save!" means nothing was written (a full disk, for example), and your old save is as it was.
   It keeps its saves apart from the original project's. The quick save of the pause screen works only in the version that made
   it, so save in the game itself before an update.
+
+KEYS (the pause screen changes them all; a controller works as it is plugged in)
+  Arrow keys  move                      Q, W         previous, next
+  X           confirm, talk             Tab          the map
+  Z           cancel; held, run         Return, Esc  the pause screen
+  S           the menu                  F11          full screen, or a window
+  A           exchange: who goes along
 
 SOURCE CODE
   This program   https://github.com/Errantt/chronotrigger-modernscript   commit @FORK@

@@ -87,7 +87,7 @@ If you run into an issue or something looks odd, feel free to open an issue with
 
 ## Download
 
-The downloads for Windows and Batocera (or another 64-bit Linux) are on the [releases page](https://github.com/Errantt/chronotrigger-modernscript/releases).
+The downloads for Windows and Linux (with instructions for Batocera) are on the [releases page](https://github.com/Errantt/chronotrigger-modernscript/releases).
 They have no game data in them. The first start asks for your own copies of the games below and makes the data from them.
 
 Your saves are kept apart from the original project's. This is an early version, so please **keep a copy of your saves folder** anyway.
