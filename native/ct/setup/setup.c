@@ -9,28 +9,30 @@
 #include "convert/movies.h"
 #include "files.h"
 #include "places.h"
-#include "sums.h"               /* made with a release: GAME_MD5, with the DS version's script (release/modernscript) */
+#include "sums.h"               /* made with a release (release/modernscript): GAME_MD5, and GAME_JAPANESE_MD5 with the picture of japanese.rom */
 
 enum { ROM_BYTES = CONVERT_ROM_BYTES, ROM_HEADER = 512, PART = 1 << 20 };
 
 #define DISC_PROGRAM "SLUS_013.63"
 #define DS_GAME "YQUE"
 #define DS_TEXTS_MD5 "574b57a4793d2639ca0d19a250865b48"         /* ds_texts of the cartridge */
+#define DS_PICTURE_MD5 "bddcb0fb600290b07b474a0fb0b87f76"       /* ds_end_picture */
+#define JAPANESE_MD5 "9d56fb54af198d43dcd62550767999df"
 #define MOVIES_MD5 "75b45b09e787623cda99259eeea8f614"           /* of all twelve, one behind the other */
 
 /* The files of the data. */
 #define GAME_DAT "game.dat"
 #define STAMP "setup.txt"
 #define WANTED "add-files.txt"          /* the player wants to add files */
-static const char *const kept_name[SETUP_FILES] = { "american.rom", "japanese.rom", "ds.texts", NULL };
+static const char *const kept_name[SETUP_FILES] = { "american.rom", "ds.texts", NULL };
+#define DS_PICTURE "ds.picture"         /* beside ds.texts */
+#define JAPANESE "japanese.rom"         /* of an older version (setup.h) */
 
 /* ---- the player's files ---- */
 
 static const struct { const char *name, *title, *adds, *md5; } k_file[SETUP_FILES] = {
     { "Chrono Trigger (USA)", "Chrono Trigger (USA): cartridge ROM",
       "Needed: the game itself.", "a2bc447961e52fd2227baed164f729dc" },
-    { "Chrono Trigger (Japan)", "Chrono Trigger (Japan): cartridge ROM",
-      "Needed: Japanese, which the pause screen switches to while playing.", "9d56fb54af198d43dcd62550767999df" },
     { "Chrono Trigger (USA) (En,Fr) for the Nintendo DS", "Chrono Trigger DS (USA) (En,Fr): cartridge ROM",
       "Needed (.nds): the English script.", "cb379392a800e236f80b55c84f123e99" },
     { "Final Fantasy Chronicles: Chrono Trigger (USA) (Rev 1)", "Final Fantasy Chronicles (USA, Rev 1): the Chrono Trigger disc",
@@ -132,15 +134,9 @@ int setup_file_of(const char *path)
 {
     char is[64];
     bool header;
-    int file;
 
     if (rom_md5(path, is, &header)) {
-        for (file = SETUP_US; file <= SETUP_JP; file++) {
-            if (strcmp(is, k_file[file].md5) == 0) {
-                return file;
-            }
-        }
-        return -1;
+        return strcmp(is, k_file[SETUP_US].md5) == 0 ? SETUP_US : -1;
     }
     disc_program(path, is);
     return strcmp(is, DISC_PROGRAM) == 0 ? SETUP_DISC : is_ds_game(path) ? SETUP_DS : -1;
@@ -261,6 +257,10 @@ bool setup_check(const char *path, int file, SetupCheck *out, void (*progress)(v
         snprintf(out->note, sizeof out->note, "It has a copier's header, which is left out.");
         return out->ok = true;
     }
+    if (strcmp(out->md5, JAPANESE_MD5) == 0 || strcmp(is, JAPANESE_MD5) == 0) {
+        snprintf(out->note, sizeof out->note, "This is the Japanese version, which is not needed.");
+        return false;
+    }
     if ((kind = other_kind(path)) != NULL) {
         snprintf(out->note, sizeof out->note, "%s", kind);
         return false;
@@ -309,6 +309,8 @@ static const struct { const char *name; uint32_t sectors; } k_movie[MOVIES] = {
 typedef struct Found {
     bool ready;                         /* it is whole, and this version's */
     bool game;                          /* game.dat is this version's */
+    const char *sum;                    /* and which: GAME_MD5 or GAME_JAPANESE_MD5 */
+    bool japanese;                      /* japanese.rom, whole */
     bool has[SETUP_FILES];              /* what each of the player's files gave, whole */
     bool had[SETUP_FILES];              /* it was there, whole or not */
 } Found;
@@ -317,9 +319,9 @@ static Found own;                       /* setup_look's */
 static char other_data[SU_PATH];        /* another copy's data that is to be taken, "" */
 static bool wanted;
 
-static const char *stamp_text(bool movies, char out[256])
+static const char *stamp_text(const char *sum, bool movies, char out[256])
 {
-    snprintf(out, 256, SETUP_ID " 1\ngame.dat %s\nmovies %s\n", GAME_MD5, movies ? "yes" : "no");
+    snprintf(out, 256, SETUP_ID " 1\ngame.dat %s\nmovies %s\n", sum, movies ? "yes" : "no");
     return out;
 }
 
@@ -385,6 +387,8 @@ static Found examine(const char *folder)
             f.has[i] = f.had[i] && md5_is(folder, kept_name[i], i == SETUP_DS ? DS_TEXTS_MD5 : k_file[i].md5);
         }
     }
+    f.japanese = md5_is(folder, JAPANESE, JAPANESE_MD5);
+    f.has[SETUP_DS] = f.has[SETUP_DS] && (f.japanese || md5_is(folder, DS_PICTURE, DS_PICTURE_MD5));
     for (i = 0; i < MOVIES; i++) {
         su_join(path, sizeof path, folder, k_movie[i].name);
         there += su_exists(path);
@@ -393,15 +397,16 @@ static Found examine(const char *folder)
     f.had[SETUP_DISC] = there != 0 || strstr(said, "movies yes") != NULL;
     f.has[SETUP_DISC] = right == MOVIES && (strstr(said, "movies yes") != NULL || movies_are_right(folder));
 
-    f.game = md5_is(folder, GAME_DAT, GAME_MD5);
-    f.ready = stamped && f.game && strcmp(said, stamp_text(f.has[SETUP_DISC], text)) == 0;
+    f.sum = md5_is(folder, GAME_DAT, GAME_MD5) ? GAME_MD5 : md5_is(folder, GAME_DAT, GAME_JAPANESE_MD5) ? GAME_JAPANESE_MD5 : NULL;
+    f.game = f.sum != NULL;
+    f.ready = stamped && f.game && strcmp(said, stamp_text(f.sum, f.has[SETUP_DISC], text)) == 0;
     return f;
 }
 
 /* Data can be made of it, with all that it had. */
 static bool makes_all(const Found *f)
 {
-    return f->has[SETUP_US] && f->has[SETUP_JP] && f->has[SETUP_DS] && (f->has[SETUP_DISC] || !f->had[SETUP_DISC]);
+    return f->has[SETUP_US] && f->has[SETUP_DS] && (f->has[SETUP_DISC] || !f->had[SETUP_DISC]);
 }
 
 int setup_look(void)
@@ -483,6 +488,7 @@ typedef struct Job {
     char *error;
     size_t bytes;
     double from, to;                    /* the part of the whole that is under way */
+    const char *sum;                    /* of the game.dat that is there in the end */
 } Job;
 
 static void say(Job *job, double from, double to, const char *what)
@@ -563,6 +569,9 @@ static bool finish(Job *job, bool movies)
             return false;
         }
     }
+    if (!put_in_place(job, DS_PICTURE)) {
+        return false;
+    }
     for (i = 0; i < MOVIES; i++) {
         if (!put_in_place(job, k_movie[i].name)) {
             return false;
@@ -577,8 +586,37 @@ static bool finish(Job *job, bool movies)
         su_rmtree(path);
     }
     setup_want_no_files();
-    stamp_text(movies, text);
+    stamp_text(job->sum, movies, text);
     return write_new(job, STAMP, text, strlen(text)) && put_in_place(job, STAMP);
+}
+
+/* The one picture of the DS version, from the file that was chosen or from what is here; NULL: neither has it. */
+static uint8_t *picture_of(Job *job, const char *const *files)
+{
+    const char *chosen = files != NULL && files[SETUP_DS] != NULL && files[SETUP_DS][0] ? files[SETUP_DS] : NULL;
+    char path[SU_PATH], is[33];
+    size_t n = DS_PICTURE_BYTES;
+    uint8_t *p = NULL;
+
+    if (chosen != NULL) {
+        FILE *f = su_fopen(chosen, "rb");
+
+        p = f != NULL ? ds_end_picture(f) : NULL;
+        if (f != NULL) {
+            fclose(f);
+        }
+    } else {
+        setup_data_path(DS_PICTURE, path, sizeof path);
+        p = su_read_file(path, &n);
+    }
+    if (p != NULL) {
+        su_md5_of(p, n, is);
+    }
+    if (p == NULL || strcmp(is, DS_PICTURE_MD5) != 0 || (chosen != NULL && !write_new(job, DS_PICTURE, p, n))) {
+        free(p);
+        return NULL;
+    }
+    return p;
 }
 
 /* What is kept of one of the cartridges, from the file that was chosen or from what is here. */
@@ -623,10 +661,10 @@ static uint8_t *source(Job *job, const char *const *files, int file, size_t *n)
     return p;
 }
 
-static bool make_game(Job *job, const uint8_t *us, const uint8_t *jp, const uint8_t *ds, size_t ds_bytes)
+static bool make_game(Job *job, const uint8_t *us, const uint8_t *jp, const uint8_t *ds, size_t ds_bytes, const uint8_t *picture)
 {
     size_t n = 0;
-    uint8_t *data = convert_cartridges(us, jp, ds, ds_bytes, &n, converting, job, job->error, job->bytes);
+    uint8_t *data = convert_cartridges(us, jp, ds, ds_bytes, picture, &n, converting, job, job->error, job->bytes);
     char is[33];
     bool ok = false;
 
@@ -634,7 +672,8 @@ static bool make_game(Job *job, const uint8_t *us, const uint8_t *jp, const uint
         return false;
     }
     su_md5_of(data, n, is);
-    if (strcmp(is, GAME_MD5) != 0) {
+    job->sum = jp != NULL ? GAME_JAPANESE_MD5 : GAME_MD5;
+    if (strcmp(is, job->sum) != 0) {
         su_err(job->error, job->bytes, "The data came out wrong (%s). Please report this.", is);
     } else {
         ok = write_new(job, GAME_DAT, data, n);
@@ -660,8 +699,8 @@ static bool make(Job *job, const char *const *files, double from)
     const char *disc = files != NULL && files[SETUP_DISC] != NULL && files[SETUP_DISC][0] ? files[SETUP_DISC] : NULL;
     double most = disc != NULL ? from + (1 - from) * 0.4 : 1;
     size_t n = 0, ds_bytes = 0;
-    uint8_t *us, *jp = NULL, *ds = NULL;
-    char is[33];
+    uint8_t *us, *jp = NULL, *ds = NULL, *picture = NULL;
+    char is[33], path[SU_PATH];
     bool ok;
 
     if (!su_mkdirs(setup_data())) {
@@ -674,19 +713,29 @@ static bool make(Job *job, const char *const *files, double from)
     }
     say(job, from, most, "Making the game's data from the ROMs");
     us = source(job, files, SETUP_US, &n);
-    if (us != NULL) {
-        jp = source(job, files, SETUP_JP, &n);
-    }
-    ok = jp != NULL;
+    ok = us != NULL;
     if (ok) {
         ds = source(job, files, SETUP_DS, &ds_bytes);
         ok = ds != NULL;
     }
+    if (ok) {
+        picture = picture_of(job, files);
+        if (own.japanese) {
+            setup_data_path(JAPANESE, path, sizeof path);
+            jp = su_read_file(path, &n);
+        }
+        ok = jp != NULL || picture != NULL;
+        if (!ok) {
+            su_err(job->error, job->bytes, "%s has to be chosen again, or there is no room left.", k_file[SETUP_DS].name);
+        }
+    }
+    job->sum = own.sum;
     if (ok && !own.game) {
-        ok = make_game(job, us, jp, ds, ds_bytes);
+        ok = make_game(job, us, jp, ds, ds_bytes, picture);
     }
     free(us);
     free(jp);
+    free(picture);
     if (ok && disc != NULL) {
         say(job, most, 1, "Copying the movies from the disc");
         ok = read_movies(disc, setup_data(), is, further, job, job->cancel, job->error, job->bytes);
@@ -703,7 +752,7 @@ static bool make(Job *job, const char *const *files, double from)
 bool setup_work(const char *const files[SETUP_FILES], SetupProgress progress, void *ctx, volatile int *cancel, char *error,
                 size_t bytes)
 {
-    Job job = { progress, ctx, cancel, error, bytes, 0, 1 };
+    Job job = { progress, ctx, cancel, error, bytes, 0, 1, NULL };
     bool there = su_is_dir(setup_data());
     double from = 0;
     bool ok = true;

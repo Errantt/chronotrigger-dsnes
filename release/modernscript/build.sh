@@ -9,7 +9,8 @@
 #   pack      OUT/packed, looked through for game data, and the downloads in OUT/dist
 #
 # OUT/data/made has game data, for the tests. It is never packed.
-#   env: US JP DS    the three ROMs             GCC       the folder with x86_64-w64-mingw32-gcc.exe and strip.exe
+#   env: US DS       the two ROMs; JP the Japanese one, for the data of those who set up 0.1.1 or before (setup.h)
+#                   GCC       the folder with x86_64-w64-mingw32-gcc.exe and strip.exe
 #        NSHVC       nativeshvc's folder        CMAKE_DIRS   the folders with cmake and ninja, with a colon between
 #        LLVM        the folder with clang for Linux, first in the PATH for that build, and objcopy
 #        TOOLCHAIN   CMake's toolchain file for Linux          VKINC    Vulkan's headers        DXC   dxc.exe
@@ -41,16 +42,18 @@ if want data; then
     # first with an empty recipe, for the file that the real one takes from
     printf '#include "restored.h"\nconst u8 official_recipe[] = { 0, 0, 0, 0, 0, 0, 0, 0 };\nconst size_t official_recipe_bytes = 8;\n' > "$D/official_recipe.c"
     converter
-    "$D/o/data.exe" "$US" "$JP" - "$D/made/plain.dat"
+    "$D/o/data.exe" "$US" - "$DS" "$D/made/plain.dat" plain > /dev/null
     rm -f "$D/made/official.dat"            # (it stops here too if a question leads elsewhere than in the SNES version: check_answers)
     python -I "$TREE/official-script/tools/patch_script.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" > "$D/script.log" || die "patch_script.py"
     tail -4 "$D/script.log"
     python -I "$TREE/official-script/tools/setup_recipe.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" "$D/official_recipe.c"
     converter
-    MADE=$("$D/o/data.exe" "$US" "$JP" "$DS" "$D/made/game.dat")
+    MADE=$("$D/o/data.exe" "$US" - "$DS" "$D/made/game.dat")
+    OLDER=$("$D/o/data.exe" "$US" "$JP" "$DS" "$D/made/game-japanese.dat")
     cmp "$D/made/official.dat" "$D/made/game.dat" || die "the setup's converter makes another game.dat than patch_script.py"
-    printf '#define GAME_MD5 "%s"\n' "$(echo "$MADE" | head -1 | cut -d' ' -f1)" > "$D/sums.h"
+    printf '#define GAME_MD5 "%s"\n#define GAME_JAPANESE_MD5 "%s"\n' "$(echo "$MADE" | head -1 | cut -d' ' -f1)" "$(echo "$OLDER" | head -1 | cut -d' ' -f1)" > "$D/sums.h"
     grep -q "DS_TEXTS_MD5 \"$(echo "$MADE" | sed -n '2s/ .*//p')\"" "$CT/setup/setup.c" || die "setup.c has another DS_TEXTS_MD5"
+    grep -q "DS_PICTURE_MD5 \"$(echo "$MADE" | sed -n '3s/ .*//p')\"" "$CT/setup/setup.c" || die "setup.c has another DS_PICTURE_MD5"
     cat "$D/sums.h"
     export PATH="$OLD"
 fi

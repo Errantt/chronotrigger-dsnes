@@ -5,8 +5,10 @@
  *
  *   game.dat                  what the game loads, the same bytes on every system (convert/)
  *   opening.str ...           the PlayStation version's movies, if its disc was given
- *   american.rom japanese.rom the two cartridges, and
- *   ds.texts                  the texts of the DS version's, if it was given: what game.dat is made of
+ *   american.rom              the cartridge, and
+ *   ds.texts ds.picture       of the DS version's its texts and one picture: what game.dat is made of
+ *   japanese.rom              only from versions up to 0.1.1, which asked for that cartridge too. It stays, and that picture is
+ *                             taken from it instead, so nobody who has set the game up is asked for anything again
  *   setup.txt                 which game.dat it is and what else is there: written last, so a folder without it is not whole
  *
  * The player's files are not needed after that. A later version of the game that wants another game.dat makes it from
@@ -36,7 +38,7 @@
                                                  * neither takes the other's saves */
 
 /* ---- the player's files ---- */
-enum { SETUP_US, SETUP_JP, SETUP_DS, SETUP_DISC, SETUP_FILES };     /* all but the disc are needed */
+enum { SETUP_US, SETUP_DS, SETUP_DISC, SETUP_FILES };     /* all but the disc are needed */
 
 const char *setup_file_title(int file);
 const char *setup_file_adds(int file);          /* what it is for */
@@ -98,8 +100,8 @@ bool setup_work(const char *const files[SETUP_FILES], SetupProgress progress, vo
 
 /* ---- what the screens say, the same words everywhere ---- */
 #define SETUP_ASK_TITLE   "Your copies of the game"
-#define SETUP_ASK_TEXT    "The game's data is copyrighted, so it is not included. It is made once from your own copies: a ROM of each " \
-                          "Super Nintendo cartridge (.sfc or .smc) and of the DS one (.nds). The ROMs' program is not used."
+#define SETUP_ASK_TEXT    "The game's data is copyrighted, so it is not included. It is made once from your own copies: a ROM of the " \
+                          "American Super Nintendo cartridge (.sfc or .smc) and of the DS one (.nds). The ROMs' program is not used."
 #define SETUP_ADD_TITLE   "Add to your game"
 #define SETUP_ADD_TEXT    "Choose what you want to add. What is here already need not be chosen again."
 #define SETUP_LOST_TEXT   "Some of the game's data is damaged or gone, and has to be made again from your files."

@@ -703,7 +703,6 @@ static bool without_gtk(int todo)
         "The game's data is not included: the first start makes it from your own copies of the game.\n"
         "Put them into this folder, beside chronotrigger, not zipped:\n"
         "  Chrono Trigger (USA) for the Super Nintendo (.sfc or .smc)\n"
-        "  Chrono Trigger (Japan) for the Super Famicom (.sfc or .smc)\n"
         "  Chrono Trigger (USA) (En,Fr) for the Nintendo DS (.nds)\n"
         "  and, if you have it, the Chrono Trigger disc of Final Fantasy Chronicles (USA, Rev 1) (.bin), for the movies.\n"
         "Then start the game again. The files can go once it plays.\n";

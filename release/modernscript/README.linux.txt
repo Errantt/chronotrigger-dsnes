@@ -7,7 +7,6 @@ there: https://github.com/Errantt/chronotrigger-modernscript
 It has no game data in it. The first start makes the data from your own copies of the game:
 
   Chrono Trigger (USA), Super Nintendo           .sfc or .smc   MD5 a2bc447961e52fd2227baed164f729dc
-  Chrono Trigger (Japan), Super Famicom          .sfc or .smc   MD5 9d56fb54af198d43dcd62550767999df
   Chrono Trigger (USA) (En,Fr), Nintendo DS      .nds           MD5 cb379392a800e236f80b55c84f123e99
   Final Fantasy Chronicles (USA, Rev 1), the Chrono Trigger disc, only for the movies
                                                  .bin           MD5 ea9a248a933657f72641eccb5b372413
