@@ -142,7 +142,7 @@ int main(int argc, char **argv)
     static const nshvc_game game = {
         .title = "Chrono Trigger",
 #ifdef CT_SETUP
-        .id = "chrono-trigger-modernscript",    /* (SETUP_ID) */
+        .id = "chrono-trigger-dsnes",   /* (SETUP_ID) */
 #else
         .id = "chrono-trigger",
 #endif

@@ -9,7 +9,7 @@
 #include "convert/movies.h"
 #include "files.h"
 #include "places.h"
-#include "sums.h"               /* made with a release (release/modernscript): GAME_MD5, GAME_JAPANESE_MD5 with the picture of japanese.rom, and DS_EXTRA_MD5 */
+#include "sums.h"               /* made with a release (release/dsnes): GAME_MD5, GAME_JAPANESE_MD5 with the picture of japanese.rom, and DS_EXTRA_MD5 */
 
 enum { ROM_BYTES = CONVERT_ROM_BYTES, ROM_HEADER = 512, PART = 1 << 20 };
 
@@ -367,6 +367,7 @@ static Found examine(const char *folder)
 {
     char path[SU_PATH], said[256] = "", text[256], *stamp;
     Found f = { 0 };
+    const char *id;                     /* whose stamp it is: this version's, or from before the new name */
     bool stamped;
     size_t n = 0;
     int i, there = 0, right = 0;
@@ -381,7 +382,8 @@ static Found examine(const char *folder)
         said[n] = 0;
         free(stamp);
     }
-    stamped = strncmp(said, SETUP_ID " ", sizeof SETUP_ID) == 0;
+    id = strncmp(said, SETUP_OLD_ID " ", sizeof SETUP_OLD_ID) == 0 ? SETUP_OLD_ID : SETUP_ID;
+    stamped = strncmp(said, id, strlen(id)) == 0 && said[strlen(id)] == ' ';
 
     for (i = 0; i < SETUP_FILES; i++) {
         if (kept_name[i] != NULL) {
@@ -405,7 +407,7 @@ static Found examine(const char *folder)
 
     f.sum = md5_is(folder, GAME_DAT, GAME_MD5) ? GAME_MD5 : md5_is(folder, GAME_DAT, GAME_JAPANESE_MD5) ? GAME_JAPANESE_MD5 : NULL;
     f.game = f.sum != NULL;
-    f.ready = stamped && f.game && strcmp(said, stamp_text(f.sum, f.has[SETUP_DISC], text)) == 0;
+    f.ready = stamped && f.game && strcmp(said + strlen(id), stamp_text(f.sum, f.has[SETUP_DISC], text) + strlen(SETUP_ID)) == 0;
     return f;
 }
 

@@ -36,8 +36,9 @@
 #include <stdint.h>
 
 #define SETUP_GAME "Chrono Trigger"
-#define SETUP_ID "chrono-trigger-modernscript"  /* the game's folder among the system's (nshvc_game.id): not the original's, so that
-                                                 * neither takes the other's saves */
+#define SETUP_ID "chrono-trigger-dsnes" /* the game's folder among the system's (nshvc_game.id): not the original's, so that
+                                         * neither takes the other's saves */
+#define SETUP_OLD_ID "chrono-trigger-modernscript"      /* the same of versions up to 0.5.0: what is there is copied, and stays */
 
 /* ---- the player's files ---- */
 enum { SETUP_US, SETUP_DS, SETUP_DISC, SETUP_FILES };     /* all but the disc are needed */

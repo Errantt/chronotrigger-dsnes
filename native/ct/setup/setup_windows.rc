@@ -14,8 +14,8 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "FileDescription", "Chrono Trigger: Modern Script (unofficial fork)"
-      VALUE "ProductName", "Chrono Trigger: Modern Script"
+      VALUE "FileDescription", "Chrono Trigger: (D)SNES (unofficial fork)"
+      VALUE "ProductName", "Chrono Trigger: (D)SNES"
       VALUE "FileVersion", CT_VERSION
       VALUE "ProductVersion", CT_VERSION
       VALUE "InternalName", "chronotrigger"

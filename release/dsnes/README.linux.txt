@@ -2,7 +2,7 @@
 
 An experimental release of an unofficial fan project, based on version 1.3 of https://github.com/jeff-strutb/chronotrigger.
 It is not made, supported or endorsed by Square Enix, nor by the author of that project. Please report problems here and not
-there: https://github.com/Errantt/chronotrigger-modernscript
+there: https://github.com/Errantt/chronotrigger-dsnes
 
 It has no game data in it. The first start makes the data from your own copies of the game:
 
@@ -26,19 +26,23 @@ HOW TO START
   not there, start the game in a terminal, or look into log.txt in "saves".
   For Steam, choose Add a Non-Steam Game and pick "chronotrigger".
   Your saves are in "saves" in this folder, and the game's data in "data". Deleting this folder deletes both, so keep a copy of
-  "saves". If the folder cannot be written, both are in ~/.local/share/chrono-trigger-modernscript instead.
+  "saves". If the folder cannot be written, both are in ~/.local/share/chrono-trigger-dsnes instead.
 
 ON BATOCERA (optional)
-  1. Copy the folder ChronoTriggerModernScript into the "ports" folder of your ROMs.
+  1. Copy the folder ChronoTriggerDSNES into the "ports" folder of your ROMs.
   2. Copy your files into it, beside "chronotrigger", not zipped.
-  3. Update the game lists and start "Chrono Trigger Modern Script" from Ports.
+  3. Update the game lists and start "Chrono Trigger DSNES" from Ports.
   4. Once it plays, you can take your files out of the folder again. Keep a copy: a later version may ask for one again.
      If you have set up 0.1.1 or before, only the DS ROM is needed once more.
   If it goes back to the menu, "How to set up.txt" in the folder says which file is missing or not the right one, and
   chronotrigger-log.txt has the rest.
-  Your saves are in /userdata/saves/ports/chrono-trigger-modernscript there, and the game's data in "data" in this folder.
+  Your saves are in /userdata/saves/ports/chrono-trigger-dsnes there, and the game's data in "data" in this folder.
+  Up to 0.5.0 this was called "Modern Script". The first start copies those saves from chrono-trigger-modernscript and leaves
+  them there. Take the old folder out of "ports" once this one plays: its entry goes on with the old saves.
 
 SAVES
+  To update, unpack the new version over the folder of the old one. Or unpack it somewhere else and start it once before you
+  delete the old folder: it copies your saves and the data from there. That goes for "Modern Script", up to 0.5.0, too.
   Beside each game1.sav there is a game1.bak: the game as it was when you last started the program. If a save turns out damaged,
   that copy is used by itself. A save this version cannot read shows as "Empty". Saving there keeps the old file as
   game1-kept1.sav. "Can't save!" means nothing was written (a full disk, for example), and your old save is as it was.
@@ -55,6 +59,6 @@ KEYS (the pause screen changes them all; a controller works as it is plugged in)
   A           exchange: who goes along
 
 SOURCE CODE
-  This program   https://github.com/Errantt/chronotrigger-modernscript   commit @FORK@
+  This program   https://github.com/Errantt/chronotrigger-dsnes   commit @FORK@
   Its engine     https://github.com/jeff-strutb/nativeshvc   commit @ENGINE@
   The engine is under the GNU Affero General Public License 3. The licences are in the folder "licences".

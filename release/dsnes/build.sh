@@ -1,7 +1,7 @@
 #!/bin/bash
 # build.sh: this fork's ready-made downloads for Windows and Linux (Batocera too), made on Windows in Git Bash. Nothing is published.
 #
-#   release/modernscript/build.sh OUT [data] [windows] [linux] [pack]      (none named: all four)
+#   release/dsnes/build.sh OUT [data] [windows] [linux] [pack]      (none named: all four)
 #
 #   data      what the first start makes the game's data by (OUT/data), and what it has to come to; it stops if the setup's
 #             converter and official-script/tools (patch_script.py, add_extra.py) do not give the same file
@@ -23,8 +23,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 TREE=$(cd "$HERE/../.." && pwd)
 CT=$TREE/native/ct
 VERSION=$(cat "$HERE/VERSION")          # this fork's own, not the original's that it is based on (release/VERSION)
-TITLE=$(cat "$HERE/NAME")                # what the project is called. Files, folders and saves keep "Modern Script": updates look for them
-NAME=ChronoTrigger-ModernScript-$VERSION
+TITLE=$(cat "$HERE/NAME")                # what the project is called; files and folders have it without the brackets
+NAME=ChronoTrigger-DSNES-$VERSION
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); W=$(cygpath -m "$OUT")
 OLD=$PATH
 export PYTHONDONTWRITEBYTECODE=1
@@ -110,18 +110,18 @@ if want pack; then
         cp "$NSHVC/NOTICE" "$1/licences/nativeshvc-NOTICE.txt"
         sed "s/@NAME@/$TITLE/; s/@VERSION@/$VERSION/; s/@FORK@/$(git -C "$TREE" rev-parse HEAD)/; s/@ENGINE@/$(git -C "$NSHVC" rev-parse HEAD)/" "$HERE/$2" > "$1/README.txt"
     }
-    D="$OUT/packed/windows/Chrono Trigger Modern Script"
+    D="$OUT/packed/windows/Chrono Trigger DSNES"
     mkdir -p "$D/shaders"
     "$GCC/strip.exe" -o "$(cygpath -m "$D")/chronotrigger.exe" "$W/windows/ct.exe"
     cp "$OUT"/windows/shaders/*.dxil "$OUT"/windows/shaders/*.hlsl50 "$D/shaders/"
     papers "$D" README.windows.txt
     sed -i 's/$/\r/' "$D/README.txt"
-    L="$OUT/packed/linux/ChronoTriggerModernScript"
+    L="$OUT/packed/linux/ChronoTriggerDSNES"
     mkdir -p "$L/shaders"
     "$LLVM/objcopy" --strip-all "$W/linux/ct" "$(cygpath -m "$L")/chronotrigger"
     cp "$OUT"/linux/shaders/*.spv "$L/shaders/"
     cp "$OUT/linux/icon.png" "$OUT/linux/icon.argb" "$L/"
-    cp "$HERE/Chrono Trigger Modern Script.sh" "$L/"
+    cp "$HERE/Chrono Trigger DSNES.sh" "$L/"
     papers "$L" README.linux.txt
     python -I "$TREE/release/check_payload.py" --data "$US" "$JP" "$DS" "$W/data/made/game.dat" --in "$W/packed/windows" "$W/packed/linux"
     python -I "$HERE/pack.py" "$W/packed" "$W/dist" "$NAME"

@@ -11,6 +11,7 @@
 #define OLDER "saves-older"             /* and -2, -3: what the saves of the copy played last took the place of */
 
 static char folder[SU_PATH], saves[SU_PATH], data[SU_PATH], beside[SU_PATH], in_system[SU_PATH], noted[SU_PATH];
+static char before[SU_PATH];            /* the place in the system of versions up to 0.5.0, which had another name: only read */
 static char trouble[SU_PATH + 256];
 
 const char *setup_folder(void) { return folder; }
@@ -219,7 +220,8 @@ static void bring_saves(void)
         return;
     }
     /* Saves that are here stay, unless this same game was played last in the place in the system, or this is that place. */
-    if (there && !(played_other && (su_same_place(noted, in_system) || su_same_place(folder, in_system)))) {
+    if (there && !(played_other && (su_same_place(noted, in_system) || (before[0] && su_same_place(noted, before))
+                                    || su_same_place(folder, in_system)))) {
         return;
     }
     if (played_other) {
@@ -239,6 +241,12 @@ static void bring_saves(void)
         su_join(from, sizeof from, in_system, "saves");
         if (bring_from(from, no_save) || bring_from(in_system, no_save_in_system)) {
             return;
+        }
+        if (before[0]) {
+            su_join(from, sizeof from, before, "saves");
+            if (bring_from(from, no_save)) {
+                return;
+            }
         }
         su_mkdirs(saves);
     }
@@ -272,13 +280,13 @@ static bool can_write(const char *in)
     return !su_is_dir(path) || can_write_in(path);
 }
 
-static void read_note(void)
+static void read_note(const char *in)
 {
     char path[SU_PATH], *text;
     size_t n = 0;
 
     noted[0] = 0;
-    su_join(path, sizeof path, in_system, NOTE);
+    su_join(path, sizeof path, in, NOTE);
     text = su_read_file(path, &n);
     if (text != NULL) {
         while (n != 0 && (text[n - 1] == '\n' || text[n - 1] == '\r')) {
@@ -292,6 +300,20 @@ static void read_note(void)
     }
 }
 
+/* No path that is made in one is ever cut short. */
+static bool is_short(const char *path) { return strlen(path) < SU_PATH - 256; }
+
+/* Beside the place in the system, under the name from before. */
+static void find_before(void)
+{
+    size_t n = strlen(in_system), id = strlen(SETUP_ID);
+
+    before[0] = 0;
+    if (n > id && strcmp(in_system + n - id, SETUP_ID) == 0 && is_short(in_system)) {
+        snprintf(before, sizeof before, "%.*s" SETUP_OLD_ID, (int)(n - id), in_system);
+    }
+}
+
 static void use(const char *in)
 {
     if (in != folder) {
@@ -300,9 +322,6 @@ static void use(const char *in)
     su_join(saves, sizeof saves, folder, "saves");
     su_join(data, sizeof data, folder, "data");
 }
-
-/* No path that is made in one is ever cut short. */
-static bool is_short(const char *path) { return strlen(path) < SU_PATH - 256; }
 
 void setup_begin(const char *beside_, const char *system)
 {
@@ -313,13 +332,17 @@ void setup_begin(const char *beside_, const char *system)
     if (!setup_is_beside()) {
         su_mkdirs(folder);
     }
-    read_note();
+    find_before();
+    read_note(in_system);
+    if (!noted[0] && before[0]) {
+        read_note(before);              /* the new name's first start */
+    }
     bring_saves();
 }
 
 void setup_begin_phone(const char *in)
 {
-    trouble[0] = beside[0] = in_system[0] = noted[0] = 0;
+    trouble[0] = beside[0] = in_system[0] = before[0] = noted[0] = 0;
     use(in);
     folder[0] = saves[0] = 0;           /* the engine knows where the saves are */
 }
@@ -341,10 +364,11 @@ void setup_playing(void)
 /* ---- the data ---- */
 const char *places_other(int n)
 {
-    const char *all[3] = { noted, in_system, beside };
+    enum { PLACES = 4 };
+    const char *all[PLACES] = { noted, in_system, before, beside };
     int i, k;
 
-    for (i = 0; folder[0] && i < 3; i++) {
+    for (i = 0; folder[0] && i < PLACES; i++) {
         bool again = !all[i][0] || su_same_place(all[i], folder);
 
         for (k = 0; k < i; k++) {
