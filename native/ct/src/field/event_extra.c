@@ -87,27 +87,22 @@ EventNext EventIfInside(u16 at)
                     (u16)(at + 6));
 }
 
-/* $85: the layers named stand at once where the view begins at a tile. Column, row, layers; top bit: those are variables. */
+/*
+ * $85: the picture is placed anew, with a tile in the middle as when the party arrives there. Column, row, the layers that
+ * the DS version draws again; top bit: the first two are variables. Here all are drawn.
+ */
 EventNext EventPlaceView(u16 at)
 {
     enum { IN_VARIABLES = 0x80 };
-    u8 layers = EventByte((u16)(at + 3));
     int x = EventByte((u16)(at + 1)), y = EventByte((u16)(at + 2));
 
-    if (layers & IN_VARIABLES) {
-        x = (u8)event_variables[x];
-        y = (u8)event_variables[y];
+    if (EventByte((u16)(at + 3)) & IN_VARIABLES) {
+        x = event_variables[x];
+        y = event_variables[y];
     }
-    for (unsigned layer = 0; layer < FIELD_LAYERS; layer++) {
-        MapLayer *of = &field_map.layers[layer];
-
-        if (layers & 1u << layer) {
-            of->x = x * 16 * (of->half_speed ? 2 : 1);
-            of->y = y * 16 * (of->half_speed ? 2 : 1);
-            field_screen.scroll_x[layer] = MapLayerX(of);
-            field_screen.scroll_y[layer] = MapLayerY(of);
-        }
-    }
+    game.arrival.x = (u8)x;
+    game.arrival.y = (u8)y;
+    MapPlacePicture();
     MapDrawAll();
     return event_stop((u16)(at + 4));
 }

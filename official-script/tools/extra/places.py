@@ -2,7 +2,7 @@
 import struct
 from convert.field_places import Layouts
 from convert.pictures import cells
-from extra.scripts import answers_moved, choices, converted
+from extra.scripts import answers_moved, check_answers, choices, converted
 
 OLD, PLACES, WORLDS = 512, 669, range(0x1F0, 0x200)
 NOTHING, NO_SCRIPT = 0xFF, 512
@@ -261,7 +261,7 @@ class Places:
 
     def add_scripts(self, list_of):
         """The scripts, and all the questions they ask."""
-        self.scripts, asked = [], {}
+        self.scripts, self.unmoved, asked = [], {}, {}
         first = struct.unpack_from("<4B2H", self.game.data("place_records", 0), 18 * OLD)
         for number in range(NO_SCRIPT + 1, PLACES):
             name = f"PS_BIN/Atel/Atel_{number:04d}.dat"
@@ -274,13 +274,14 @@ class Places:
             script, questions = converted(self.program.file(f"PS_BIN/Atel/Atel_{number:04d}.dat"), list_of, self.items.number)
             struct.pack_into("<H", records, 18 * place + 6, PLACES + len(self.scripts) - (PLACES - NO_SCRIPT - 1))
             # what it asked before stands where the game's own script says
-            before = choices(self.game.blocks("place_scripts")[number])
+            before = choices(self.game.blocks("place_scripts")[number]); self.unmoved[len(self.scripts)] = script
             self.scripts.append(answers_moved(script, before)); asked.update({k: v for k, v in questions.items() if k not in before})
         self.game.change("place_records", records, 0)
         return asked
 
     def finish_scripts(self, moved):
         new = [answers_moved(s, moved) if s else s for s in self.scripts]
+        print("  %d tests of answers: all as in the DS version" % sum(check_answers(self.unmoved.get(n, old), s) for n, (old, s) in enumerate(zip(self.scripts, new)) if s))
         for language in (1, 2): self.game.change_blocks("place_scripts", self.game.blocks("place_scripts", language) + new, language)
         rows = b""
         data = self.program.file("PS_BIN/AtelObjPalette.bin")

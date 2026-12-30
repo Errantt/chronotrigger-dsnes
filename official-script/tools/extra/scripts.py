@@ -3,6 +3,7 @@ SNES game's scripts (src/field/field_events.h, `script_wide`), as jumps are a by
 is made the port's: the lists of texts, the items, and the game's memory."""
 import struct
 from convert import field_scripts as snes
+from patch_script import tests_of
 
 LENGTHS = {0x3A: 3, 0x3D: 3, 0x3E: 3, 0x45: 3, 0x46: 3, 0x48: 4, 0x49: 4, 0x4A: 4, 0x4B: 5, 0x4C: 4, 0x4D: 4, 0x6E: 5, 0x70: 3, 0x74: 3,
            0x78: 3, 0x79: 7, 0x83: 4, 0x85: 4, 0x86: 4, 0x93: 2, 0x9B: 3, 0xA2: 7, 0xA3: 3, 0xA4: 2, 0xA5: 2, 0xB8: 2, 0xBB: 3, 0xBE: 8,
@@ -72,11 +73,31 @@ def choices(block):
 
 
 def answers_moved(block, moved):
-    """The script with the lines the answers stand on now."""
+    """The script with the lines the answers stand on now, in its questions and in the tests behind them."""
     s = bytearray(block[1:]); found = commands_of(s, block[0])
     lists = {s[at + 1] for at in found if s[at] == SET_TEXT}
+    tests, moves = tests_of(bytes(s), block[0], length, JUMP_AT), {}
     for at in found:
         if s[at] in ASK and len(lists) == 1:
             key = min(lists), struct.unpack_from("<H", s, at + 1)[0]
-            if key in moved: s[at + 3] = s[at + 3] & 0xF0 | moved[key][0] << 2 | moved[key][1]
+            if key in moved:
+                moves[at] = moved[key][0] - (s[at + 3] >> 2 & 3)
+                s[at + 3] = s[at + 3] & 0xF0 | moved[key][0] << 2 | moved[key][1]
+    for at, questions in tests.items():
+        by = {moves.get(q, 0) for q in questions}
+        if len(by) > 1: raise SystemExit(f"the test at {at} is for questions that moved differently")
+        s[at + 1] += by.pop() if by else 0
     return bytes([block[0]]) + bytes(s)
+
+
+def check_answers(before, after):
+    """Every answer still leads where it did in the DS version's script. Returns how many tests there are."""
+    a, b, tests = before[1:], after[1:], 0
+    wanted, now = (tests_of(s, before[0], length, JUMP_AT) for s in (a, b))
+    if wanted != now: raise SystemExit("a script goes other ways")
+    for at, questions in wanted.items():
+        tests += 1
+        for q in questions:
+            head = [0, 0] if q is None else [s[q + 3] >> 2 & 3 for s in (a, b)]
+            if a[at + 1] - head[0] != b[at + 1] - head[1]: raise SystemExit(f"the test at {at} looks for another answer of the question at {q}")
+    return tests

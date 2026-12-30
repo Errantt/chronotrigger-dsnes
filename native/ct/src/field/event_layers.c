@@ -82,12 +82,25 @@ EventNext EventScrollLayers(u16 at)
     return event_go_on((u16)(at + 5));
 }
 
+/*
+ * WHAT IT DOES: The row for the view's upper edge in a place of the DS version. The DS shows 12 rows, those from the second
+ *   on, and some of its scenes let the last of them be the last of the place. This screen shows 14, so there the view stands
+ *   a row higher: all that the DS shows is still seen, and nothing past the place's end.
+ */
+static u8 row_inside(u8 row)
+{
+    const ScrollLimits *limits = &field_map.limits;
+    int last = row + VIEW_ROWS / 2 - 1;
+
+    return game.arrival.place >= SNES_PLACES && last > limits->bottom && row > limits->top ? (u8)(row - 1) : row;
+}
+
 EventNext EventScrollToTile(u16 at, u8 column, u8 row)
 {
     switch (field_map.goal_state) {
     case SCROLL_NO_GOAL:
         field_map.goal_left = (u8)(column * 2);
-        field_map.goal_top = (u8)(row * 2);
+        field_map.goal_top = (u8)(row_inside(row) * 2);
         field_map.goal_state = SCROLL_UNDER_WAY;
         field_party.player_control = false;
         return event_stop(at);
