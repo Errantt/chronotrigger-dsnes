@@ -44,7 +44,7 @@ static Flow (*const screen_steps[MENU_SCREENS][STEPS_MOST])(void) = {
     [SCREEN_SAVE_ALONE] = { MenuSaveAloneStart, MenuSaveAloneStep, MenuSaveQuestionStep, MenuSaveNoticeStep },
     [SCREEN_SHOP] = { ShopStart, ShopCommandStep, ShopBuyStep, ShopSellStep, ShopSellCountStep, ShopBuyCountStep,
                       ShopMemberStep, ShopWornStep, ShopPutOnStep },
-    [SCREEN_NAMING] = { MenuNameStart, MenuNameStep, MenuModeStep, MenuNameShow, MenuNameNoticeStep },
+    [SCREEN_NAMING] = { MenuNameStart, MenuNameStep, MenuModeStep, MenuNameShow, MenuNameNoticeStep, MenuExtraStep },
     [SCREEN_FILES] = { MenuFileStart, MenuFileStep, MenuFileFinishedStep, MenuFileDeleteStep },
     [SCREEN_LEAVE] = { MenuLeave }
 };

@@ -18,6 +18,7 @@ bool MenuCompletionOpen(void);          /* the save screen is there to note that
 bool MenuCompletionWrite(unsigned place);
 bool MenuCompletionDone(void);
 void MenuSaveReadNewGame(unsigned place);       /* a finished game's things for a new game */
+void MenuExtraChoose(bool wanted);      /* whether the game that begins has the DS version's own places */
 void MenuSaveDelete(unsigned place);
 extern bool saved_new_game_plus;        /* $307FE2: a game was finished: New Game + is offered */
 extern u8 saved_rounds;                 /* $307FE1: how often a game was finished, the most */
@@ -62,5 +63,6 @@ Flow MenuFileDeleteStep(void);
 /* save_old.c: a game as version 1 of the files has it, as one of today. */
 enum { OLD_GAME_BYTES = 1812 };
 void saved_game_from_old(Game *to, const void *bytes);
+void saved_game_to_old(void *bytes, const Game *from);
 
 #endif

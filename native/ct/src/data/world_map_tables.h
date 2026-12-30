@@ -42,6 +42,10 @@ typedef Cell WorldBigTiles[2][BIG_TILES][4];
 extern const WorldBigTiles *world_big_tiles;
 typedef u8 WorldMaps[2][WORLD_BIG_ROWS][WORLD_BIG_COLUMNS];     /* the big tiles of the two layers */
 extern const WorldMaps *world_maps;
+/* What the ground is without the DS version's own places, where theirs is another. */
+typedef struct WorldPlainTile { u8 map, layer, column, row, tile, end; } WorldPlainTile;
+extern const WorldPlainTile *world_plain_tiles;
+extern u32 world_plain_tile_count;
 typedef u8 WorldGroundKinds[BIG_TILES][4];      /* for each quarter of a big tile of layer 2, in the same order */
 extern const WorldGroundKinds *world_ground_kinds;
 typedef u8 WorldRegions[WORLD_BIG_ROWS][WORLD_BIG_COLUMNS];     /* 0 to 15 */

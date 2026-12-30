@@ -278,7 +278,7 @@ Flow SceneRun(void)
             if (step->at == RUNS && (flight.scene == SCENE_FLIGHT || flight.scene == SCENE_FLIGHT_SECOND)
                 && FlightIsOver()) {
                 step->at = MOVIE;
-            } else if ((step->at == STANDS || RollStands()) && pressed) {
+            } else if ((step->at == STANDS || RollStands()) && pressed && extra_chosen()) {
                 EndingSceneOver();
                 step->at = LAST_DARKENS;
             }

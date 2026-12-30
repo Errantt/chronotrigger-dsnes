@@ -21,6 +21,7 @@ void MenuClearEventMemory(void)
     enum { FIRST_BATTLE_SPEED = 4, FIRST_MESSAGE_SPEED = 4, FIRST_GAUGE = 1 };
 
     memset(game.story, 0, sizeof game.story);
+    memset(game.extra, 0, sizeof game.extra);
     game.time = (PlayTime){ 0 };
     game.settings = (Settings){
         .battle_speed = FIRST_BATTLE_SPEED, .message_speed = FIRST_MESSAGE_SPEED, .gauge_form = FIRST_GAUGE,

@@ -7,6 +7,8 @@ BlockSet world_colour_blocks;
 const u16 (*world_fixed_colours)[16];
 const WorldBigTiles *world_big_tiles;
 const WorldMaps *world_maps;
+const WorldPlainTile *world_plain_tiles;
+u32 world_plain_tile_count;
 const WorldGroundKinds *world_ground_kinds;
 const WorldRegions *world_regions;
 BlockSet world_layer_3_maps;
@@ -28,6 +30,7 @@ void data_bind_world_map(void)
     world_fixed_colours = data_section("world_fixed_colours", sizeof(u16), FIXED_COLOUR_LINES * 16, NULL);
     DATA_BIND(world_big_tiles, "world_big_tiles", 0);
     DATA_BIND(world_maps, "world_maps", WORLDS);
+    world_plain_tiles = data_section("world_plain_tiles", sizeof *world_plain_tiles, 0, &world_plain_tile_count);
     DATA_BIND(world_ground_kinds, "world_ground_kinds", 0);
     DATA_BIND(world_regions, "world_regions", 0);
     world_layer_3_maps = data_blocks("world_layer_3_maps", 0);

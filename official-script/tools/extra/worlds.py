@@ -106,14 +106,16 @@ class Worlds:
         self.put("world_records", RECORD, records); self.put("world_exits", EXIT, new)
 
     def maps(self):
-        size = 12288; data = bytearray(self.game.data("world_maps", 0))
+        size = 12288; data = bytearray(self.game.data("world_maps", 0)); plain = b""
         for n in MAPS:
             wanted = self.program.unpacked(f"WorldMap/Map_{n:04}.dat")
             changed = [(at // 6144, at % 96, at % 6144 // 96) for at in range(size) if data[size * n + at] != wanted[at]]
             print("  ground changed on the map", n, changed)
             if len(changed) > 4: raise SystemExit("a world's map is not as expected")
+            plain += b"".join(struct.pack("<6B", n, layer, x, y, data[size * n + 6144 * layer + 96 * y + x], 0) for layer, x, y in changed)
             data[size * n:size * (n + 1)] = wanted[:size]
         self.game.change("world_maps", data, 0)
+        self.game.sections.append([0, "world_plain_tiles", 6, len(plain) // 6, plain])    # the ground without those ways
 
     def vortex(self):
         data = self.program.unpacked("WorldMap/WorldObj_0007.NCGR")

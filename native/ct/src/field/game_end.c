@@ -29,6 +29,9 @@ static const struct {
 
 void EndingStandsBefore(u16 at)
 {
+    if (!extra_chosen()) {              /* it stands for good, as in the original */
+        return;
+    }
     for (size_t n = 0; n < COUNT(stands); n++) {
         if (stands[n].at == at && stands[n].place == game.arrival.place) {
             game.extra[EXTRA_ENDING] |= ENDING_STANDS;

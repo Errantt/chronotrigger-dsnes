@@ -43,6 +43,39 @@ _Static_assert(sizeof(OldGame) == OLD_GAME_BYTES, "as version 1 wrote it");
 #define SAME(field) memcpy(&to->field, &from->field, sizeof from->field); \
     _Static_assert(sizeof to->field == sizeof from->field, "the same in both")
 
+static void character_to_old(OldCharacter *to, const Character *from)
+{
+    SAME(number); SAME(marks); SAME(hp); SAME(hp_most); SAME(mp); SAME(mp_most); SAME(abilities); SAME(level);
+    SAME(experience); SAME(technique_points); SAME(kind_bits); SAME(enemy_kind); SAME(own_attack);
+    SAME(states); SAME(guards); SAME(gear_states);
+    SAME(experience_wanted); SAME(points_wanted); SAME(raised); SAME(with_gear); SAME(attack); SAME(defence);
+    SAME(hp_most_with_gear);
+    to->helmet = (u8)from->helmet;
+    to->armour = (u8)from->armour;
+    to->weapon = (u8)from->weapon;
+    to->accessory = (u8)from->accessory;
+}
+
+/* And back, for a game without the DS version's own places: it has none of the items that a byte is too small for. */
+void saved_game_to_old(void *bytes, const Game *from)
+{
+    static OldGame old;
+    OldGame *to = &old;
+
+    memset(to, 0, sizeof *to);
+    for (unsigned place = 0; place < BAG_PLACES; place++) {
+        to->bag_items[place] = (u8)from->bag_items[place];
+    }
+    for (unsigned n = 0; n < CHARACTERS; n++) {
+        character_to_old(&to->characters[n], &from->characters[n]);
+    }
+    SAME(bag_counts); SAME(techniques_counted); SAME(techniques); SAME(accessories_worn); SAME(march); SAME(settings);
+    SAME(times_saved); SAME(rounds_finished); SAME(begun); SAME(number_begun); SAME(song); SAME(joined); SAME(names);
+    SAME(money); SAME(kept_cursors); SAME(time); SAME(arrival); SAME(left); SAME(entered); SAME(travel); SAME(story);
+    SAME(names_japanese); SAME(other_names);
+    memcpy(bytes, &old, sizeof old);
+}
+
 static void character_from_old(Character *to, const OldCharacter *from)
 {
     SAME(number); SAME(marks); SAME(hp); SAME(hp_most); SAME(mp); SAME(mp_most); SAME(abilities); SAME(level);

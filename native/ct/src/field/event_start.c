@@ -11,9 +11,23 @@ static u16 script_place;                /* the place whose script lies in script
 static u32 script_size;                 /* and how long it is */
 bool script_wide;
 
+/* The End of Time and the Epoch have the DS version's scripts, which lead to its own places; without those, the original's. */
+static u16 script_number(void)
+{
+    enum { END_OF_TIME = 0x1D0, END_OF_TIME_SCRIPT = 0x11B, EPOCH = 0x1DD, EPOCH_SCRIPT = 0x128 };
+
+    if (!extra_chosen() && game.arrival.place == END_OF_TIME) {
+        return END_OF_TIME_SCRIPT;
+    }
+    if (!extra_chosen() && game.arrival.place == EPOCH) {
+        return EPOCH_SCRIPT;
+    }
+    return place_record->script;
+}
+
 static Bytes place_script(void)
 {
-    return block(&place_scripts, place_record->script);
+    return block(&place_scripts, script_number());
 }
 
 /* The place's script: the number of its objects, and behind that byte the script itself. */
@@ -31,7 +45,7 @@ static void write_place_script(Bytes script)
         object_count = script.at[0] < FIELD_OBJECTS ? script.at[0] : FIELD_OBJECTS;
     }
     script_place = game.arrival.place;
-    script_wide = place_record->script >= FIRST_WIDE_SCRIPT;
+    script_wide = script_number() >= FIRST_WIDE_SCRIPT;
     script_size = script.size;
 }
 

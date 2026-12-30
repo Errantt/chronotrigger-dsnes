@@ -73,8 +73,12 @@ static SavedState state_of_file(SavedGame *file, int bytes_read)
     if (bytes_read <= 0) {
         return SAVED_NEVER;
     }
-    return bytes_read == (int)sizeof *file && file->version == FILE_VERSION && file->size == sizeof file->game
-        && file->check == MenuSaveSum(&file->game, sizeof file->game) ? SAVED_GOOD : SAVED_SPOILED;
+    if (bytes_read != (int)sizeof *file || file->version != FILE_VERSION || file->size != sizeof file->game
+        || file->check != MenuSaveSum(&file->game, sizeof file->game)) {
+        return SAVED_SPOILED;
+    }
+    file->game.extra[EXTRA_CHOSEN] = 1;
+    return SAVED_GOOD;
 }
 
 static u8 common_check(const SavedCommon *common)
@@ -151,6 +155,20 @@ SavedState MenuSaveCheck(unsigned place)
  * HOW: Counts how often it was saved, up to 65535. When the game has been finished as often as any one here, that count
  * goes up by 1. If the file cannot be written, the game and the place stay as they were.
  */
+static bool write_game(unsigned place, const SavedGame *file)
+{
+    static struct { u32 version, size, check; u8 game[OLD_GAME_BYTES]; } plain;
+
+    if (file->game.extra[EXTRA_CHOSEN] != 0) {
+        return write_file(game_files[place], file, sizeof *file);
+    }
+    plain.version = OLD_VERSION;
+    plain.size = OLD_GAME_BYTES;
+    saved_game_to_old(plain.game, &file->game);
+    plain.check = MenuSaveSum(plain.game, OLD_GAME_BYTES);
+    return write_file(game_files[place], &plain, sizeof plain);
+}
+
 bool MenuSaveWrite(unsigned place)
 {
     enum { MOST_SAVES = 0xFFFF };
@@ -162,7 +180,7 @@ bool MenuSaveWrite(unsigned place)
         file.game.times_saved++;
     }
     file.check = MenuSaveSum(&file.game, sizeof file.game);
-    if (!write_file(game_files[place], &file, sizeof file)) {
+    if (!write_game(place, &file)) {
         return false;
     }
     game.times_saved = file.game.times_saved;
@@ -188,7 +206,7 @@ bool MenuCompletionBegin(bool dream)
 {
     read_files();
     for (unsigned place = 0; place < SAVED_PLACES; place++) {
-        completed = completed || states[place] == SAVED_GOOD;
+        completed = completed || (states[place] == SAVED_GOOD && saved[place].game.extra[EXTRA_CHOSEN] != 0);
     }
     with_dream = dream;
     written = false;
@@ -213,6 +231,9 @@ bool MenuCompletionWrite(unsigned place)
 {
     enum { STORY_VORTEXES = 0x1FB, VORTEXES = 0x01 | 0x04 | 0x40, DREAMSEEKER = 262 };
 
+    if (saved[place].game.extra[EXTRA_CHOSEN] == 0) {     /* that game is without them */
+        return false;
+    }
     MenuSaveRead(place);
     game.story[STORY_VORTEXES] |= VORTEXES;
     if (with_dream && !has_item(DREAMSEEKER)) {
@@ -296,6 +317,25 @@ void MenuSaveReadNewGame(unsigned place)
         }
     }
     game.story[STORY_SONG_FLAGS] = SONG_FLAGS;
+}
+
+/* Without the DS version's places nothing leads to them, and a finished game's things from there stay behind. */
+void MenuExtraChoose(bool wanted)
+{
+    enum { STORY_VORTEX_SCENES = 0x1FA, STORY_VORTEXES = 0x1FB, DS_ITEMS = 256 };
+
+    game.extra[EXTRA_CHOSEN] = wanted;
+    if (wanted) {
+        return;
+    }
+    game.story[STORY_VORTEX_SCENES] = 0;
+    game.story[STORY_VORTEXES] = 0;
+    for (unsigned n = 0; n < BAG_PLACES; n++) {
+        if (game.bag_items[n] >= DS_ITEMS) {
+            game.bag_items[n] = 0;
+            game.bag_counts[n] = 0;
+        }
+    }
 }
 
 /* ---- for the pause screen ---- */

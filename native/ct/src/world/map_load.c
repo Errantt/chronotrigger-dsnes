@@ -1,5 +1,6 @@
 /* map_load.c: a world as it opens: its tiles, colours, maps, places and its first script. */
 #include <string.h>
+#include "data/field_places_tables.h"
 
 #include "world/world_effects.h"
 #include "world/world_map.h"
@@ -272,6 +273,13 @@ static void load_maps(const WorldRecord *record)
             }
         }
     }
+    for (unsigned n = 0; n < world_plain_tile_count && !extra_chosen(); n++) {
+        const WorldPlainTile *plain = &world_plain_tiles[n];
+
+        if (plain->map == record->maps) {
+            WorldPutBigTile(plain->layer, plain->column, plain->row, plain->tile);
+        }
+    }
 }
 
 static void load_wide_clouds(void)
@@ -293,6 +301,11 @@ static void load_wide_clouds(void)
 static void load_places(const WorldRecord *record)
 {
     memcpy(world_map.exits, world_exits + record->first_exit, record->exits * sizeof(WorldExit));
+    for (unsigned n = 0; n < record->exits; n++) {
+        if (world_map.exits[n].place >= SNES_PLACES && !extra_chosen()) {
+            world_map.exits[n].on = false;
+        }
+    }
     memcpy(world_map.events, world_events + record->first_event, record->events * sizeof(WorldEvent));
     memcpy(world_map.marks, world_marks + record->first_mark, record->marks * sizeof(WorldMark));
 }

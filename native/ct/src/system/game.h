@@ -166,6 +166,10 @@ enum StoryByte {
     STORY_WORLD_CLOSED = 0x1F4,
     STORY_WORLD_SONG = 0x1F5
 };
+/* Whether the DS version's own places and all that leads to them are in this game: chosen when it begins. Its files are of
+   version 1 without them, and of version 2 with them (menu/save_files.c). */
+enum { EXTRA_CHOSEN = 0xFF };           /* of game.extra; the scripts use none so high */
+static inline bool extra_chosen(void) { return game.extra[EXTRA_CHOSEN] != 0; }
 static inline u16 story_word(unsigned at) { return (u16)(game.story[at] | game.story[at + 1] << 8); }
 static inline void story_word_set(unsigned at, u16 value)
 {

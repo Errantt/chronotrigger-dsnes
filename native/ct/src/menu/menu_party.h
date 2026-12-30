@@ -101,6 +101,7 @@ Flow MenuNameStep(void);
 Flow MenuNameShow(void);
 Flow MenuNameNoticeStep(void);
 Flow MenuModeStep(void);
+Flow MenuExtraStep(void);               /* whether the DS version's own places are in the game */
 void MenuModeDraw(void);
 /* The letters on the screen: the one under the hand, and how many the name has. They are more than hand_places holds, so
    the hand's only place there goes from letter to letter: whoever sets the three below before the step moves the hand
