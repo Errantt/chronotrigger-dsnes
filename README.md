@@ -1,25 +1,24 @@
-# Chrono Trigger: Modern Script
+# Chrono Trigger: DSNES
 
-The SNES version of Chrono Trigger, running natively on PC, with the newer English translation from the DS.
+The SNES version of Chrono Trigger, running natively on PC, with the newer English translation from the DS. The DS version's extra areas, bosses and ending are in too, as an **option you choose when you start a new game**.
 
 This is a work in progress unofficial variant of [jeff-strutb/chronotrigger](https://github.com/jeff-strutb/chronotrigger). It isn't affiliated with or endorsed
 by that project or by Square Enix, and it contains no game files. You need your own copies of the games.
-It's based on version 1.3 of the original.
-
-## Thank you
-
-None of this would exist without Jeffrey Wilbur's work. Jeffrey decompiled the whole game, built a native port on top of it, and wrote the engine it
-runs on. Everything that makes this a great way to play Chrono Trigger comes from there. All I did was change the words and make room for them.
+It's based on version 1.3 of the original. None of this would exist without Jeffrey Wilbur's work. Jeffrey decompiled the whole game, built a native port on top of it, and wrote the engine it
+runs on. Everything that makes this a great way to play Chrono Trigger comes from there. All I did was change the words, make room for them, and bring over
+the extra content from the DS. Spiritually, this is a ROM hack of that project.
 
 If you want the game as it was in 1995, go play [the original project](https://github.com/jeff-strutb/chronotrigger). Preserving the original release is that project's goal, and it does a stellar job. **If something breaks here, please report it here and not there.**
 
-## Why?
+## The Dream
 
-Put simply: I wanted to play the game this way. Above all else, this is a **personal project for my own use** shared in case it's useful to anyone else.
+SNES graphics. Cutscenes from the PS1. Script and extra content from the DS.
 
-The original project now has a Restored script, which is a fuller take on the 1995 translation. This one uses the full, official DS translation instead.
+The SNES script is the version I grew up with and the one I reach to for most playthroughs...but the official modern translation is a take on the game I also enjoy. As good as the DS version is, the SNES graphics and overall presentation are just what I see in my head when I think "Chrono Trigger" and the changes there were always a little pointy for me.
 
-The SNES script is the version I grew up with and the one I reach to for most playthroughs...but the official modern translation is a take on the game I also enjoy. As good as the DS version is, the SNES graphics and menus are just what I see in my head when I think "Chrono Trigger" and the changes there were always a little pointy for me. I had been researching ways to make something like this happen for a little while. When I saw Jeff's project, I had to jump on it. The result isn't perfect, but as far as I know, this is the only way to play Chrono Trigger in this very specific way I had wanted to try. 
+I had been researching ways to make something like this happen for a little while. When I saw the decomp, it seemed like a perfect opportunity to jump on. The result isn't perfect, but as far as I know, this is the only way to play Chrono Trigger in this very specific way I had wanted to try.
+
+The "best way to play Chrono Trigger" will eternally be a subjective question with individual answers. I'm not even sure this project fits that label for me. What I do know: I always wanted to try playing the game this way. Above all else, this is a **personal project for my own use** shared in case it's useful to anyone else.
 
 ## What's changed
 
@@ -28,8 +27,10 @@ The SNES script is the version I grew up with and the one I reach to for most pl
 - **Everything else you read.** Places, descriptions, battle messages, chapter titles and most of the menus.
 - **The menu font.** More on that below.
 - **CRT Output.** An option for playing on a real CRT. More on that below too.
+- **Extra content from the DS version, if you want it.** The Lost Sanctum, the Dimensional Vortexes, and the extra final boss with its ending. More on that below.
 
-The SNES version is the north star. I tried to stick to two rules: 
+The SNES version is the north star. I tried to stick to two rules:
+
 - All words should come from an official release
 - Everything should look like the SNES game unless there was no way around it.
 
@@ -39,11 +40,22 @@ SNES menu letters are all the same width, and the item list only has room for 10
 have defeated the point a bit and gone against the rule about everything coming from an official source. Making the font narrower was the best compromise I could come up with.
 
 Wherever an original letter still fit, it's the original letter, dot for dot. That covers most of the capitals. The other 34 characters,
-mostly lowercase letters and numbers, were redrawn by hand to match the originals as closely as possible: the same stroke width, and the sam black and grey shadow. The hope is that you don't notice. If you do, the secondary goal is that it blends into the vanilla game well enough not to bother you.
+mostly lowercase letters and numbers, were redrawn by hand to match the originals as closely as possible: the same stroke width, and the same black and grey shadow. The hope is that you don't notice. If you do, the secondary goal is that it blends into the vanilla game well enough not to bother you.
+
+### Extra content
+
+When you start a new game, you're asked if you want the extra content. Say no and you get the original game's content with the newer script, without the added areas, items and ending.
+
+- **The choice is kept in the save, and you can't change it later in that playthrough.** You can have saves with it and without it side by side. New Game + asks again.
+- Saves from before the extra content was added still load. They carry on without it.
+- **A save that has the extra content only works in versions that have it too.** Version 0.1.1 and older can't read it.
+- Not in here: the Arena of the Ages and the Bestiary. These would need to be reworked a bit, perhaps a target for the future.
+- The new areas keep the colors they have on the DS. Areas that appeared in the SNES version have their SNES colors. This was the best compromise I could come up with. Went down a rabbit hole with pre-release palettes of some of the extra areas but that felt like it started to get a bit opinionated. Opted to present the content as it was released.
+- Wider screens for the extra content are supported just like in the decomp. This required drawing extra stuff on the sides sometimes. It should be pretty similar to what shipped on Steam for these areas but I haven't validated against it.
 
 ### CRT Output
 
-This is for playing on a real CRT TV or monitor, from a computer set to **256x224**, the resolution of the SNES picture. Every line of the game gets
+Weird feature I care about a lot: this is for playing on a real CRT TV or monitor, from a computer set to **256x224**, the resolution of the SNES picture. Every line of the game gets
 its own line on the screen, so nothing is unevenly scaled. It's in the pause screen and it's off by default.
 
 - **It only shows up when the screen or window is 224 to 300 lines high.** On anything taller it isn't in the menu and does nothing, even if you
@@ -59,6 +71,7 @@ I've tried it at 256x224 on a Sony KV-27V42 from a Batocera PC. Other setups are
 
 Some things had to give:
 
+- The game is in English only. The original project can switch to Japanese while you play, and this one can't.
 - The windows on the equipment and shop screens are divided in a slightly different place, so the long names fit.
 - A few long battle messages use a two-line box instead of one.
 - Six item descriptions use the DS version's own shorter wording, because the full one doesn't fit. The Race Recorder keeps its SNES
@@ -76,22 +89,26 @@ Some things had to give:
 
 The full list is in [official-script/README.md](official-script/README.md).
 
-**Known issues:** nobody has played this from start to finish yet (I'm playing it myself now, but I'm still early on), so expect the odd strange line break. Some of the formatting is still being massaged. Some lines about controls
-come out garbled if you use touch controls.
+## Known Issues
+
+- Nobody has played this from start to finish yet. I'm playing it now myself but I'm still relatively early on. Formatting is still being tweaked in spots, so don't be surprised at odd line breaks and other issues.
+- The extra content has mostly been tested by an automated player and hasn't been comprehensively hand verified. I've walked around and played some of it but consider this a beta release for that feature.
+- Some lines about controls come out garbled if you use touch controls.
 
 If you run into an issue or something looks odd, feel free to open an issue with a screenshot and perhaps a save. I'll take a look and see what we can do!
 
 ## What's next?
 
-- Polish based on my own play and feedback from others. Some choices had to be made here, and while I tried to consider things as best I could some were made broadly. There may be and probably are better solutions in certain spots.
-- The DS version also added new areas and an extra ending. I'd love to see those running with the SNES game someday. I've looked into it
-  and it seems possible, but nothing is built yet, so no promises.
+- Polish based on my own play and feedback from others. Some choices had to be made here, and while I tried to consider things as best I could some were made quickly and broadly. There may be and probably are better solutions in certain spots.
+- Playing through the extra content by hand and fixing what turns up.
+- Vague ideas about an option in the builder to inject a custom script so fan translations work. Absolutely no promises made here and there are elements to consider, but let me know what you think!
 
 ## Download
 
 The downloads for Windows and Linux (with instructions for Batocera) are on the [releases page](https://github.com/Errantt/chronotrigger-modernscript/releases).
 They have no game data in them. The first start asks for your own copies of the games below and makes the data from them.
-**The Linux download is untested so far.** If you try it, please tell me how it goes.
+If you have set up 0.1.1 or before, you are asked for the DS ROM once more. Keep your ROMs, because a later version may ask for one again.
+I've run an earlier version of the Linux download on my own Batocera 43 PC. **Other Linux systems are untested**, so if you try one, please tell me how it goes.
 
 Your saves are kept apart from the original project's. This is an early version, so please **keep a copy of your saves folder** anyway.
 
@@ -102,11 +119,9 @@ There are no ROMs, script text or game data in here. You need your own copies of
 | | |
 |---|---|
 | Chrono Trigger (USA), SNES ROM | needed |
-| Chrono Trigger (Japan), Super Famicom ROM | needed: one program has both languages |
-| Chrono Trigger DS (USA) (En,Fr) ROM | needed: it has the script |
+| Chrono Trigger DS (USA) (En,Fr) ROM | needed: it has the script, the extra content and the picture at THE END |
 | *Final Fantasy Chronicles* (USA) (Rev 1), PlayStation disc image (`.bin`) | optional: it adds the PlayStation cutscenes, and the game is complete without them |
 
-Perhaps we find a way to use the Steam release as well and complete the Chrono Trigger Tower Of Power. 
 Never share a `game.dat` you made: it holds the games' data.
 
 ## Building it (Windows)
@@ -120,21 +135,24 @@ git clone https://github.com/jeff-strutb/nativeshvc.git
 git -C nativeshvc checkout a5c4d56
 
 # from here on in this repository's folder, beside nativeshvc
-# 1. the port's data, from the two ROMs in references/ (names and checksums: docs/ct/native/BUILD.md)
+# 1. the port's data, from the American ROM in references/ (name and checksum: docs/ct/native/BUILD.md)
 #    for the cutscenes, put the PlayStation disc image there too
 python native/ct/tools/convert.py
 
 # 2. the DS version's script put into it
 python -I official-script/tools/patch_script.py "<the .nds file>" native/ct/assets/game.dat official.dat
 
-# 3. the program
+# 3. the DS version's extra content added behind it
+python -I official-script/tools/add_extra.py "<the .nds file>" official.dat extra.dat
+
+# 4. the program
 cmake -S native/ct -B build/windows -G Ninja -DCMAKE_BUILD_TYPE=Release -DNSHVC_ROOT="$PWD/../nativeshvc" \
       -DNSHVC_HOST=windows -DNSHVC_RENDER=d3d12 -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc
 cmake --build build/windows          # ends with an error at the shaders, after ct.exe is made: the next line makes them
 DXC="<path to dxc.exe>" python ../nativeshvc/tools/nshvc-shaders native/ct/shaders build/windows/shaders d3d12
 
-# 4. the data put beside it
-cp official.dat build/windows/game.dat
+# 5. the data put beside it
+cp extra.dat build/windows/game.dat
 cp native/ct/assets/*.str build/windows/          # the cutscenes, if you have the PlayStation disc
 ```
 

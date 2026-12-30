@@ -1,4 +1,4 @@
-Chrono Trigger: Modern Script @VERSION@ for Linux
+@NAME@ @VERSION@ for Linux
 
 An experimental release of an unofficial fan project, based on version 1.3 of https://github.com/jeff-strutb/chronotrigger.
 It is not made, supported or endorsed by Square Enix, nor by the author of that project. Please report problems here and not
@@ -42,6 +42,7 @@ SAVES
   Beside each game1.sav there is a game1.bak: the game as it was when you last started the program. If a save turns out damaged,
   that copy is used by itself. A save this version cannot read shows as "Empty". Saving there keeps the old file as
   game1-kept1.sav. "Can't save!" means nothing was written (a full disk, for example), and your old save is as it was.
+  A new game asks if you want the DS version's extra content. A save that has it cannot be read by version 0.1.1 or before.
   It keeps its saves apart from the original project's. A quick save made on the pause screen brings back the exact
   moment only in the version that made it. A newer version puts you back in the place you were in, but cannot load one made in
   a battle, a menu or a scene. So save in the game itself before an update.
