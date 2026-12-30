@@ -110,6 +110,11 @@ void language_update_ends(void)
     own_frame = false;
 }
 
+bool language_own_frame(void)
+{
+    return own_frame;
+}
+
 /* ---- names ---- */
 
 static bool is_unset(const u8 name[NAME_LETTERS])

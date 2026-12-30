@@ -24,6 +24,7 @@ void language_start(void);              /* once, behind settings_start: reads th
 /* Before each frame of the game itself, and behind it. A step ahead for the picture has neither. */
 void language_update(void);
 void language_update_ends(void);
+bool language_own_frame(void);          /* between the two */
 
 /* The language the player has chosen, and choosing the next one that there is data for: the restored script, English,
    Japanese. The choice is kept as it was made; where the restored script is missing, English is meant instead. */
