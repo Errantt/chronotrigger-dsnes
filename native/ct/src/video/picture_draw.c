@@ -139,6 +139,10 @@ static nshvc_map columns_send(const Layer *layer, unsigned number)
 /* What of the windows is drawn as shapes in this picture (picture_windows.c). */
 static ShapesDrawn shapes;
 
+/* The parts of a dot that something is moved by. On a real tube a dot is one of the signal, and what stood between two
+   would be blurred over both: everything is at whole dots there, as the console has it. */
+static u8 part_drawn(u8 part) { return view.crt_lines > 0 ? 0 : part; }
+
 static void draw_layers(void)
 {
     nshvc_mode_set(picture.mode, picture.layer_3_front, 0);
@@ -163,8 +167,8 @@ static void draw_layers(void)
             to.tile_size = from->big_tiles ? 16 : 8;
             to.scroll_x = from->scroll_x;
             to.scroll_y = from->scroll_y - picture_rows_above();
-            to.scroll_x_sub = from->scroll_x_part;
-            to.scroll_y_sub = from->scroll_y_part;
+            to.scroll_x_sub = part_drawn(from->scroll_x_part);
+            to.scroll_y_sub = part_drawn(from->scroll_y_part);
             to.mosaic = from->mosaic;
             to.wrap = 1;
             if (from->by_column && i <= LAYER_2) {
@@ -190,7 +194,7 @@ static void draw_layers(void)
             .a = picture.mode7.a, .b = picture.mode7.b, .c = picture.mode7.c, .d = picture.mode7.d,
             .centre_x = picture.mode7.centre_x, .centre_y = picture.mode7.centre_y,
             .scroll_x = picture.mode7.scroll_x, .scroll_y = (s16)(picture.mode7.scroll_y - picture_rows_above()),
-            .scroll_x_sub = picture.mode7.scroll_x_part, .scroll_y_sub = picture.mode7.scroll_y_part,
+            .scroll_x_sub = part_drawn(picture.mode7.scroll_x_part), .scroll_y_sub = part_drawn(picture.mode7.scroll_y_part),
             .outside = picture.mode7.outside, .whole_map = picture.mode7.map->width > 128,
             .flip_x = picture.mode7.flip_x, .flip_y = picture.mode7.flip_y,
             .extbg = picture.mode7.two_priorities,
@@ -210,7 +214,7 @@ static nshvc_sprite sprite_send(const Sprite *from)
     return (nshvc_sprite){
         .x = from->x + view.margin, .y = from->y + picture_rows_above(),
         .width = from->wide != 0 ? from->wide : size, .height = from->high != 0 ? from->high : size,
-        .x_sub = from->x_part, .y_sub = from->y_part, .tiles = tiles->handle, .tile = from->tile,
+        .x_sub = part_drawn(from->x_part), .y_sub = part_drawn(from->y_part), .tiles = tiles->handle, .tile = from->tile,
         .palette = from->palette, .priority = from->priority, .hflip = from->hflip, .vflip = from->vflip
     };
 }
@@ -551,6 +555,10 @@ static bool field_replaced(unsigned field)
 {
     if (field >= NSHVC_LINE_WIN1_LEFT && field <= NSHVC_LINE_WIN2_RIGHT) {
         return picture.window_has_edges[(field - NSHVC_LINE_WIN1_LEFT) / 2];
+    }
+    if ((field >= NSHVC_LINE_SCROLL_X_SUB && field < NSHVC_LINE_SCROLL_X_SUB + LAYERS)
+        || (field >= NSHVC_LINE_SCROLL_Y_SUB && field < NSHVC_LINE_SCROLL_Y_SUB + LAYERS)) {
+        return view.crt_lines > 0;      /* part_drawn */
     }
     return shapes.light
         && ((field >= NSHVC_LINE_SUB && field < NSHVC_LINE_SUB + LAYERS) || field == NSHVC_LINE_SPRITES_SUB

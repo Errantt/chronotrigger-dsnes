@@ -31,7 +31,8 @@ static void hold_sound(bool hold)
     SoundSendDirect(SOUND_PAUSE, hold || movie_shows(), 0, 0);
 }
 
-/* On a phone the controls come and go with a controller. What was chosen or asked for may be gone with them. */
+/* On a phone the controls come and go with a controller, and on a computer CRT Output does with the window's height.
+   What was chosen or asked for may be gone with them. */
 static void follow_controllers(void)
 {
     if (shows.page == PAGE_FIRST && !panel_offers(PAGE_FIRST, shows.chosen)) {

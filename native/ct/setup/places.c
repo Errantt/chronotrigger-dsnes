@@ -212,9 +212,12 @@ static bool bring_from(const char *from, bool (*leave)(const char *))
 
 static void bring_saves(void)
 {
-    char from[SU_PATH], above[SU_PATH], *end;
+    char from[SU_PATH];
     bool there = su_is_dir(saves), played_other = noted[0] && !su_same_place(noted, folder);
 
+    if (getenv("PORT_SAVEDIR") != NULL) {       /* a launcher has a place of its own for them */
+        return;
+    }
     /* Saves that are here stay, unless this same game was played last in the place in the system, or this is that place. */
     if (there && !(played_other && (su_same_place(noted, in_system) || su_same_place(folder, in_system)))) {
         return;
@@ -231,15 +234,6 @@ static void bring_saves(void)
             su_join(from, sizeof from, beside, "save");
             if (bring_from(from, no_save)) {
                 return;
-            }
-            snprintf(above, sizeof above, "%s", beside);
-            end = strrchr(above, SU_SEP);
-            if (end != NULL && end != above) {
-                *end = 0;
-                su_join(from, sizeof from, above, "chrono-trigger-save");
-                if (bring_from(from, no_save)) {
-                    return;
-                }
             }
         }
         su_join(from, sizeof from, in_system, "saves");

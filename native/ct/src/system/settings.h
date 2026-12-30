@@ -17,7 +17,9 @@ bool settings_full_screen(void);
 void settings_switch_full_screen(void);
 
 /* The window is the signal of a real tube, and the picture is laid on its lines (video/view.h); off until the player
-   chooses it. Only where there is a window: a phone has no such display. */
+   chooses it. Only where there is a window, for a phone has no such display, and only while that has as few lines as a
+   television's mode: on any other screen it is not offered, and one that was chosen before does nothing. */
+bool settings_has_crt_output(void);
 bool settings_crt_output(void);
 void settings_switch_crt_output(void);
 

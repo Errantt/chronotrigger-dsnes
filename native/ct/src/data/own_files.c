@@ -27,7 +27,7 @@ void own_file_close(OwnFile *file)
 
 bool own_files_can_be_added(void)
 {
-    return !setup_has(SETUP_DISC) || !setup_has(SETUP_DS);
+    return !setup_has(SETUP_DISC);
 }
 
 bool own_files_ask(void)

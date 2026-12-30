@@ -55,7 +55,7 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_CRT] = { { "CRT Output", "ブラウンかんよう" }, { "For a real CRT at 256x224", "ブラウンかんよう 256x224" } },
     [ITEM_FILTER] = { { "Filter", "フィルター" }, { "Filter", "フィルター" } },
     [ITEM_CINEMATIC] = { { "Cinematics", "ムービー" }, { "Cinematic Quality", "ムービーのがしつ" } },
-    [ITEM_FILES] = { { "Add Files", "ついか" }, { "Movies, or Restored", "ムービーなどをくわえます" } },
+    [ITEM_FILES] = { { "Add Files", "ついか" }, { "Movies", "ムービーをくわえます" } },
     [ITEM_TITLE] = { { "To Title", "タイトルへ" }, { "Unsaved progress is lost", "セーブしていないぶんはきえます" } },
     [ITEM_QUIT] = { { "Quit Game", "ゲームをやめる" }, { "Unsaved progress is lost", "セーブしていないぶんはきえます" } }
 };
@@ -140,7 +140,10 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item == ITEM_FILES) {
         return own_files_can_be_added();
     }
-    if (item == ITEM_WINDOW || item == ITEM_CRT || item == ITEM_QUIT) {
+    if (item == ITEM_CRT) {
+        return settings_has_crt_output();
+    }
+    if (item == ITEM_WINDOW || item == ITEM_QUIT) {
         return settings_has_window();
     }
     /* at the title there is no game to save or to leave */

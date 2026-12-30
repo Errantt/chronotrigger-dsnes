@@ -4,6 +4,7 @@
 #include "input/controls.h"
 #include "nshvc/nshvc.h"
 #include "system/settings.h"
+#include "video/picture.h"
 
 /* FILE_VERSION goes up when SavedSettings changes. The language was a yes or no to Japanese before there were three:
    its numbers mean what they did. */
@@ -111,9 +112,18 @@ void settings_switch_full_screen(void)
     }
 }
 
+/* From the picture's own rows up to the tallest mode in which a television's tube draws a whole picture at once. */
+bool settings_has_crt_output(void)
+{
+    enum { MOST_LINES = 300 };
+    int lines = nshvc_display_info().height;
+
+    return settings_has_window() && lines >= SCREEN_LINES && lines <= MOST_LINES;
+}
+
 bool settings_crt_output(void)
 {
-    return wants_crt_output && settings_has_window();
+    return wants_crt_output && settings_has_crt_output();
 }
 
 void settings_switch_crt_output(void)

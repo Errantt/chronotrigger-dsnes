@@ -27,12 +27,22 @@ typedef struct SavedCommon {
 static const char *const game_files[SAVED_PLACES] = { "game1.sav", "game2.sav", "game3.sav" };
 static const char common_file[] = "common.sav";
 
+/* Not the original's: a saved game is never written over without a whole copy of it in the folder.
+ *   .bak  the game as it was at this run's start, or before its first saving here
+ *   .new  the engine's: what it was writing when the program or the computer was stopped
+ *   game1-kept1.sav and so on: a file that this version cannot read, damaged or a later version's, before its place is
+ *         used again. Nothing here ever deletes one */
+static const char *const game_backups[SAVED_PLACES] = { "game1.bak", "game2.bak", "game3.bak" };
+static const char *const games_left[SAVED_PLACES] = { "game1.sav.new", "game2.sav.new", "game3.sav.new" };
+static const char common_backup[] = "common.bak", common_left[] = "common.sav.new";
+
 bool saved_new_game_plus;
 u8 saved_rounds;
 u8 saved_last_place = NO_SAVED_PLACE;
 static bool files_read;                 /* the files are read once in a run; from then on these are what they hold */
 static SavedGame saved[SAVED_PLACES];
 static u8 states[SAVED_PLACES];         /* SavedState */
+static bool unreadable[SAVED_PLACES];   /* game_files has something else than a good game, which is to be kept */
 
 /*
  * @routine FF:FBE7 MenuSaveSum
@@ -78,7 +88,22 @@ static SavedState state_of_file(SavedGame *file, int bytes_read)
         return SAVED_SPOILED;
     }
     file->game.extra[EXTRA_CHOSEN] = 1;
+    file->check = MenuSaveSum(&file->game, sizeof file->game);
     return SAVED_GOOD;
+}
+
+/* A later version's: nothing older is taken in its place, as if that were all there is. */
+static bool is_later(const SavedGame *file, int bytes_read)
+{
+    enum { VERSIONS = 1000 };           /* a damaged file's number is hardly ever among them */
+
+    return bytes_read >= (int)offsetof(SavedGame, game) && file->version > FILE_VERSION && file->version < VERSIONS;
+}
+
+static SavedState read_game(const char *name, SavedGame *file)
+{
+    memset(file, 0, sizeof *file);
+    return state_of_file(file, nshvc_save_read(name, file, sizeof *file));
 }
 
 static u8 common_check(const SavedCommon *common)
@@ -86,25 +111,89 @@ static u8 common_check(const SavedCommon *common)
     return (u8)~(common->new_game_plus ^ common->rounds ^ common->last_place);
 }
 
+static bool read_common(const char *name, SavedCommon *common)
+{
+    return nshvc_save_read(name, common, sizeof *common) == (int)sizeof *common && common->version == COMMON_VERSION
+        && common->check == common_check(common);
+}
+
+/* What stands in the file afterwards is looked at: the engine does not tell of a full disk, or of a file that another
+   program holds. A step ahead for the picture writes nothing, and takes it as done. */
+static bool write_file(const char *name, const void *data, u32 size)
+{
+    enum { MOST = 4096 };
+    static u8 back[MOST];
+
+    if (nshvc_save_write(name, data, size) == 0 && (!language_own_frame()
+        || (size < MOST && nshvc_save_read(name, back, MOST) == (int)size && memcmp(back, data, size) == 0))) {
+        return true;
+    }
+    fprintf(stderr, "saves: %s could not be written\n", name);
+    return false;
+}
+
+/* A game's file or its copy: of version 1 without the DS version's own places, so that older versions can read it. */
+static bool write_game(const char *name, const SavedGame *file)
+{
+    static struct { u32 version, size, check; u8 game[OLD_GAME_BYTES]; } plain;
+
+    if (file->game.extra[EXTRA_CHOSEN] != 0) {
+        return write_file(name, file, sizeof *file);
+    }
+    plain.version = OLD_VERSION;
+    plain.size = OLD_GAME_BYTES;
+    saved_game_to_old(plain.game, &file->game);
+    plain.check = MenuSaveSum(plain.game, OLD_GAME_BYTES);
+    return write_file(name, &plain, sizeof plain);
+}
+
+/* A place's game: where its file is not good, what was left of the writing, or the copy. */
+static void read_place(unsigned place)
+{
+    SavedGame *file = &saved[place];
+    static SavedGame copy;
+    int bytes_read;
+
+    memset(file, 0, sizeof *file);
+    bytes_read = nshvc_save_read(game_files[place], file, sizeof *file);
+    states[place] = (u8)state_of_file(file, bytes_read);
+    unreadable[place] = states[place] == SAVED_SPOILED;
+    if (states[place] == SAVED_GOOD) {
+        if (read_game(game_backups[place], &copy) != SAVED_GOOD || memcmp(&copy, file, sizeof copy) != 0) {
+            (void)write_game(game_backups[place], file);
+        }
+        return;
+    }
+    if (is_later(file, bytes_read)) {
+        return;
+    }
+    if (read_game(games_left[place], &copy) == SAVED_GOOD || read_game(game_backups[place], &copy) == SAVED_GOOD) {
+        fprintf(stderr, "saves: %s is not good: its copy is used\n", game_files[place]);
+        *file = copy;
+        states[place] = SAVED_GOOD;
+    }
+}
+
 static void read_files(void)
 {
-    SavedCommon common;
+    SavedCommon common, copy;
+    bool good;
 
     if (files_read) {
         return;
     }
     files_read = true;
-    memset(saved, 0, sizeof saved);
     for (unsigned place = 0; place < SAVED_PLACES; place++) {
-        int bytes_read = nshvc_save_read(game_files[place], &saved[place], sizeof saved[place]);
-
-        states[place] = (u8)state_of_file(&saved[place], bytes_read);
+        read_place(place);
     }
     saved_new_game_plus = false;
     saved_rounds = 0;
     saved_last_place = NO_SAVED_PLACE;
-    if (nshvc_save_read(common_file, &common, sizeof common) == (int)sizeof common && common.version == COMMON_VERSION
-        && common.check == common_check(&common)) {
+    good = read_common(common_file, &common);
+    if (good && (!read_common(common_backup, &copy) || memcmp(&copy, &common, sizeof copy) != 0)) {
+        (void)nshvc_save_write(common_backup, &common, sizeof common);
+    }
+    if (good || read_common(common_left, &common) || read_common(common_backup, &common)) {
         saved_new_game_plus = common.new_game_plus != 0;
         saved_rounds = common.rounds;
         saved_last_place = common.last_place < SAVED_PLACES ? common.last_place : NO_SAVED_PLACE;
@@ -118,13 +207,45 @@ void saved_games_read_again(void)
     read_files();
 }
 
-static bool write_file(const char *name, const void *data, u32 size)
+/* The file that cannot be read, under a name of its own. */
+static bool keep_unreadable(unsigned place)
 {
-    if (nshvc_save_write(name, data, size) != 0) {
-        fprintf(stderr, "saves: %s could not be written\n", name);
-        return false;
+    enum { MOST = 1 << 16, KEPT = 99 };
+    static u8 bytes[MOST], back[MOST];
+    int size = nshvc_save_read(game_files[place], bytes, MOST);
+    char name[32];
+
+    if (size <= 0) {
+        return true;
     }
-    return true;
+    for (int n = 1; size < MOST && n <= KEPT; n++) {
+        snprintf(name, sizeof name, "game%u-kept%d.sav", place + 1, n);
+        if (nshvc_save_read(name, back, MOST) >= 0) {
+            continue;
+        }
+        if (nshvc_save_write(name, bytes, (u32)size) == 0 && (!language_own_frame()
+            || (nshvc_save_read(name, back, MOST) == size && memcmp(back, bytes, (size_t)size) == 0))) {
+            return true;
+        }
+        break;
+    }
+    fprintf(stderr, "saves: %s cannot be read, and could not be kept\n", game_files[place]);
+    return false;
+}
+
+/* Before a place's file is written over or deleted: what is in it is somewhere else too. */
+static bool make_safe(unsigned place)
+{
+    static SavedGame copy;
+
+    if (unreadable[place]) {
+        if (!keep_unreadable(place)) {
+            return false;
+        }
+        unreadable[place] = false;
+    }
+    return states[place] != SAVED_GOOD || read_game(game_backups[place], &copy) == SAVED_GOOD
+        || write_game(game_backups[place], &saved[place]);
 }
 
 void saved_common_write(void)
@@ -132,10 +253,13 @@ void saved_common_write(void)
     SavedCommon common = {
         .version = COMMON_VERSION, .new_game_plus = saved_new_game_plus, .rounds = saved_rounds,
         .last_place = saved_last_place
-    };
+    }, copy;
 
     files_read = true;
     common.check = common_check(&common);
+    if (!read_common(common_backup, &copy)) {
+        (void)write_file(common_backup, &common, sizeof common);
+    }
     (void)write_file(common_file, &common, sizeof common);
 }
 
@@ -153,22 +277,9 @@ SavedState MenuSaveCheck(unsigned place)
  * @routine FF:F9FB MenuSaveWrite
  * WHAT IT DOES: Saves the game in a place, and notes that place as the last one used.
  * HOW: Counts how often it was saved, up to 65535. When the game has been finished as often as any one here, that count
- * goes up by 1. If the file cannot be written, the game and the place stay as they were.
+ * goes up by 1. If the file cannot be written, the game and the place stay as they were, and the file has the old game
+ * again if that can be written.
  */
-static bool write_game(unsigned place, const SavedGame *file)
-{
-    static struct { u32 version, size, check; u8 game[OLD_GAME_BYTES]; } plain;
-
-    if (file->game.extra[EXTRA_CHOSEN] != 0) {
-        return write_file(game_files[place], file, sizeof *file);
-    }
-    plain.version = OLD_VERSION;
-    plain.size = OLD_GAME_BYTES;
-    saved_game_to_old(plain.game, &file->game);
-    plain.check = MenuSaveSum(plain.game, OLD_GAME_BYTES);
-    return write_file(game_files[place], &plain, sizeof plain);
-}
-
 bool MenuSaveWrite(unsigned place)
 {
     enum { MOST_SAVES = 0xFFFF };
@@ -180,7 +291,15 @@ bool MenuSaveWrite(unsigned place)
         file.game.times_saved++;
     }
     file.check = MenuSaveSum(&file.game, sizeof file.game);
-    if (!write_game(place, &file)) {
+    if (!make_safe(place)) {
+        return false;
+    }
+    if (!write_game(game_files[place], &file)) {
+        if (states[place] == SAVED_GOOD) {
+            (void)write_game(game_files[place], &saved[place]);
+        } else {
+            nshvc_save_delete(game_files[place]);
+        }
         return false;
     }
     game.times_saved = file.game.times_saved;
@@ -258,7 +377,12 @@ void MenuSaveRead(unsigned place)
 void MenuSaveDelete(unsigned place)
 {
     read_files();
-    nshvc_save_delete(game_files[place]);
+    nshvc_save_delete(games_left[place]);
+    nshvc_save_delete(game_backups[place]);
+    if (!unreadable[place] || keep_unreadable(place)) {
+        nshvc_save_delete(game_files[place]);
+        unreadable[place] = false;
+    }
     memset(&saved[place], 0, sizeof saved[place]);
     states[place] = SAVED_NEVER;
 }

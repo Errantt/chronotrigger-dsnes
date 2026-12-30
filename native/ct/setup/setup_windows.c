@@ -1,8 +1,8 @@
 /* setup_windows.c: the first launch's window on Windows (Win32, common controls 6: setup_windows.manifest); the work is
  * setup.c.
  *
- *   1 the ROMs of the player's two cartridges and, for those who have them, the disc with the movies and the DS version's
- *     cartridge, each checked by MD5
+ *   1 the ROMs of the player's two cartridges and the DS version's and, for those who have it, the disc with the movies,
+ *     each checked by MD5
  *   2 the data made of them, with progress
  *   3 ready: the files can be put away; Play
  *
@@ -484,7 +484,7 @@ static void done(int ok)
         setup_saves_text(saves, sizeof saves);
         flow(saves, &y, WIDE, s_font, 12);
         flow(SETUP_KEYS_TEXT " F11 or Alt+Enter switches to full screen and back.", &y, WIDE, s_font, 12);
-        if (!setup_has(SETUP_DISC) || !setup_has(SETUP_DS))
+        if (!setup_has(SETUP_DISC))
             flow(SETUP_MORE_TEXT, &y, WIDE, s_font, 0);
         buttons(names, ids, 2);
         page_shown();

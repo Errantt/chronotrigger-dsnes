@@ -213,13 +213,24 @@ uint8_t *convert_cartridges(const uint8_t *american, const uint8_t *japanese, co
             done = (i + 1) / (COUNT(parts) + 8.0);      /* (the last, the scenery beside the places, is the long one) */
         }
         breathe();
-        if (ds != NULL) {
-            restored_build(&packs[0], ds, ds_bytes, &packs[2]);
+        file = written(&packs[0], &packs[1], &packs[2], bytes);
+        if (ds != NULL) {                       /* the DS version's script takes the place of the American one's */
+            Bytes ours = official_build(file, *bytes, &packs[0], ds, ds_bytes);
+            uint8_t *own = malloc(ours.n);
+
+            if (own == NULL) {
+                fail("there is not enough memory");
+            }
+            memcpy(own, ours.p, ours.n);
+            free(file);
+            file = own;
+            *bytes = ours.n;
             release(0);
         }
-        file = written(&packs[0], &packs[1], &packs[2], bytes);
     } else {
         snprintf(why, why_bytes, "%s", convert_why);
+        free(file);
+        file = NULL;
     }
     pack_free(&packs[0]);
     pack_free(&packs[1]);

@@ -11,13 +11,15 @@ tube is 4:3 whatever their number, so 256 by 224 and 2560 by 240 have the same s
 With **CRT Output** on, in the pause screen, the picture is the console's 256 by 224 and nothing beside, above or below it (`crt_view` in
 `src/video/view.c`):
 
-- each row takes one line of the signal, or as many whole lines as there is room for: two at 480 lines. What lines are left are black, above and below;
+- each row takes one line of the signal, or as many whole lines as there is room for. What lines are left are black, above and below;
 - the 256 columns take the whole width. In a mode whose width is a multiple of 256 (256, 512, 1280, 2560) each is as wide as the others. In one of
   320 or 640 pixels they cannot be: the shape is right, but some columns are wider than others;
 - a movie has a line for each of its rows too, as wide as the signal, and is not drawn larger;
 - the pause screen lies on the same lines.
 
-It is meant for 256 by 224, where every dot of the picture is one of the signal. A mode of fewer than 224 lines has the usual view. The item is not for a flat screen: one that is not 4:3 shows the picture too wide.
+It is meant for 256 by 224, where every dot of the picture is one of the signal. A window of fewer than 224 lines or more than 300 has the usual view, and
+the pause screen does not offer the item there (`settings_has_crt_output` in `src/system/settings.c`), whatever was chosen before: a flat screen
+that is not 4:3 would show the picture too wide. A tube at 480 lines has the usual view too.
 
 ## Worlds
 

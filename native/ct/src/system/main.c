@@ -141,7 +141,11 @@ int main(int argc, char **argv)
 {
     static const nshvc_game game = {
         .title = "Chrono Trigger",
+#ifdef CT_SETUP
+        .id = "chrono-trigger-modernscript",    /* (SETUP_ID) */
+#else
         .id = "chrono-trigger",
+#endif
         .save_in_game_folder = 1,       /* saved games and settings beside the game, not in the system's folders */
         .update_hz = 60,
         .init = init,

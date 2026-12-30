@@ -13,7 +13,7 @@ int view_rows_of(float pixels)
     return view.high <= 0 ? 0 : (int)ceilf(pixels * (float)(SCREEN_LINES + 2 * view.margin_rows) / (float)view.high);
 }
 
-/* A mode with fewer lines than the picture has rows cannot show it line for line: it has the usual view. */
+/* Only for a window with a line for each row at least (settings_has_crt_output). */
 static View crt_view(nshvc_display window)
 {
     int lines = window.height / SCREEN_LINES, high = lines * SCREEN_LINES;
@@ -40,7 +40,7 @@ bool view_follow_window(void)
     if (window.width <= 0 || window.height <= 0) {
         return false;
     }
-    if (settings_crt_output() && window.height >= SCREEN_LINES) {
+    if (settings_crt_output()) {
         view = crt_view(window);
         return differs(&before);
     }

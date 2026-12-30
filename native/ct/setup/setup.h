@@ -32,10 +32,11 @@
 #include <stdint.h>
 
 #define SETUP_GAME "Chrono Trigger"
-#define SETUP_ID "chrono-trigger"               /* the game's folder among the system's (nshvc_game.id) */
+#define SETUP_ID "chrono-trigger-modernscript"  /* the game's folder among the system's (nshvc_game.id): not the original's, so that
+                                                 * neither takes the other's saves */
 
 /* ---- the player's files ---- */
-enum { SETUP_US, SETUP_JP, SETUP_DISC, SETUP_DS, SETUP_FILES };     /* the first two are needed */
+enum { SETUP_US, SETUP_JP, SETUP_DS, SETUP_DISC, SETUP_FILES };     /* all but the disc are needed */
 
 const char *setup_file_title(int file);
 const char *setup_file_adds(int file);          /* what it is for */
@@ -98,7 +99,7 @@ bool setup_work(const char *const files[SETUP_FILES], SetupProgress progress, vo
 /* ---- what the screens say, the same words everywhere ---- */
 #define SETUP_ASK_TITLE   "Your copies of the game"
 #define SETUP_ASK_TEXT    "The game's data is copyrighted, so it is not included. It is made once from your own copies: a ROM of each " \
-                          "cartridge (.sfc or .smc), since one game has both languages. The ROMs' program is not used."
+                          "Super Nintendo cartridge (.sfc or .smc) and of the DS one (.nds). The ROMs' program is not used."
 #define SETUP_ADD_TITLE   "Add to your game"
 #define SETUP_ADD_TEXT    "Choose what you want to add. What is here already need not be chosen again."
 #define SETUP_LOST_TEXT   "Some of the game's data is damaged or gone, and has to be made again from your files."
