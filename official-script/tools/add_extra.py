@@ -10,7 +10,7 @@ from dsmsg import DsTexts
 from gamedat import GameDat
 from other_texts import Texts
 from patch_script import CODES
-from extra import texts
+from extra import sides, texts
 from extra.ds_program import DsProgram
 from extra.foes import Foes
 from extra.gear import Gear
@@ -42,8 +42,7 @@ def main():
     Foes(game, program, items).add(ds)
     Worlds(game, program).add(Texts(game, ds, CODES))
     new = PLACES - OLD
-    game.change("side_set_of_place", game.data("side_set_of_place", 0) + b"\xFF\xFF" * new, 0)
-    game.change_blocks("place_rooms", game.blocks("place_rooms", 0) + [b""] * new, 0)
+    sides.add(game, OLD, PLACES)
     for name in ("pause_place_eras", "menu_place_eras"):
         old = game.data(name, 0); game.change(name, old + bytes(era_of(place) for place in range(len(old), len(old) + new)), 0)
     for s in game.sections:
