@@ -319,6 +319,7 @@ typedef struct Found {
 
 static Found own;                       /* setup_look's */
 static char other_data[SU_PATH];        /* another copy's data that is to be taken, "" */
+static bool other_failed;               /* that could not be copied: in this run the files are asked for instead */
 static bool wanted;
 
 static const char *stamp_text(const char *sum, bool movies, char out[256])
@@ -446,7 +447,7 @@ int setup_look(void)
     if (makes_all(&own)) {
         return SETUP_RENEW;
     }
-    for (i = 0; (other = places_other(i)) != NULL; i++) {
+    for (i = 0; !other_failed && (other = places_other(i)) != NULL; i++) {
         Found f;
 
         su_join(path, sizeof path, other, "data");
@@ -777,6 +778,19 @@ static bool make(Job *job, const char *const *files, double from)
     return ok;
 }
 
+/* All that the game needs is among the files that were chosen. */
+static bool all_chosen(const char *const *files)
+{
+    int i;
+
+    for (i = 0; files != NULL && i < SETUP_FILES; i++) {
+        if (setup_file_needed(i) && (files[i] == NULL || files[i][0] == 0)) {
+            return false;
+        }
+    }
+    return files != NULL;
+}
+
 bool setup_work(const char *const files[SETUP_FILES], SetupProgress progress, void *ctx, volatile int *cancel, char *error,
                 size_t bytes)
 {
@@ -793,6 +807,15 @@ bool setup_work(const char *const files[SETUP_FILES], SetupProgress progress, vo
             own = examine(setup_data());
             from = 0.9;
             other_data[0] = 0;
+        } else if (!cancelled(&job)) {
+            other_failed = true;
+            other_data[0] = 0;
+            if (all_chosen(files)) {            /* it goes without */
+                places_tidy_data();
+                own = examine(setup_data());
+                error[0] = 0;
+                ok = true;
+            }
         }
     }
     if (ok && (files != NULL || !own.ready)) {

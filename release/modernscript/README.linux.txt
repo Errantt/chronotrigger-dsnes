@@ -42,8 +42,9 @@ SAVES
   Beside each game1.sav there is a game1.bak: the game as it was when you last started the program. If a save turns out damaged,
   that copy is used by itself. A save this version cannot read shows as "Empty". Saving there keeps the old file as
   game1-kept1.sav. "Can't save!" means nothing was written (a full disk, for example), and your old save is as it was.
-  It keeps its saves apart from the original project's. The quick save of the pause screen works only in the version that made
-  it, so save in the game itself before an update.
+  It keeps its saves apart from the original project's. A quick save made on the pause screen brings back the exact
+  moment only in the version that made it. A newer version puts you back in the place you were in, but cannot load one made in
+  a battle, a menu or a scene. So save in the game itself before an update.
 
 KEYS (the pause screen changes them all; a controller works as it is plugged in)
   Arrow keys  move                      Q, W         previous, next

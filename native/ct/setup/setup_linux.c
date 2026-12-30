@@ -713,11 +713,18 @@ static bool without_gtk(int todo)
     if (!setup_host_beside(here, sizeof here))
         return false;
     su_join(text, sizeof text, here, NO_GTK);
-    if (todo == SETUP_ASK && !setup_asked_for())
+    if (todo == SETUP_RENEW) {
+        setup_thread(plain_main, NULL, true);
+        if (!s_ok) {                            /* it may go with the files that are beside the game */
+            fprintf(stderr, "setup: %s\n", s_error);
+            todo = s_todo = setup_look();
+        }
+    }
+    if (!s_ok && todo == SETUP_ASK && !setup_asked_for())
         su_each_file(here, "", beside_the_game, NULL);
     if (todo == SETUP_ASK && setup_asked_for())
         s_ok = true;                            /* (nothing that it needs) */
-    else if (todo == SETUP_RENEW || (todo == SETUP_ASK && setup_can_go(&s_choice)))
+    else if (!s_ok && todo == SETUP_ASK && setup_can_go(&s_choice))
         setup_thread(plain_main, NULL, true);
     if (s_ok) {
         su_rmtree(text);

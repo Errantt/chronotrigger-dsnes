@@ -28,8 +28,9 @@ SAVES
 
 UPDATES
   Unpack the new version over this folder. Or unpack it somewhere else and start it once before you delete this folder: it
-  copies your saves and the data from here. The quick save of the pause screen works only in the version that made it, so save
-  in the game itself first.
+  copies your saves and the data from here. A quick save made on the pause screen brings back the exact moment only in
+  the version that made it. A newer version puts you back in the place you were in, but cannot load one made in a battle, a
+  menu or a scene. So save in the game itself first.
 
 KEYS (the pause screen changes them all; a controller works as it is plugged in)
   Arrow keys  move                      Q, W         previous, next
