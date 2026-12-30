@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="(D)SNES" width="560">
+  </picture>
+</p>
+
 # Chrono Trigger: (D)SNES
 
 The SNES version of Chrono Trigger, running natively on PC, with the newer English translation from the DS. The DS version's extra areas, bosses and ending are in too, as an **option you choose when you start a new game**.
