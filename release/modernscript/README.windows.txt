@@ -20,6 +20,9 @@ HOW TO START
 SAVES
   Your saved games are in "saves" in this folder, and the game's data is in "data". Deleting this folder deletes both, so keep
   a copy of "saves". If this folder cannot be written, both are kept in %APPDATA%\chrono-trigger-modernscript instead.
+  Beside each game1.sav there is a game1.bak: the game as it was when you last started the program. If a save turns out damaged,
+  that copy is used by itself. A save this version cannot read shows as "Empty". Saving there keeps the old file as
+  game1-kept1.sav. "Can't save!" means nothing was written (a full disk, for example), and your old save is as it was.
   It keeps its saves apart from the original project's. To go on with a save from there, copy what is in its "saves" folder
   into this one.
 

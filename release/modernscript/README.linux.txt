@@ -25,8 +25,12 @@ ON ANOTHER LINUX
   Put your files beside "chronotrigger" and start it. Saves are then in "saves" in this folder. If the folder cannot be
   written, saves and data are in ~/.local/share/chrono-trigger-modernscript.
 
-It keeps its saves apart from the original project's. The quick save of the pause screen works only in the version that made it,
-so save in the game itself before an update.
+SAVES
+  Beside each game1.sav there is a game1.bak: the game as it was when you last started the program. If a save turns out damaged,
+  that copy is used by itself. A save this version cannot read shows as "Empty". Saving there keeps the old file as
+  game1-kept1.sav. "Can't save!" means nothing was written (a full disk, for example), and your old save is as it was.
+  It keeps its saves apart from the original project's. The quick save of the pause screen works only in the version that made
+  it, so save in the game itself before an update.
 
 SOURCE CODE
   This program   https://github.com/Errantt/chronotrigger-modernscript   commit @FORK@
