@@ -37,7 +37,7 @@ static inline Bytes block(const BlockSet *set, u32 n)
 }
 
 void data_load(void);                   /* at the start, before data_language; ends the run with a message when game.dat is missing or an older one */
-bool data_has(Language of);             /* English and Japanese always */
+bool data_has(Language of);             /* English always */
 void data_language(Language of);        /* from now on; what was read before stays good (system/language.h) */
 
 /* ---- for the quick save (system/state.h) ---- */

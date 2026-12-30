@@ -13,7 +13,7 @@
 /* ---- letters ---- */
 
 /* The menus' letters by their code, from the first one there is a picture for. The Latin ones are the American
-   version's, the kana the Japanese one's, whichever language is shown. Dots are 0 to 3. */
+   version's, the kana the Japanese one's, whichever language is shown; NULL where the game has no Japanese. Dots are 0 to 3. */
 enum { PAUSE_FIRST_LETTER = 0x20, PAUSE_LETTERS = 0x100 - PAUSE_FIRST_LETTER };
 extern const Tile *pause_letters_latin, *pause_letters_kana;
 

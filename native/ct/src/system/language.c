@@ -18,7 +18,7 @@ Language language_now;
 bool language_japanese;
 static bool own_frame;                  /* a frame of the game itself is under way, none ahead of it */
 
-/* What the player has chosen; without the restored script's data it is English, and the pause screen says so. */
+/* What the player has chosen; without data for that it is English. */
 Language language_wanted(void)
 {
     return data_has(settings_language()) ? settings_language() : LANGUAGE_ENGLISH;
@@ -36,7 +36,7 @@ void language_start(void)
     data_load();
     set_language(language_wanted());
     if (language_now != settings_language()) {
-        fprintf(stderr, "game.dat has no restored script: the game is in English\n");
+        fprintf(stderr, "game.dat has no data for the language chosen: the game is in English\n");
     }
 }
 

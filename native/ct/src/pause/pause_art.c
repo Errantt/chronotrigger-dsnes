@@ -158,7 +158,7 @@ static Letter letter_of(u32 sign)
     enum { KANA = 0x3000 };
     static const u8 marks[] = { 0, MARK_VOICED, MARK_HALF_VOICED };
 
-    if (sign < KANA) {
+    if (sign < KANA || pause_letters_kana == NULL) {       /* (a kana is then a sign that is not known) */
         return (Letter){ code_in(rows_latin, COUNT(rows_latin), sign), 0, false };
     }
     for (u32 i = 0; i < COUNT(marks); i++) {

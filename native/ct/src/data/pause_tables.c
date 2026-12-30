@@ -21,10 +21,12 @@ const u8 *pause_place_eras;
 void data_bind_pause(void)
 {
     DATA_BIND(pause_letters_latin, "pause_letters_latin", PAUSE_LETTERS);
-    DATA_BIND(pause_letters_kana, "pause_letters_kana", PAUSE_LETTERS);
     DATA_BIND(pause_letter_colours, "pause_letter_colours", PAUSE_COLOURS);
     pause_glyphs_latin = data_section_of(false, "text_glyphs", sizeof(Glyph), LATIN_GLYPHS);
-    pause_glyphs_kana = data_section_of(true, "text_glyphs", sizeof(Glyph), KANA_GLYPHS);
+    if (data_has(LANGUAGE_JAPANESE)) {
+        DATA_BIND(pause_letters_kana, "pause_letters_kana", PAUSE_LETTERS);
+        pause_glyphs_kana = data_section_of(true, "text_glyphs", sizeof(Glyph), KANA_GLYPHS);
+    }
     pause_widths_latin = data_section_of(false, "text_glyph_widths", sizeof(u8), LATIN_GLYPHS);
     DATA_BIND(pause_window_tiles, "pause_window_tiles", PAUSE_WINDOW_DESIGNS);
     DATA_BIND(pause_window_colours, "pause_window_colours", PAUSE_WINDOW_DESIGNS);

@@ -26,7 +26,7 @@ static const SectionHeader *sections;
 static u32 looked_at;                  /* the section found last: the next one that is asked for is mostly the next */
 static u32 language;                   /* FOR_ENGLISH or FOR_JAPANESE: whose sections are found */
 static u32 *restored;                  /* by section: the restored script's of the same name, or the section itself */
-static bool restored_there, in_restored;
+static bool japanese_there, restored_there, in_restored;
 
 static _Noreturn void give_up(const char *what, const char *name)
 {
@@ -59,6 +59,13 @@ static void read_file(void)
     own_file_close(from);
     header = (const FileHeader *)file;
     sections = (const SectionHeader *)(file + sizeof *header);
+}
+
+static void find_japanese(void)
+{
+    for (u32 n = 0; n < header->sections; n++) {
+        japanese_there |= sections[n].language == FOR_JAPANESE;
+    }
 }
 
 /* Each of the restored script's sections stands for the one that is found in English. */
@@ -157,11 +164,12 @@ static void bind(void)
     touch_texts_make();
 }
 
-/* The DS version's own places come from its English release: with them there is nothing in Japanese for what they add. */
+/* The Japanese cartridge is not asked for any more, so only an older game.dat has that language. The DS version's own places come
+   from its English release: with them there is nothing in Japanese for what they add. */
 bool data_has(Language of)
 {
     if (of == LANGUAGE_JAPANESE) {
-        return !data_there("event_colours");
+        return japanese_there && !data_there("event_colours");
     }
     return of == LANGUAGE_RESTORED ? restored_there : of < LANGUAGES;
 }
@@ -177,6 +185,7 @@ void data_language(Language of)
 void data_load(void)
 {
     read_file();
+    find_japanese();
     find_restored();
     language = FOR_ENGLISH;
 #define PART(name)

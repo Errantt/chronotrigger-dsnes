@@ -27,7 +27,7 @@ void language_update_ends(void);
 bool language_own_frame(void);          /* between the two */
 
 /* The language the player has chosen, and choosing the next one that there is data for: the restored script, English,
-   Japanese. The choice is kept as it was made; where the restored script is missing, English is meant instead. */
+   Japanese. The choice is kept as it was made; where there is no data for it, English is meant instead. */
 Language language_wanted(void);
 void language_choose_next(void);
 
