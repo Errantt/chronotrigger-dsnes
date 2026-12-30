@@ -340,7 +340,8 @@ void restored_build(const Pack *english, const u8 *ds, size_t ds_bytes, Pack *ou
 
 /* A whole game.dat: the dialogue, the names and the menus' words of the DS version, laid out for this game's windows. It is
  * decided in official-script/tools, and official-script/tools/setup_recipe.py writes the recipe: how many bytes the file has
- * as a word, and steps until they are there. What is taken from is `plain`, the American version's dialogue with its common
+ * as a word; how many of its lists say where texts begin, as a word, and for each where it lies in the file and how many
+ * numbers it has; and steps until all bytes are there. Those lists come as the texts' lengths and are added up here. What is taken from is `plain`, the American version's dialogue with its common
  * words written out, and the DS version's texts, one behind the other. */
 Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, const u8 *ds, size_t ds_bytes)
 {
@@ -348,7 +349,8 @@ Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, c
     Reader r = { official_recipe, official_recipe_bytes, 0 };
     Blocks words = pack_blocks_of(pack, "text_common_words");
     Bytes from = { 0 }, out = { 0 };
-    u32 bytes = word_of(&r);
+    u32 bytes = word_of(&r), lists = word_of(&r), n, i;
+    size_t begins = r.at;
     int list, text;
 
     put_bytes(&from, plain, plain_bytes);
@@ -363,6 +365,21 @@ Bytes official_build(const u8 *plain, size_t plain_bytes, const Pack *english, c
         }
     }
     put_ds(&from, ds, ds_bytes);
+    r.at += 8 * (size_t)lists;
     put_steps(&out, &r, bytes, &from);
+    r.at = begins;
+    for (n = 0; n < lists; n++) {
+        u32 at = word_of(&r), numbers = word_of(&r), sum = 0;
+
+        if (at > out.n || numbers > (out.n - at) / 4) {
+            fail("the script's recipe is not of this form");
+        }
+        for (i = 0; i < numbers; i++) {
+            u8 *p = out.p + at + 4 * (size_t)i;
+
+            sum += le32(p);
+            p[0] = (u8)sum, p[1] = (u8)(sum >> 8), p[2] = (u8)(sum >> 16), p[3] = (u8)(sum >> 24);
+        }
+    }
     return out;
 }

@@ -39,7 +39,7 @@ if want data; then
         x86_64-w64-mingw32-gcc "$D"/o/*.o -o "$D/o/data.exe" -static -lm -lpthread
     }
     # first with an empty recipe, for the file that the real one takes from
-    printf '#include "restored.h"\nconst u8 official_recipe[] = { 0, 0, 0, 0 };\nconst size_t official_recipe_bytes = 4;\n' > "$D/official_recipe.c"
+    printf '#include "restored.h"\nconst u8 official_recipe[] = { 0, 0, 0, 0, 0, 0, 0, 0 };\nconst size_t official_recipe_bytes = 8;\n' > "$D/official_recipe.c"
     converter
     "$D/o/data.exe" "$US" "$JP" - "$D/made/plain.dat"
     python -I "$TREE/official-script/tools/patch_script.py" "$DS" "$D/made/plain.dat" "$D/made/official.dat" | tail -1

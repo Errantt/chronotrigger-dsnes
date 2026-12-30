@@ -100,7 +100,11 @@ def main(dump, original, official, target):
     small = [(at, at + size) for _, name, _, _ in changed for at, size, lang in by_name.get(name, ()) if lang <= ENGLISH]
     texts = Finder(source, sorted(set(small)) + [(len(old), len(source))])
     table = Finder(source, [(0, first_old)])
-    r = Recipe(source)
+    r, lists, given = Recipe(source), [], bytearray(new)
+    for _, name, at, size in changed:           # where texts begin: given as their lengths, which restored.c adds up
+        if name.endswith(".starts"):
+            numbers = struct.unpack(f"<{size // 4}I", new[at:at + size]); lists.append((at, size // 4))
+            struct.pack_into(f"<{size // 4}I", given, at, numbers[0], *(b - a for a, b in zip(numbers, numbers[1:])))
     r.make(new[:first], table)
     at_end = first
     for lang, name, at, size in now:                # the sections lie one behind the other, in the table's order
@@ -109,12 +113,12 @@ def main(dump, original, official, target):
         if data in by_bytes: r.take(by_bytes[data], size) if size else None
         else:
             own = [x for x in by_name.get(name, ()) if x[2] <= ENGLISH]
-            r.make(data, texts, own[0][0] if own else None)
+            r.make(bytes(given[at:at + size]), texts, own[0][0] if own else None)
         r.waiting += bytes(-size % ALIGN); at_end = at + size + -size % ALIGN
         if any(new[at + size:at_end]): raise SystemExit(f"{name}: no zeros behind it")
     r.flush()
-    if at_end != len(new) or played(r.out, source, len(new)) != new: raise SystemExit("the recipe does not give the same file")
-    out = struct.pack("<I", len(new)) + bytes(r.out)
+    if at_end != len(new) or played(r.out, source, len(new)) != given: raise SystemExit("the recipe does not give the same file")
+    out = struct.pack("<II", len(new), len(lists)) + b"".join(struct.pack("<II", *x) for x in lists) + bytes(r.out)
     with open(target, "w", newline="\n") as f:
         f.write('/* made by official-script/tools/setup_recipe.py */\n#include "restored.h"\n\nconst u8 official_recipe[] = {\n')
         for at in range(0, len(out), 32): f.write(",".join(map(str, out[at:at + 32])) + ",\n")
