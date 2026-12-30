@@ -17,6 +17,10 @@ class GameDat:
             name, lang, el, count, at, size = struct.unpack_from(f"<{NAME}s5I", b, 24 + i * (NAME + 20))
             self.sections.append([lang, name.rstrip(b"\0").decode(), el, count, b[at:at + size]])
 
+    def languages(self):
+        """Those that have sections of their own: a game.dat made without the Japanese cartridge has English alone."""
+        return (ENGLISH, JAPANESE) if any(s[0] == JAPANESE for s in self.sections) else (ENGLISH,)
+
     def _find(self, name, lang):
         for s in self.sections:
             if s[1] == name and s[0] in (BOTH, lang): return s
@@ -26,7 +30,7 @@ class GameDat:
 
     def change(self, name, data, lang=ENGLISH):
         s = self._find(name, lang)
-        if s[0] != lang:                        # shared by both languages: from here on each has its own
+        if s[0] != lang and len(self.languages()) == 2:         # shared by both languages: from here on each has its own
             self.sections.append([JAPANESE + ENGLISH - lang] + s[1:])
             s[0] = lang
         s[3], s[4] = len(data) // s[2], bytes(data)

@@ -1,8 +1,8 @@
 """the_end.py: the picture of Crono and Marle by night over the words "THE END".
 
 The Japanese cartridge has it in place $058, where the ending's last script goes, and shows it there; the American one has a
-black room in its stead. The game has it in every language: field_places.py takes the places from the Japanese version, which
-is the same in all else.
+black room in its stead. It still has the picture's map, map tiles and colours, but other data lies over most of its dots.
+official-script/tools/end_picture.py puts in the DS version's (setup/convert/the_end.c).
 
 In the original the picture and the words stand 8 dots to the right of the screen's middle, as the picture is put together of
 whole map tiles. Here its map tiles are put together anew, so that it is in the middle of the screen and of the map both, and
@@ -12,6 +12,7 @@ import struct
 
 PLACE, SCRIPT, FROM_SCRIPT = 0x58, 0x5A, 0x58       # the picture's place and its script, and the script that leads there
 MAP_CELLS = 32                                      # the map is so many cells of 8 dots wide and high
+LAYOUT, SET, COLOURS = 0x1E, 0x36, 0x58            # what the picture's place is made of
 LEFT, DOWN = 1, 2                                   # how far the picture goes, in cells: 16 dots down, as the view does
 CELL = 6                                            # the bytes of one
 

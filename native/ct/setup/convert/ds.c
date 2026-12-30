@@ -136,3 +136,117 @@ uint8_t *ds_texts(FILE *rom, size_t *bytes)
     free(names.p);
     return out;
 }
+
+/* ---- the picture ---- */
+
+/* A whole file by its two folders and its name. */
+static uint8_t *file_of(FILE *rom, const Names *names, const uint8_t *head, const char *const path[3], size_t *bytes)
+{
+    uint32_t in, at, file, size, from;
+    uint8_t place[8], *out;
+
+    if (!folder_in(names, 0, path[0], &in) || !folder_in(names, in, path[1], &in) || !folder(names, in, &at, &file)) {
+        return NULL;
+    }
+    for (;; at += 1 + size, file++) {
+        if (at >= names->bytes || (size = names->p[at]) == 0 || size & FOLDER || at + 1 + size >= names->bytes) {
+            return NULL;                                        /* (no folder is in either) */
+        }
+        if (size == strlen(path[2]) && memcmp(names->p + at + 1, path[2], size) == 0) {
+            break;
+        }
+    }
+    if ((file + 1) * 8 > word(head + FILE_NAMES_AT + 12) || !read_at(rom, word(head + FILE_NAMES_AT + 8) + file * 8, place, sizeof place)) {
+        return NULL;
+    }
+    from = word(place);
+    if (word(place + 4) <= from || word(place + 4) - from > MOST_BYTES || (out = malloc(word(place + 4) - from)) == NULL) {
+        return NULL;
+    }
+    *bytes = word(place + 4) - from;
+    if (!read_at(rom, from, out, *bytes)) {
+        free(out);
+        return NULL;
+    }
+    return out;
+}
+
+enum { PACKED = 0x10 };                         /* the first byte of a file that is */
+
+/* A packed file: groups of a byte of flags and eight items, highest bit first: 0 a byte as it is, 1 a
+ * copy, two bytes: the length less 3, and how far back less 1. */
+static uint8_t *unpacked(const uint8_t *p, size_t n, size_t *bytes)
+{
+    size_t at = 4, made = 0, wanted = n > 4 ? word(p) >> 8 : 0;
+    uint8_t *out = wanted != 0 && wanted <= MOST_BYTES && p[0] == PACKED ? malloc(wanted) : NULL;
+    int flags = 0, left = 0;
+
+    while (out != NULL && made < wanted) {
+        if (left-- == 0) {
+            left = 7;
+            flags = at < n ? p[at] : 0;
+            at++;
+        }
+        if (at + (flags & 0x80 ? 1 : 0) >= n) {
+            free(out);
+            return NULL;
+        }
+        if (flags & 0x80) {
+            size_t count = (p[at] >> 4) + 3, back = ((p[at] & 15u) << 8 | p[at + 1]) + 1u;
+
+            at += 2;
+            if (back > made) {
+                free(out);
+                return NULL;
+            }
+            for (; count != 0 && made < wanted; count--, made++) {
+                out[made] = out[made - back];
+            }
+        } else {
+            out[made++] = p[at++];
+        }
+        flags <<= 1;
+    }
+    *bytes = wanted;
+    return out;
+}
+
+uint8_t *ds_end_picture(FILE *rom)
+{
+    enum { ART_HEAD = 8 };                      /* before the dots and the colours */
+    static const struct { const char *path[3]; int art; size_t bytes; } part[] = {
+        { { "Map", "Bg", "Bg_0211_ncg.bin" }, 1, DS_SHEET_BYTES }, { { "Map", "Bg", "Bg_0204_ncg.bin" }, 1, DS_SHEET_BYTES },
+        { { "Map", "Bg", "Bg_0212_ncg.bin" }, 1, DS_SHEET_BYTES }, { { "PS_BIN", "ChipTable", "ChipTable_0054.dat" }, 0, DS_CELLS_BYTES },
+        { { "Map", "Bg", "BgPlt_0088_ncl.bin" }, 1, DS_COLOURS_BYTES }
+    };
+    uint8_t head[HEAD], *out = calloc(1, DS_PICTURE_BYTES);
+    size_t at = 0, i, n;
+    Names names = { 0 };
+    int ok = out != NULL && read_at(rom, 0, head, sizeof head);
+
+    if (ok) {
+        names.bytes = word(head + FILE_NAMES_AT + 4);
+        ok = names.bytes >= 8 && names.bytes <= MOST_NAMES && (names.p = malloc(names.bytes)) != NULL
+            && read_at(rom, word(head + FILE_NAMES_AT), names.p, names.bytes);
+    }
+    for (i = 0; ok && i < sizeof part / sizeof part[0]; at += part[i++].bytes) {
+        uint8_t *file = file_of(rom, &names, head, part[i].path, &n), *whole = file;
+        size_t skip = part[i].art ? ART_HEAD : 0;
+
+        if (file != NULL && part[i].art && file[0] == PACKED) {
+            whole = unpacked(file, n, &n);
+            free(file);
+        }
+        ok = whole != NULL && n > skip;
+        if (ok) {                               /* (a sheet that is not full has empty tiles behind it) */
+            memcpy(out + at, whole + skip, n - skip < part[i].bytes ? n - skip : part[i].bytes);
+        }
+        free(whole);
+    }
+    free(names.p);
+    if (!ok) {
+        free(out);
+        return NULL;
+    }
+    return out;
+}

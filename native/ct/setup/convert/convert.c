@@ -6,6 +6,7 @@
 #include "convert.h"
 #include "convert_int.h"
 #include "restored.h"
+#include "the_end.h"
 
 enum { FORMAT = 2, ALIGNMENT = 16, HEADER_BYTES = 24, ENTRY_BYTES = NAME_BYTES + 20 };
 enum { BOTH, ENGLISH, JAPANESE, RESTORED };               /* which language a section is for */
@@ -173,22 +174,10 @@ static uint8_t *written(const Pack *english, const Pack *japanese, const Pack *r
 }
 
 /* ---- */
-static Pack packs[3];                           /* the American version's, the Japanese one's, the restored script's */
+static Pack packs[3];                           /* the American version's, the Japanese one's, the restored script's: here only the first */
 
-/* Whether all that a part made of the American cartridge is what both versions go by: then the Japanese one is not asked. */
-static bool all_shared(const Pack *pack, int from)
-{
-    int i;
-
-    for (i = from; i < pack->n; i++) {
-        if (!named(&shared, pack->at[i].name)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-uint8_t *convert_cartridges(const uint8_t *american, const uint8_t *japanese, const uint8_t *ds, size_t ds_bytes, size_t *bytes,
+uint8_t *convert_cartridges(const uint8_t *american, const uint8_t *japanese, const uint8_t *ds, size_t ds_bytes,
+                            const uint8_t *ds_picture, size_t *bytes,
                             convert_progress progress, void *ctx, char *why, size_t why_bytes)
 {
     const Rom roms[2] = { { american, false }, { japanese, true } };
@@ -200,19 +189,18 @@ uint8_t *convert_cartridges(const uint8_t *american, const uint8_t *japanese, co
     done = 0;
     if (setjmp(convert_failed) == 0) {
         for (i = 0; i < COUNT(parts); i++) {
-            int from = packs[0].n;
-
             breathe();
             parts[i].build(&roms[0], &packs[0]);
             release(0);
-            if (!all_shared(&packs[0], from)) {
-                breathe();
-                parts[i].build(&roms[1], &packs[1]);
-                release(0);
-            }
             done = (i + 1) / (COUNT(parts) + 8.0);      /* (the last, the scenery beside the places, is the long one) */
         }
         breathe();
+        if (japanese != NULL || ds_picture != NULL) {
+            EndPicture picture = japanese != NULL ? the_end_of_japanese(&roms[1]) : the_end_of_ds(ds_picture);
+
+            the_end_put(&packs[0], &picture);
+            release(0);
+        }
         file = written(&packs[0], &packs[1], &packs[2], bytes);
         if (ds != NULL) {                       /* the DS version's script takes the place of the American one's */
             Bytes ours = official_build(file, *bytes, &packs[0], ds, ds_bytes);

@@ -128,7 +128,7 @@ class Worlds:
                 to = 2 * frame + part % 2 + 16 * (part // 2)
                 tiles[64 * to:64 * to + 64] = dots[64 * (96 + 4 * frame + part):][:64]
         blocks = self.game.blocks("world_sprite_blocks")
-        for lang in (1, 2): self.game.change_blocks("world_sprite_blocks", self.game.blocks("world_sprite_blocks", lang) + [bytes(tiles)], lang)
+        for lang in self.game.languages(): self.game.change_blocks("world_sprite_blocks", self.game.blocks("world_sprite_blocks", lang) + [bytes(tiles)], lang)
         table = self.program.file("PS_BIN/shapeSeqTbl.bin")
         steps = self.rows("world_picture_steps", PICTURE_STEP); first = list(struct.unpack("<169H", self.game.data("world_picture_scripts", 0)))
         pictures = len(self.game.data("world_pictures")) // 4
@@ -142,7 +142,7 @@ class Worlds:
                 steps.append([self.number["PICTURE_SHOW"], 0, pictures + frame, table[at + 3]]); at += 4
             steps.append([self.number["PICTURE_GO_TO"], 0, begin, 0])
         self.put("world_picture_steps", PICTURE_STEP, steps); self.game.change("world_picture_scripts", struct.pack(f"<{len(first)}H", *first), 0)
-        for lang in (1, 2):
+        for lang in self.game.languages():
             parts, shown = self.rows("world_parts", PART, lang), self.rows("world_pictures", PICTURE, lang)
             for frame in range(FRAMES): shown.append([len(parts), 1]); parts.append([0, -8, False, False, VORTEX_TILES + 2 * frame])
             self.put("world_parts", PART, parts, lang); self.put("world_pictures", PICTURE, shown, lang)

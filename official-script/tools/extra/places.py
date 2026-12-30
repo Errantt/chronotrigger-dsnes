@@ -284,7 +284,7 @@ class Places:
     def finish_scripts(self, moved):
         new = [answers_moved(s, moved) if s else s for s in self.scripts]
         print("  %d tests of answers: all as in the DS version" % sum(check_answers(self.unmoved.get(n, old), s) for n, (old, s) in enumerate(zip(self.scripts, new)) if s))
-        for language in (1, 2): self.game.change_blocks("place_scripts", self.game.blocks("place_scripts", language) + new, language)
+        for language in self.game.languages(): self.game.change_blocks("place_scripts", self.game.blocks("place_scripts", language) + new, language)
         rows = b""
         data = self.program.file("PS_BIN/AtelObjPalette.bin")
         for row in range(12):                   # colours that scripts put on an object, by their number

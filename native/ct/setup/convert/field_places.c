@@ -1,8 +1,8 @@
 /* field_places.c: the places of the game (src/data/field_places_tables.h): a record for each, the layouts their maps are
  * laid out by, the sets of map tiles, the sheets of dots, the colours, the exits and the chests.
  *
- * One place is not the same in both versions, number 0x58, where the Japanese one has a picture and the US one is black. So
- * all of this is taken from the Japanese version (the_end.c). */
+ * One place is not the same in both versions, number 0x58, where the Japanese one has a picture and the US one is black. All
+ * of this is the US version's, with what it still has of that picture; the_end.c puts in the rest. */
 #include "the_end.h"
 
 enum { PLACES = 512, NOTHING = 0xFF, TILE_SETS = 64, OVER_SETS = 32, SHEETS = 224, LAYOUTS = 201 };
@@ -250,7 +250,7 @@ void build_field_places(const Rom *rom, Pack *pack)
     int n, i, most = 0;
 
     for (n = 0; n < COUNT(shared); n++) {
-        share_japanese(shared[n]);
+        share(shared[n]);
     }
 
     /* ---- the records ---- */
@@ -276,6 +276,9 @@ void build_field_places(const Rom *rom, Pack *pack)
             most = MAX(most, record[3]);
         }
     }
+    used[THE_END_LAYOUT] = true;                /* no place of the US version has these three */
+    ground_sets[THE_END_SET] = true;
+    most = MAX(most, THE_END_COLOURS);
     pack_bytes(pack, "place_records", &rows, 14);
 
     /* ---- the layouts ---- */
@@ -301,16 +304,13 @@ void build_field_places(const Rom *rom, Pack *pack)
     tile_sets(rom, pack, "place_over_sets", 0xF621C0, OVER_SETS, over_sets, 256 * 4);
     pack_raw(pack, "ground_sheet_sets", chosen, TILE_SETS * 8, 8);
     for (n = 0; n < TILE_SETS; n++) {
-        for (i = 0; ground_sets[n] && i < 8; i++) {
+        for (i = 0; ground_sets[n] && n != THE_END_SET && i < 8; i++) {
             of_ground[chosen[n * 8 + i]] = true;
         }
     }
     of_ground[NOTHING] = false;
     sheets(rom, pack, "ground_sheets", of_ground, 4);
     sheets(rom, pack, "over_sheets", over_sets, 2);
-    if (rom->jp) {
-        the_end_centre(pack);
-    }
 
     /* ---- colours: 1 to 15 of the palettes 1 to 7 ---- */
     pack_raw(pack, "place_colours", rom_bytes(rom, 0xF624C0, (size_t)(most + 1) * 210), (size_t)(most + 1) * 210, 210);

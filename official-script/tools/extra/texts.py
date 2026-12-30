@@ -32,6 +32,6 @@ def add(game, ds, asked):
         for n, text in enumerate(ds.lines(FILES[number])[len(blocks):], len(blocks)):
             more.append(conv.convert(text, b"\x0d\x0d\x0d\x0d\0", asked.get((number, n)), words) if text else b"\0")
             if text and conv.answers_moved: moved[number, n] = conv.answers_moved
-        for lang in (1, 2): game.change_blocks(f"dialogue_texts_{number:02d}", game.blocks(f"dialogue_texts_{number:02d}", lang)[:len(blocks)] + more, lang)
+        for lang in game.languages(): game.change_blocks(f"dialogue_texts_{number:02d}", game.blocks(f"dialogue_texts_{number:02d}", lang)[:len(blocks)] + more, lang)
         print("  list", number, "has", len(more), "more lines")
     return moved

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""convert.py: makes assets/game.dat, the game's data in both languages, from the player's own two cartridges.
+"""convert.py: makes assets/game.dat, the game's data, from the player's own American cartridge.
 
     python3 native/ct/tools/convert.py      (from the repository's root)
 
@@ -8,6 +8,9 @@ build(rom, pack): it reads the cartridge through `rom` (convert/cartridge.py)
 and adds sections to `pack` (convert/pack.py). The cartridge's places are
 written there and nowhere else. Data the game would unpack is unpacked here.
 The parts are those of src/data/parts.h.
+
+The Japanese cartridge is not asked for, and the game is in English only. What the parts would read of it is still here, as the
+original project has it.
 
 With the disc of the PlayStation version its movies are put beside game.dat
 (convert/movies.py). With the cartridge of the DS version the restored script is
@@ -47,26 +50,21 @@ def convert(version, of):
     return {part: [next(sections) for _ in range(count)] for part, count in made.items()}, SHARED, SHARED_JAPANESE
 
 
-def both_versions():
+def american():
     """The scenery beside the places takes longest and needs no other part, nor another it: it is made meanwhile."""
     names = parts()
     rest = [part for part in names if part != ALONE]
-    with concurrent.futures.ProcessPoolExecutor(3) as pool:
-        jobs = [(version, pool.submit(convert, version, of)) for version, of in
-                (('us', [ALONE]), ('us', rest), ('jp', names))]
-        made = {'us': {}, 'jp': {}}
-        for version, job in jobs:
+    with concurrent.futures.ProcessPoolExecutor(2) as pool:
+        made = {}
+        for job in [pool.submit(convert, 'us', of) for of in ([ALONE], rest)]:
             sections, shared, shared_japanese = job.result()
-            made[version].update(sections)
+            made.update(sections)
             SHARED.update(shared)
             SHARED_JAPANESE.update(shared_japanese)
-    packs = []
-    for version in ('us', 'jp'):
-        pack = Pack()
-        pack.sections = [section for part in names for section in made[version][part]]
-        pack.names = {section[0] for section in pack.sections}
-        packs.append(pack)
-    return packs
+    pack = Pack()
+    pack.sections = [section for part in names for section in made[part]]
+    pack.names = {section[0] for section in pack.sections}
+    return pack
 
 
 def main(argv):
@@ -74,9 +72,9 @@ def main(argv):
         sys.exit(__doc__)
     out = os.path.join(os.path.dirname(HERE), 'assets', 'game.dat')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    english, japanese = both_versions()
+    english = american()
     script = restored.build(english) if ds.there() else None
-    sections = write(out, english, japanese, script)
+    sections = write(out, english, Pack(), script)
     print('%s: %d sections, %d bytes' % (out, sections, os.path.getsize(out)))
     print('with the restored script' if script else 'without the restored script: %s is not there' % ds.PATH)
     if movies.take(os.path.dirname(out)):

@@ -19,6 +19,7 @@ from hand_fixes import FIXES, CHOICES, DS_BUTTONS, PLACED_PAGES, PLACED_ROWS, TO
 from other_texts import add_texts
 from narrow_letters import add_narrow_letters
 from light_badge import add_light_badge
+from end_picture import add as add_end_picture
 
 FILES = ("msg04 cmes2 mesi0 mess0 mesk3 mesk2 cmes0 cmes1 cmes4 mest0 mest1 mest2 mest3 mest4 mest5 kmes0 kmes1 kmes2 "
          "msg01 msg03 mesk0 mesk1 mesk4 msg02 cmes3 cmes5").split()
@@ -440,6 +441,7 @@ def main():
     print("  %d questions and %d tests of their answers: all as they were" % check_answers(GameDat(original), game))
     for l in {l for l, _ in wanted}: game.change_blocks(f"dialogue_texts_{l:02d}", lists[l])
     add_dash(game)
+    add_end_picture(game, ds)
     if not opening:
         add_names(game, ds)
         add_light_badge(game)

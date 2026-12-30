@@ -1,8 +1,8 @@
 """field_places.py: the places of the game (src/data/field_places_tables.h): a record for each, the layouts their maps are laid
 out by, the sets of map tiles, the sheets of dots, the colours, the exits and the chests.
 
-One place is not the same in both versions, number 0x58, where the Japanese one has a picture and the US one is black. So all of
-this is taken from the Japanese version (the_end.py).
+One place is not the same in both versions, number 0x58, where the Japanese one has a picture and the US one is black. All of this
+is the US version's, with what it still has of that picture; official-script/tools/end_picture.py puts in the rest.
 """
 import struct
 
@@ -12,7 +12,7 @@ from .pictures import cells, tiles
 packing.share('place_records', 'place_layouts', 'layout_tiles', 'layout_ground', 'ground_kinds', 'place_tile_sets',
               'place_tile_sets.starts', 'place_over_sets', 'place_over_sets.starts', 'ground_sheet_sets', 'ground_sheets',
               'ground_sheets.starts', 'over_sheets', 'over_sheets.starts', 'place_colours', 'place_exits',
-              'place_exits.starts', 'place_chests', 'place_chests.starts', japanese=True)
+              'place_exits.starts', 'place_chests', 'place_chests.starts')
 
 PLACES, NOTHING = 512, 0xFF
 TILE_SETS, OVER_SETS, SHEETS, LAYOUTS = 64, 32, 224, 201
@@ -90,7 +90,7 @@ def build(rom, pack):
     pack.records('place_records', '4B2H5Bx', rows)
 
     # ---- the layouts ----
-    used = {row[4] for row in rows}
+    used = {row[4] for row in rows} | {the_end.LAYOUT}      # no place of the US version has the picture's three
     layouts = Layouts()
     empty = bytes([0, 0, 0, 0, 0x03, 0]) + bytes(512) + bytes([0x80, 0, 0, 0])
     for number, place in enumerate(rom.u24(0xF61E00, LAYOUTS)):
@@ -111,7 +111,7 @@ def build(rom, pack):
 
     ground_sets = {row[1] for row in rows} - {NOTHING}
     over_sets = {row[2] for row in rows} - {NOTHING}
-    pack.blocks('place_tile_sets', tile_sets(0xF62100, TILE_SETS, ground_sets, 512 * 4))
+    pack.blocks('place_tile_sets', tile_sets(0xF62100, TILE_SETS, ground_sets | {the_end.SET}, 512 * 4))
     pack.blocks('place_over_sets', tile_sets(0xF621C0, OVER_SETS, over_sets, 256 * 4))
 
     # ---- sheets of dots ----
@@ -129,11 +129,9 @@ def build(rom, pack):
 
     pack.blocks('ground_sheets', sheets(of_ground, 4))
     pack.blocks('over_sheets', sheets(over_sets, 2))
-    if rom.jp:
-        the_end.centre(pack)
 
     # ---- colours: 1 to 15 of the palettes 1 to 7 ----
-    count = max(row[3] for row in rows if row[3] != NOTHING) + 1
+    count = max(the_end.COLOURS, *(row[3] for row in rows if row[3] != NOTHING)) + 1
     pack.raw('place_colours', rom.bytes(0xF624C0, count * 210), 210)
 
     # ---- exits: the place's, seven bytes each ----
