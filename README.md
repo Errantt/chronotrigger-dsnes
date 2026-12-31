@@ -68,7 +68,7 @@ its own line on the screen, so nothing is unevenly scaled. It's in the pause scr
 - **It only shows up when the screen or window is 224 to 300 lines high.** On anything taller it isn't in the menu and does nothing, even if you
   turned it on before, because it would stretch the picture on a normal flat screen.
 - That also means it isn't there for a CRT running at 480 lines.
-- If you want a flat screen to look like a CRT, that's the original project's "Cathode Ray" option, under Filter. A lot of effort has been put into that feature and it looks excellent.
+- If you want a flat screen to look like a CRT, that's the original project's "Cathode Ray" option, under Filter. A lot of effort has been put into that feature and it looks excellent. On a display of 120 Hz or more it draws the picture the way a TV's beam does, which can flicker a little. If that bothers you, change `beam=auto` to `beam=off` in `settings.txt`, in your saves folder.
 - 256x240 works just as well, with a few black lines above and below. So should 512, 1280 or 2560 wide at 240 lines. At other widths, like 320
   or 640, the shape is right but some columns come out wider than others.
 
@@ -115,7 +115,7 @@ If you run into an issue or something looks odd, feel free to open an issue with
 The downloads for Windows and Linux (with instructions for Batocera) are on the [releases page](https://github.com/Errantt/chronotrigger-dsnes/releases).
 They have no game data in them. The first start asks for your own copies of the games below and makes the data from them.
 If you have set up 0.1.1 or before, you are asked for the DS ROM once more. Keep your ROMs, because a later version may ask for one again.
-I've run earlier versions of the Linux download on my own Batocera 43 PC, but **the 0.5 one hasn't been run yet**. Other Linux systems are untested. If you try it, please tell me how it goes.
+I've run earlier versions of the Linux download on my own Batocera 43 PC, but **nobody has run one since 0.5 yet**. Other Linux systems are untested. If you try it, please tell me how it goes.
 
 Your saves are kept apart from the original project's. This is an early version, so please **keep a copy of your saves folder** anyway.
 
