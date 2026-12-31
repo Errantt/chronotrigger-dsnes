@@ -20,6 +20,55 @@ static void put(WorldObject *object, int x, int y)
     world_put_object(object, world_wrap_x(x), world_wrap_y(y));
 }
 
+static void set_speed(WorldObject *object, u32 chance)
+{
+    enum { SPEEDS = 16 };
+    const WorldSpeed *speed = &world_chance_speeds[chance % SPEEDS];
+
+    object->x_speed = speed->x;
+    object->y_speed = speed->y;
+}
+
+/* A number that shows nothing of the one it is made from. */
+static u32 scattered(u32 number)
+{
+    number = (number + 1) * 0x9E3779B1u;
+    number = (number ^ number >> 15) * 0x85EBCA77u;
+    number = (number ^ number >> 13) * 0xC2B2AE3Du;
+    return number ^ number >> 16;
+}
+
+/*
+ * The script puts one bird somewhere in `wide` columns from `left` on, picks its speed and starts it. A wide window has as
+ * many columns more on either side as it shows more of the world there, and birds come up in them as thickly: for each
+ * `wide` columns one, which is not started if its place is further out. Neither its place nor its speed is from the
+ * chance numbers, so that all else goes on as it does in a narrow window.
+ */
+static void start_birds_beside(WorldObject *object, int left, int wide)
+{
+    enum { SPEED_FROM = 16 };           /* bits of the number that its place leaves alone */
+    const WorldStep *speed = &world_steps[object->step + 1], *start = speed + 1;
+    WorldObject bird = *object;
+    u32 number = world_map.chance_place;
+
+    if (speed->command != STEP_RUN || speed->what != ROUTINE_PICK_SPEED || start->command != STEP_START_SCRIPT) {
+        return;
+    }
+    for (int turn = -1; turn <= 1; turn += 2) {
+        for (int beyond = 0; beyond < view.margin; beyond += wide) {
+            u32 chance = scattered(number += 256);
+            int out = beyond + (int)(chance % (u32)wide);
+
+            if (out < view.margin) {
+                put(object, turn < 0 ? left - 1 - out : left + wide + out, below_screen());
+                set_speed(object, chance >> SPEED_FROM);
+                WorldStartScript(start->to);
+            }
+        }
+    }
+    *object = bird;
+}
+
 /*
  * @routine C2:754D WorldPlaceBelowScreen
  *
@@ -28,9 +77,11 @@ static void put(WorldObject *object, int x, int y)
 void WorldPlaceBelowScreen(WorldObject *object, s32 given)
 {
     enum { FROM = 64, WIDE = 128 };
+    int left = world_map.layers[1].x / TILE_DOTS * TILE_DOTS + FROM;
 
     (void)given;
-    put(object, world_map.layers[1].x / TILE_DOTS * TILE_DOTS + FROM + WorldChanceNumber() % WIDE, below_screen());
+    put(object, left + WorldChanceNumber() % WIDE, below_screen());
+    start_birds_beside(object, left, WIDE);
 }
 
 /*
@@ -40,10 +91,11 @@ void WorldPlaceBelowScreen(WorldObject *object, s32 given)
  */
 void WorldPlaceBelowAtSpot(WorldObject *object, s32 given)
 {
-    enum { COLUMN = 47 };
+    enum { COLUMN = 47, WIDE = 256 };
 
     (void)given;
     put(object, COLUMN * TILE_DOTS + WorldChanceNumber(), below_screen());
+    start_birds_beside(object, COLUMN * TILE_DOTS, WIDE);
 }
 
 /*
@@ -53,12 +105,8 @@ void WorldPlaceBelowAtSpot(WorldObject *object, s32 given)
  */
 void WorldPickSpeed(WorldObject *object, s32 given)
 {
-    enum { SPEEDS = 16 };
-    const WorldSpeed *speed = &world_chance_speeds[WorldChanceNumber() % SPEEDS];
-
     (void)given;
-    object->x_speed = speed->x;
-    object->y_speed = speed->y;
+    set_speed(object, WorldChanceNumber());
 }
 
 /*
@@ -103,15 +151,6 @@ void WorldNudgeRight(WorldObject *object, s32 given)
 
 /* A square as large as the console's screen, over which the burning needles fall. */
 enum { SQUARE = 256 };
-
-/* A number that shows nothing of the one it is made from. */
-static u32 scattered(u32 number)
-{
-    number = (number + 1) * 0x9E3779B1u;
-    number = (number ^ number >> 15) * 0x85EBCA77u;
-    number = (number ^ number >> 13) * 0xC2B2AE3Du;
-    return number ^ number >> 16;
-}
 
 /*
  * Beside the screen they fall as thickly: one more in each square there that a wide window shows. The script goes on by

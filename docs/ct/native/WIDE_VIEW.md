@@ -11,6 +11,7 @@ drawn for the sides. The party stays in the middle.
 |---|---|
 | The two layers of a world | More of the same map on all sides. In a window wider than the whole world (more than eight times as wide as it is high) it comes round again |
 | The party, the craft, birds, smoke and all else on the map | Wherever they are on the map, out to the window's edge; a thing at the world's edge is seen on both sides of it. A picture is cut by the window's edge alone |
+| Birds that come up from below | From 64 dots inside the picture's left edge to 64 inside its right one, as thickly as in the original. The original's own birds fly where they did, and the ones beside them don't use the game's chance numbers (`world/chance_places.c`) |
 | Layer 3: clouds, mist, snow | Its pattern goes on over the whole window. The original's comes round after 512 dots; a window wider than that has one of 2048 dots, laid out anew from the same clouds, mist and flakes (`tools/convert/world_sky.py`), so that no group of them is seen twice |
 | Things that scripts place on the screen | Where they were, by the original's screen in the middle; what comes in from its edge comes in from the window's |
 | Fades, blocks, tints, circles and lines of light, waves | Over the whole window. A circle that opens the whole picture grows until the window is open |
@@ -39,7 +40,7 @@ each frame, across and down apart, and it stays during a battle: the battle adds
 | Layer 1 and the layers that go along with it | More of the map on all sides, up to the limits |
 | A backdrop of half speed | It goes half as far as the slide, as it goes half as far as the view |
 | Layers that drift or are on their own: clouds, water, mist, stars | Their pattern over the whole picture; they do not slide |
-| People, enemies, things | Everywhere in the picture, up to its edge. They come and go there, not at the screen's (`in_picture`); scripts still go by the screen (`on_screen`). Fades and moving colours of the place take those at the sides along |
+| People, enemies, things | Everywhere in the picture, up to its edge. They come and go there, not at the screen's (`in_picture`); scripts still go by the screen (`on_screen`). An animation that a script plays a number of times isn't done until its object is on the screen, and beside it goes on over and over until then. Fades and moving colours of the place take those at the sides along |
 | Places narrower than the window | In the middle, with scenery or the dark of the room going on beside them: "Beside narrow places" below. Above and below a place that is lower than the picture is black |
 | The dialogue's window | Its own size, in the middle, with the place going on beside it |
 | Fades, tints, waves, light and dark | Over all of the place that is seen |
