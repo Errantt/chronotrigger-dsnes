@@ -47,8 +47,8 @@ typedef enum Movie {
 
 /* Shows a whole movie. The caller's picture goes dark before it and comes back after it, just as it was, and so does
    the sound; behind the two of the end nothing is heard any more. It ends at the A button and at a touch. Without its
-   file it is over at once, in the same frame, and has changed nothing; so too in the scenes that the title runs by
-   itself. */
+   file it is over at once, in the same frame, and has changed nothing; so too when the player has turned the movies
+   off, and in the scenes that the title runs by itself. */
 Flow MoviePlay(Movie movie);
 void movie_off(void);                   /* the game starts again */
 bool movie_shows(void);
@@ -108,8 +108,9 @@ void movie_join_row(const float *bright, const float *red, const float *blue, un
 /* The picture as it is, without the net. */
 void movie_join(const MovieParts *parts, u32 *texels);
 
-/* The saved channel count selects a GPU model. Headless builds retain the CPU path. */
-enum { MOVIE_CPU = -1, MOVIE_ORIGINAL = 0, MOVIE_MEDIUM = 96, MOVIE_HIGH = 160 };
+/* What the player has chosen: no movies, or how they are drawn. The channel count selects a GPU model. Headless builds
+   retain the CPU path, and have no choice. */
+enum { MOVIE_OFF = -2, MOVIE_CPU = -1, MOVIE_ORIGINAL = 0, MOVIE_MEDIUM = 96, MOVIE_HIGH = 160 };
 void movie_quality_start(void);
 int movie_quality(void);
 void movie_quality_cycle(void);

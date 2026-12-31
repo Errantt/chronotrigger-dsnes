@@ -165,13 +165,14 @@ set(movie_models "${CMAKE_CURRENT_SOURCE_DIR}/models")
 set(movie_weights "${movie_models}/c96.bin;${movie_models}/c160.bin")
 if(NSHVC_RENDER STREQUAL "metal")
   enable_language(OBJC)
-  target_sources(ct PRIVATE src/movie/movie_gpu.m)
+  target_sources(ct PRIVATE src/movie/movie_gpu.m src/movie/movie_neural.m)
   target_compile_definitions(ct PRIVATE CT_MOVIE_GPU)
   set_source_files_properties(src/movie/movie_gpu.m PROPERTIES
     COMPILE_OPTIONS "-fobjc-arc"
     COMPILE_DEFINITIONS "MODEL_DIR=\"${movie_models}/\""
     OBJECT_DEPENDS "${movie_weights}")
-  target_link_libraries(ct PRIVATE "-framework MetalPerformanceShaders" "-framework MetalPerformanceShadersGraph")
+  set_source_files_properties(src/movie/movie_neural.m PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  target_link_libraries(ct PRIVATE "-framework MetalPerformanceShaders" "-framework MetalPerformanceShadersGraph" "-framework CoreML" "-framework CoreVideo")
 elseif(NSHVC_RENDER MATCHES "^(vulkan|d3d11|d3d12)$")
   target_compile_definitions(ct PRIVATE CT_MOVIE_GPU)
   set(movie_shader "${CMAKE_CURRENT_SOURCE_DIR}/compute/movie.hlsl")

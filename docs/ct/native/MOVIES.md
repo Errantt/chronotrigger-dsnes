@@ -37,9 +37,12 @@ beforehand.
 
 ## Drawn larger
 
-The picture is 320 by 178 dots. On all GPU renderers, **Pause → Cinematics** changes Cinematic Quality.
+The picture is 320 by 178 dots. On all GPU renderers, **Pause → Cinematics** chooses how it is drawn, or
+turns the movies off.
 High uses a 160-channel model and Medium uses 96 channels. Original shows the decoded picture
-without smoothing, neural enlargement, sharpening or grain. Changes take effect when playback resumes.
+without smoothing, neural enlargement, sharpening or grain. Off plays no movie, and the game goes on as it does without
+the disc. Changes take effect when playback resumes; a movie that is turned off while it shows fades out as if skipped.
+A net that the device cannot have is passed over.
 
 **First launch with the movies installed.** The game tries High first, then Medium. It warms up on frame 60
 of the opening and times frames 61 through 66, including unpacking, smoothing, inference and colour conversion.
@@ -78,8 +81,9 @@ is like a piece of this one, as behind a figure that moved on or after a cut, th
 cuts need no table. A seek, another movie or another quality starts afresh. The two frames ahead come from what the stream
 has read already, so sound and picture stay together.
 
-A wide net runs through Metal Performance Shaders Graph on Apple devices, and through `compute/movie.hlsl` on Vulkan and
-Direct3D. When the GPU fails to draw a frame, that frame is shown as the disc has it.
+On Apple devices a wide net runs on the Neural Engine (`movie_neural.m`, from iOS 16 and macOS 13), so the GPU is left to draw
+the picture. Without one, or when it is too slow, it runs through Metal Performance Shaders Graph. On Vulkan and Direct3D it
+runs through `compute/movie.hlsl`. When the GPU fails to draw a frame, that frame is shown as the disc has it.
 
 **From the drawn picture to the window.** `shaders/movie.shade` makes it as large as the window along its edges, after the
 first pass of AMD's FidelityFX Super Resolution 1.0, and sharpens it by 0.32. In a window narrower than 1280 dots it takes
@@ -196,8 +200,8 @@ frame, the sound is held, the movie plays, and then picture and sound are as the
 it: it fades out in half a second. The touch controls show the arrow that goes on with a dialogue meanwhile. The pause
 screen stops a movie, and a quick save goes on in the middle of it.
 
-It is over at once, in the same frame, when the movie's file is not there, and in the scenes that the title runs by itself
-while nobody touches it (story byte 0x62 counts those), except for the opening.
+It is over at once, in the same frame, when the movie's file is not there, when Cinematics is Off, and in the scenes that
+the title runs by itself while nobody touches it (story byte 0x62 counts those), except for the opening.
 
 ## Where each belongs
 

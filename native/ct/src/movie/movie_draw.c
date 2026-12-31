@@ -194,7 +194,8 @@ static nshvc_image image_now(bool with_net, bool *is_large)
         sent_number = 0;
         sent_large = false;
     }
-    if (quality == MOVIE_ORIGINAL && number != sent_number) {
+    /* One that was turned off while it showed fades out as the disc has it. */
+    if ((quality == MOVIE_ORIGINAL || quality == MOVIE_OFF) && number != sent_number) {
         static u32 pixels[MOVIE_WIDTH * MOVIE_HEIGHT];
         u32 size;
         const u8 *data = movie_stream_frame(number, &size);

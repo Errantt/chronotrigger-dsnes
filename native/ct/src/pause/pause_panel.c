@@ -54,7 +54,7 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_LANGUAGE] = { { "Language", "ことば" }, { "Language", "ことば" } },
     [ITEM_CRT] = { { "CRT Output", "ブラウンかんよう" }, { "For a real CRT at 256x224", "ブラウンかんよう 256x224" } },
     [ITEM_FILTER] = { { "Filter", "フィルター" }, { "Filter", "フィルター" } },
-    [ITEM_CINEMATIC] = { { "Cinematics", "ムービー" }, { "Cinematic Quality", "ムービーのがしつ" } },
+    [ITEM_CINEMATIC] = { { "Cinematics", "ムービー" }, { "Cinematics", "ムービー" } },
     [ITEM_FILES] = { { "Add Files", "ついか" }, { "Movies", "ムービーをくわえます" } },
     [ITEM_TITLE] = { { "To Title", "タイトルへ" }, { "Unsaved progress is lost", "セーブしていないぶんはきえます" } },
     [ITEM_QUIT] = { { "Quit Game", "ゲームをやめる" }, { "Unsaved progress is lost", "セーブしていないぶんはきえます" } }
@@ -89,7 +89,8 @@ static const char *setting_stands(PauseItem item)
     case ITEM_FILTER:
         return settings_cathode_ray() ? VER("Cathode Ray", "ブラウンかん") : VER("Off", "オフ");
     case ITEM_CINEMATIC:
-        return movie_quality() == MOVIE_HIGH ? VER("High", "こうがしつ") :
+        return movie_quality() == MOVIE_OFF ? VER("Off", "オフ") :
+               movie_quality() == MOVIE_HIGH ? VER("High", "こうがしつ") :
                movie_quality() == MOVIE_MEDIUM ? VER("Medium", "ふつう") : VER("Original", "オリジナル");
     default:
         return "";

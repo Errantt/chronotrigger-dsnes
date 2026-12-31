@@ -83,7 +83,8 @@ static bool ends_the_game(Movie movie)
 
 /*
  * WHAT IT DOES: A movie from its first frame to the end of its last. When it is skipped it goes on while the picture
- * and the sound fade out. A button that is held from before does not skip it.
+ * and the sound fade out. A button that is held from before does not skip it. Turning the movies off in the pause
+ * screen skips the one that shows, and no other begins.
  * HOW: The caller's frame work rests from the beginning to the end, so its picture stands. Only the light on it
  * changes, a step a frame, and is given back as it was. The music is held where it is, and goes on from there.
  */
@@ -102,7 +103,7 @@ Flow MoviePlay(Movie movie)
     switch (step->at) {
     case START:
         k->shown = (u8)in_this_language(movie);
-        if (!belongs_here(movie) || !movie_is_there(k->shown)) {
+        if (movie_quality() == MOVIE_OFF || !belongs_here(movie) || !movie_is_there(k->shown)) {
             return flow_done();
         }
         callers_work = system_frame_work(NULL);
@@ -123,7 +124,7 @@ Flow MoviePlay(Movie movie)
         return flow_wait();
     case SHOWING:
         movie_shown.at++;
-        if (movie_shown.faded != 0 || (pressed & BUTTON_A) != 0) {
+        if (movie_shown.faded != 0 || (pressed & BUTTON_A) != 0 || movie_quality() == MOVIE_OFF) {
             movie_shown.faded++;
         }
         if (movie_shown.at < (frames_of[k->shown] + 1u) * UPDATES_A_FRAME && movie_shown.faded <= FADE_UPDATES) {

@@ -90,6 +90,18 @@ int main(void)
     available = true;
     movie_quality_start();
     assert(!frames && movie_quality() == MOVIE_HIGH);
+    /* Off comes after High, needs no net, and is still there at the next launch. */
     movie_quality_cycle();
-    assert(saved == MOVIE_ORIGINAL);
+    assert(movie_quality() == MOVIE_OFF && saved == (u8)MOVIE_OFF && !selected);
+    frames = 0;
+    movie_quality_start();
+    assert(!frames && movie_quality() == MOVIE_OFF);
+    movie_quality_cycle();
+    assert(movie_quality() == MOVIE_ORIGINAL && saved == MOVIE_ORIGINAL);
+    /* Without a net there are still the two that need none. */
+    available = false;
+    movie_quality_cycle();
+    assert(movie_quality() == MOVIE_OFF && !selected);
+    movie_quality_cycle();
+    assert(movie_quality() == MOVIE_ORIGINAL);
 }

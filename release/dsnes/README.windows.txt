@@ -1,6 +1,6 @@
 @NAME@ @VERSION@
 
-An experimental release of an unofficial fan project, based on version 1.3 of https://github.com/jeff-strutb/chronotrigger.
+An experimental release of an unofficial fan project, based on version 1.5 of https://github.com/jeff-strutb/chronotrigger.
 It is not made, supported or endorsed by Square Enix, nor by the author of that project. Please report problems here and not
 there: https://github.com/Errantt/chronotrigger-dsnes
 

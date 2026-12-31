@@ -11,7 +11,7 @@ The SNES version of Chrono Trigger, running natively on PC, with the newer Engli
 
 This is a work in progress unofficial variant of [jeff-strutb/chronotrigger](https://github.com/jeff-strutb/chronotrigger). It isn't affiliated with or endorsed
 by that project or by Square Enix, and it contains no game files. You need your own copies of the games.
-It's based on version 1.3 of the original. None of this would exist without Jeffrey Wilbur's work. Jeffrey decompiled the whole game, built a native port on top of it, and wrote the engine it
+It's based on version 1.5 of the original. None of this would exist without Jeffrey Wilbur's work. Jeffrey decompiled the whole game, built a native port on top of it, and wrote the engine it
 runs on. Everything that makes this a great way to play Chrono Trigger comes from there. All I did was change the words, make room for them, and bring over
 the extra content from the DS. Spiritually, this is a ROM hack of that project.
 
@@ -139,7 +139,7 @@ Windows SDK). Run this in Git Bash.
 ```bash
 # the engine, in the version this was built with
 git clone https://github.com/jeff-strutb/nativeshvc.git
-git -C nativeshvc checkout a5c4d56
+git -C nativeshvc checkout 648ae43
 
 # from here on in this repository's folder, beside nativeshvc
 # 1. the port's data, from the American ROM in references/ (name and checksum: docs/ct/native/BUILD.md)
