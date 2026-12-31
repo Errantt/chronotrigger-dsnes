@@ -67,10 +67,17 @@ A native build of **Chrono Trigger** (Super NES, 1995): the whole game as C, com
 
 The download is the finished game. The first time you start it, it asks for your own copies of the game, checks them by MD5 and makes its data from them in under a minute. After that you can archive or remove them. They are asked for once: new versions do not ask again. The game's data is copyrighted, so it is not included.
 
+### New in 1.6
+- **Beam Scan is your choice.** The filter now goes through Off, Cathode and Cathode (Beam Scan) in the pause screen. Beam Scan draws the picture from the top down as a television's beam does, which keeps motion sharper, but it flickers on some displays ([#38]($REPO/issues/38)). So the picture is steady unless you pick it, and the filter stays on or off as you had it. Beam Scan needs a display at 120 Hz or more, and the game tells you if yours isn't. Two causes of its flicker on MacBook Pros are fixed too. I haven't seen it on a real 120 Hz display yet, so please say there how it looks.
+- **Intel graphics:** Sprites that were cut off, missing or flickering on some Intel graphics should be whole again ([#36]($REPO/issues/36), [#37]($REPO/issues/37)). I don't have one here to try it on.
+- **Adreno phones:** The dark grid over ground seen in perspective, on phones with an Adreno 740, should be gone. I haven't tried it on one.
+- **Wide pictures:** birds on the world maps fly across all of the picture, and people beside the original screen no longer stand frozen until they come onto it.
+- \`settings.txt\`, in the folder with your saves, does nothing any more. You can delete it.
+
 ### New in 1.5
 - **Phones and tablets run at an even 60 pictures a second**, whatever the screen can do, so motion stays smooth from the first picture to the last.
 - **The game takes a lot less of the graphics chip**, with the Cathode Ray filter on or off, and most of all on the overworld.
-- **The Cathode Ray filter on 120 Hz displays:** on a computer it draws the picture from the top down as a television's beam does, which keeps motion sharper, and it no longer flashes when a picture comes late. The game checks as it starts whether your computer can do it. To choose for yourself, change \`beam=auto\` to \`on\` or \`off\` in \`settings.txt\`, in the folder with your saves.
+- **The Cathode Ray filter on 120 Hz displays:** on a computer it draws the picture from the top down as a television's beam does, which keeps motion sharper, and it no longer flashes when a picture comes late. The game checks as it starts whether your computer can do it.
 
 ### New in 1.4
 - **Google Pixel 10 and 11:** the game draws its tiles in another way on these phones, which should end the colored squares, the slowdown and the lockups ([#24]($REPO/issues/24)). It has not been tried on one yet, so please say there how it runs. It installs over a test build and keeps your saves.
@@ -126,7 +133,7 @@ A ROM with a copier's header (512 bytes more) is taken as well. The two that add
 - **The movies of the PlayStation version**, each frame drawn anew at four times its size as it plays ([how]($REPO/blob/$REV/docs/ct/native/MOVIES.md)).
 - **Bugs of the original put right** ([the list]($REPO/blob/$REV/docs/ct/native/ORIGINAL_BUGS.md)).
 - **A pause screen** in the game's own look, with a quick save that can be made anywhere, and with every key and button to be changed.
-- **A television filter**, Cathode Ray in the pause screen: the picture as a set with a tube shows it.
+- **A television filter**, Cathode in the pause screen: the picture as a set with a tube shows it.
 - **Touch controls** made for the game, on phones and tablets, which are held on their side: what you see is what you touch.
 
 Source: [native/ct/]($REPO/tree/$REV/native/ct), [release/]($REPO/tree/$REV/release).
