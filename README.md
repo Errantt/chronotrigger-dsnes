@@ -115,7 +115,7 @@ If you run into an issue or something looks odd, feel free to open an issue with
 The downloads for Windows and Linux (with instructions for Batocera) are on the [releases page](https://github.com/Errantt/chronotrigger-dsnes/releases).
 They have no game data in them. The first start asks for your own copies of the games below and makes the data from them.
 If you have set up 0.1.1 or before, you are asked for the DS ROM once more. Keep your ROMs, because a later version may ask for one again.
-I've run earlier versions of the Linux download on my own Batocera 43 PC, but **nobody has run one since 0.5 yet**. Other Linux systems are untested. If you try it, please tell me how it goes.
+I've run the Linux download on my own Batocera 43 PC and it works fine there. Other Linux systems are untested. If you try it, please tell me how it goes.
 
 Your saves are kept apart from the original project's. This is an early version, so please **keep a copy of your saves folder** anyway.
 
