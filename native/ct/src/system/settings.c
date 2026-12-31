@@ -13,14 +13,14 @@ typedef struct SavedSettings {
     u8 full_screen;
     u8 language;                        /* Language */
     Bindings bindings;
-    u8 cathode_ray;                     /* 0 in the files from before there was one: they had no use for this byte */
+    u8 filter;                          /* Filter; 0 in the files from before there was one: they had no use for this byte */
 } SavedSettings;
 _Static_assert(sizeof(SavedSettings) == 48, "a record of another size is not read, and the player's choices are lost");
 
 static const char settings_file[] = "settings.sav";
 static bool wants_full_screen = true;   /* until the player chooses a window */
 static Language wants_language = LANGUAGE_RESTORED;     /* until the player chooses another */
-static bool wants_cathode_ray;
+static Filter wants_filter;
 
 /* A file that is not whole, or whose controls could not be played with, is left alone, and everything is as usual. */
 static void settings_load(void)
@@ -33,7 +33,7 @@ static void settings_load(void)
     }
     wants_full_screen = file.full_screen != 0;
     wants_language = file.language < LANGUAGES ? (Language)file.language : LANGUAGE_RESTORED;
-    wants_cathode_ray = file.cathode_ray != 0;
+    wants_filter = file.filter < FILTERS ? (Filter)file.filter : FILTER_OFF;
     bindings = file.bindings;
 }
 
@@ -46,7 +46,7 @@ void settings_save(void)
     file.size = sizeof file;
     file.full_screen = wants_full_screen;
     file.language = (u8)wants_language;
-    file.cathode_ray = wants_cathode_ray;
+    file.filter = (u8)wants_filter;
     file.bindings = bindings;
     nshvc_save_write(settings_file, &file, sizeof file);
 }
@@ -57,9 +57,15 @@ bool settings_has_filter(void)
     return true;
 }
 
-static void show_cathode_ray(void)
+static bool has_beam_scan(void)
 {
-    nshvc_display_filter(wants_cathode_ray ? NSHVC_FILTER_CRT : NSHVC_FILTER_NONE);
+    return nshvc_cathode_beam_offered() != 0;
+}
+
+static void show_filter(void)
+{
+    nshvc_picture_shader_set(wants_filter == FILTER_OFF ? NSHVC_SHADER_NONE : NSHVC_SHADER_CATHODE);
+    nshvc_cathode_beam_scan(wants_filter == FILTER_BEAM_SCAN);
 }
 #else
 bool settings_has_filter(void)
@@ -67,14 +73,19 @@ bool settings_has_filter(void)
     return false;
 }
 
-static void show_cathode_ray(void) {}
+static bool has_beam_scan(void)
+{
+    return false;
+}
+
+static void show_filter(void) {}
 #endif
 
 void settings_start(void)
 {
     controls_defaults();
     settings_load();
-    show_cathode_ray();
+    show_filter();
     if (settings_has_window() && settings_full_screen() != wants_full_screen) {
         nshvc_full_screen(wants_full_screen);
     }
@@ -107,16 +118,26 @@ void settings_switch_full_screen(void)
     }
 }
 
-bool settings_cathode_ray(void)
+Filter settings_filter(void)
 {
-    return wants_cathode_ray;
+    return wants_filter == FILTER_BEAM_SCAN && !has_beam_scan() ? FILTER_CATHODE : wants_filter;
 }
 
-void settings_switch_cathode_ray(void)
+bool settings_switch_filter(void)
 {
-    wants_cathode_ray = !wants_cathode_ray;
-    show_cathode_ray();
+    static bool refused;                /* Cathode stands since Beam Scan was asked for: Off comes after it */
+    Filter now = settings_filter();
+    bool wants_beam = now == FILTER_CATHODE && !refused;
+
+    refused = wants_beam && !has_beam_scan();
+    if (now == FILTER_OFF || refused) {
+        wants_filter = FILTER_CATHODE;
+    } else {
+        wants_filter = wants_beam ? FILTER_BEAM_SCAN : FILTER_OFF;
+    }
+    show_filter();
     settings_save();
+    return !refused;
 }
 
 Language settings_language(void)

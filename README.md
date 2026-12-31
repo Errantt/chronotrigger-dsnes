@@ -160,7 +160,9 @@ need your own copies of the US and Japanese ROMs
 - Touch controls built specifically for this game. You tap the person, enemy or
   menu item you want ([details](docs/ct/native/TOUCH.md)).
 - Keyboard and controller buttons you can change to whatever you like.
-- Optionally, "Cathode": my cutting edge shader for true CRT simulation.
+- Optionally, "Cathode": my cutting edge shader for true CRT simulation. On a
+  display at 120 Hz or more it can also scan the picture like a real tube's beam,
+  which makes motion sharper.
 - More than 180 bugs in the original fixed, and every one is documented
   ([the list](docs/ct/native/ORIGINAL_BUGS.md)).
 

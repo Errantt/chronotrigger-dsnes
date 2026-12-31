@@ -46,8 +46,13 @@ picture. Nothing is blurred and the picture is not darkened.
 - **Screen** is Fullscreen or Windowed.
 - **Language** cycles through Restored, English and Japanese. Restored
   is passed over when the game's data has none of it ([RESTORED.md](RESTORED.md)).
-- **Filter** is Off or Cathode Ray: the picture as a television with a tube shows it, by the engine's CRT filter. It is
-  Off until the player chooses otherwise, and is saved for later launches. An engine without the filter leaves the item out.
+- **Filter** cycles through Off, Cathode and Cathode (Beam Scan). Cathode is the engine's CRT filter: the picture as a
+  television with a tube shows it. Beam Scan is the same filter, and it also draws the picture from the top down as a
+  tube's beam does. What moves is sharper with it, but some displays flicker. It needs a display at
+  120 Hz or more. On any other, choosing it brings up "120hz+ Display Required" in one of the game's windows, and after two and a
+  half seconds, or a press, the filter is Cathode again. The next press goes on to Off. If you've chosen it and the window goes to a
+  slower display, the filter reads Cathode there, and Beam Scan is back when the window is. The filter is Off until the player chooses otherwise, and is saved for later launches. An engine
+  without the setting leaves the item out.
 - **Cinematics** cycles through Off, Original, Medium and High on all GPU renderers with the movies installed. Off plays
   none of them; the other three are how they are drawn. The foot shows the current choice. The
   [first-launch test](MOVIES.md#drawn-larger) sets the default. A change applies when playback resumes and is saved for later launches.

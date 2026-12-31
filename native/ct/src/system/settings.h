@@ -17,8 +17,13 @@ bool settings_full_screen(void);
 void settings_switch_full_screen(void);
 
 bool settings_has_filter(void);         /* whether the engine has one (CMakeLists.txt) */
-bool settings_cathode_ray(void);        /* the engine's CRT filter; off until the player chooses it */
-void settings_switch_cathode_ray(void);
+/* What the picture is seen through: the engine's Cathode, a television with a tube, and with its beam scan or without. The
+   beam makes what moves sharper, and flickers on some displays, so only the player turns it on. It needs a display of 120 Hz or
+   more: chosen on another it is not taken, and one that was chosen before stands as Cathode there, and is back with the display.
+   The files have these numbers, 0 and 1 from before there was the third. */
+typedef enum Filter { FILTER_OFF, FILTER_CATHODE, FILTER_BEAM_SCAN, FILTERS } Filter;
+Filter settings_filter(void);           /* off until the player chooses another */
+bool settings_switch_filter(void);      /* to the next; false: that was Beam Scan, the display is too slow, and it is Cathode */
 
 Language settings_language(void);       /* the one asked for, there or not: the game follows when it can (system/language.h) */
 void settings_choose_language(Language of);
