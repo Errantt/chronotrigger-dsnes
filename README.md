@@ -68,11 +68,11 @@ its own line on the screen, so nothing is unevenly scaled. It's in the pause scr
 - **It only shows up when the screen or window is 224 to 300 lines high.** On anything taller it isn't in the menu and does nothing, even if you
   turned it on before, because it would stretch the picture on a normal flat screen.
 - That also means it isn't there for a CRT running at 480 lines.
-- If you want a flat screen to look like a CRT, that's the original project's "Cathode Ray" option, under Filter. A lot of effort has been put into that feature and it looks excellent. On a display of 120 Hz or more it draws the picture the way a TV's beam does, which can flicker a little. If that bothers you, change `beam=auto` to `beam=off` in `settings.txt`, in your saves folder.
+- If you want a flat screen to look like a CRT, that's the original project's "Cathode Ray" option, under Filter. A lot of effort has been put into that feature and it looks excellent.
 - 256x240 works just as well, with a few black lines above and below. So should 512, 1280 or 2560 wide at 240 lines. At other widths, like 320
   or 640, the shape is right but some columns come out wider than others.
 
-I've tried it at 256x224 on a Sony KV-27V42 from a Batocera PC. Other setups are untested.
+I've tried it at 256x224 on consumer CRT with Batocera CRT Script. Other setups are untested.
 
 ## Compromises
 
