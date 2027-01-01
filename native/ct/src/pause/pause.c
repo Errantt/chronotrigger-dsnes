@@ -17,6 +17,7 @@ static PauseShows shows;
 static u8 held_before;                  /* PAUSE_ bits at the last update */
 static bool mouse_before;
 static u8 moves_wait;                   /* updates until a held direction moves on again */
+enum { TOO_SLOW_FOR = 150 };            /* updates that the screen says so of the display */
 
 /* ---- opening and closing ---- */
 
@@ -199,7 +200,7 @@ static void choose(PauseItem item)
         settings_switch_crt_output();
         break;
     case ITEM_FILTER:
-        settings_switch_cathode_ray();
+        shows.too_slow = settings_switch_filter() ? 0 : TOO_SLOW_FOR;
         break;
     case ITEM_CINEMATIC:
         movie_quality_cycle();
@@ -259,6 +260,10 @@ static void run_screen(const nshvc_input *input)
     }
     if (shows.asks_for_key) {
         wait_for_key(clicked);
+        return;
+    }
+    if (shows.too_slow > 0) {
+        shows.too_slow = clicked || (pressed & (PAUSE_CHOOSE | PAUSE_BACK)) ? 0 : shows.too_slow - 1;
         return;
     }
     if (shows.page == PAGE_SAVED) {

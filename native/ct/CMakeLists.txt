@@ -132,9 +132,9 @@ if(NOT CT_DATA)
     target_compile_definitions(ct PRIVATE SETUP_PHONE)
   endif()
 endif()
-# The pause screen offers the filter where the engine has it.
+# The pause screen offers the filter where the engine has it, and its beam scan apart from it.
 set(engine_header ${NSHVC_ROOT}/include/nshvc/nshvc.h)
-file(STRINGS ${engine_header} engine_filter REGEX "nshvc_display_filter")
+file(STRINGS ${engine_header} engine_filter REGEX "nshvc_cathode_beam_scan")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${engine_header})
 if(engine_filter)
   target_compile_definitions(ct PRIVATE CT_FILTER)

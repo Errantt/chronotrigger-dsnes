@@ -1,7 +1,7 @@
 # The native game: building
 
 `native/ct` is the game as C on [nativeshvc](https://github.com/jeff-strutb/nativeshvc), whose checkout is expected beside this one, in version
-6.42 or later (one before 6.40.3 can lose the GPU on NVIDIA cards with the display filter on Vulkan). Run everything from the root of the repository. To play, take a
+6.44 or later (an older one leaves Filter out of the pause screen). Run everything from the root of the repository. To play, take a
 [download](../../../release/README.md) instead: it needs none of this.
 
 ## 1. The game's data, from your own cartridges

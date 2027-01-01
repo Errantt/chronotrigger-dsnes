@@ -48,13 +48,23 @@ static void begin_animation(FieldObject *object)
     object->pose_ticks = 0;
 }
 
+/* FieldObject.animation_turns: the last play, and more of them than any script asks for */
+enum { TURNS_LAST = 2, TURNS_HELD = 0xFF };
+
 /* An animation that is played a number of times does not get done while the object is off the original's screen: the
-   script that waits for its end sees it when the object is there. */
+   script that waits for its end sees it when the object is there. Beside that screen, where a wide window shows the
+   object, it goes on over and over meanwhile, as it would else stand still at its last step. */
 static void hold_counted(FieldObject *object)
 {
-    enum { TURNS_LAST = 2 };
-
     if (!object->on_screen && object->animation_turns != 0) {
+        object->animation_turns = TURNS_HELD;
+    }
+}
+
+/* On the original's screen the last play is still to come. */
+static void let_counted_go(FieldObject *object)
+{
+    if (object->animation_turns == TURNS_HELD) {
         object->animation_turns = TURNS_LAST;
     }
 }
@@ -116,6 +126,7 @@ static bool shown_check(FieldObject *object, int above)
         }
     } else if (!object->on_screen || !was_seen) {
         object->on_screen = true;
+        let_counted_go(object);
         if (object->animation_kind == ANIMATE_COUNTED) {
             begin_animation(object);
         }

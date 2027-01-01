@@ -77,7 +77,7 @@ static const char *const language_names[LANGUAGES] = {
 };
 
 /* What a setting stands at, for the line at the foot; what is none has nothing there. */
-static const char *setting_stands(PauseItem item)
+static const char *setting_stands(PauseItem item, bool too_slow)
 {
     switch (item) {
     case ITEM_WINDOW:
@@ -87,7 +87,9 @@ static const char *setting_stands(PauseItem item)
     case ITEM_CRT:
         return settings_crt_output() ? VER("On", "オン") : VER("Off", "オフ");
     case ITEM_FILTER:
-        return settings_cathode_ray() ? VER("Cathode Ray", "ブラウンかん") : VER("Off", "オフ");
+        return settings_filter() == FILTER_OFF ? VER("Off", "オフ") :
+               settings_filter() == FILTER_CATHODE && !too_slow ? VER("Cathode", "カソード") :
+               VER("Cathode (Beam Scan)", "カソード(ビーム)");
     case ITEM_CINEMATIC:
         return movie_quality() == MOVIE_OFF ? VER("Off", "オフ") :
                movie_quality() == MOVIE_HIGH ? VER("High", "こうがしつ") :
@@ -402,11 +404,26 @@ static void draw_foot(ArtScreen *screen, const PauseShows *shows)
         key_name((Action)shows->chosen, key);
         stands = key;
     } else {
-        stands = setting_stands(shows->chosen);
+        stands = setting_stands(shows->chosen, shows->too_slow > 0);
     }
     art_window(screen, &foot_box, game.settings.window_design);
     x = art_text_large(screen, FOOT_X, FOOT_Y, says, COLOUR_LARGE);
     art_text_large(screen, x + APART, FOOT_Y, stands, VER(COLOUR_YELLOW, COLOUR_LARGE));
+}
+
+/* Over the rest, in the middle: Beam Scan was chosen and cannot be had here. */
+static void draw_too_slow(ArtScreen *screen)
+{
+    enum { ROWS = 4, ASIDE = 2, TEXT_DOWN = 12 };
+    const char *says = VER("120hz+ Display Required", "120hz+のディスプレイがひつようです");
+    int wide = art_text_large(screen, 0, SCREEN_LINES, says, COLOUR_LARGE);     /* below the screen: only how wide it is */
+    int columns = (wide + LETTER_DOTS - 1) / LETTER_DOTS + 2 * ASIDE;
+    ArtBox box = {
+        (s16)((SCREEN_WIDTH - columns * LETTER_DOTS) / 2), (SCREEN_LINES - ROWS * LETTER_DOTS) / 2, (u8)columns, ROWS
+    };
+
+    art_window(screen, &box, game.settings.window_design);
+    art_text_large(screen, (SCREEN_WIDTH - wide) / 2, box.y + TEXT_DOWN, says, COLOUR_LARGE);
 }
 
 static void draw_first_page(ArtScreen *screen, const PauseShows *shows)
@@ -443,6 +460,9 @@ static void draw_screen(ArtScreen *screen, const PauseShows *shows)
         Place place = item_record(shows->chosen);
 
         art_hand(screen, place.x, place.y);
+    }
+    if (shows->too_slow > 0) {
+        draw_too_slow(screen);
     }
 }
 
